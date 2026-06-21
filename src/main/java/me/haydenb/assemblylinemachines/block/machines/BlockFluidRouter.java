@@ -8,6 +8,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 
 import me.haydenb.assemblylinemachines.block.helpers.AbstractMachine;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
+import me.haydenb.assemblylinemachines.block.helpers.TextureCache;
 import me.haydenb.assemblylinemachines.block.helpers.AbstractMachine.ContainerALMBase;
 import me.haydenb.assemblylinemachines.block.helpers.AbstractMachine.ScreenALMBase;
 import me.haydenb.assemblylinemachines.block.helpers.BlockTileEntity.BlockScreenBlockEntity;
@@ -68,7 +70,7 @@ public class BlockFluidRouter extends BlockScreenBlockEntity<BlockFluidRouter.TE
 	private static final VoxelShape SHAPE_E = Utils.rotateShape(Direction.NORTH, Direction.EAST, SHAPE_N);
 
 	public BlockFluidRouter() {
-		super(Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL), "fluid_router", BlockFluidRouter.TEFluidRouter.class);
+		super(Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL), "fluid_router", BlockFluidRouter.TEFluidRouter.class);
 		this.registerDefaultState(this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
 	}
 
@@ -344,7 +346,7 @@ public class BlockFluidRouter extends BlockScreenBlockEntity<BlockFluidRouter.TE
 				}
 
 				RenderSystem.setShader(GameRenderer::getPositionTexShader);
-				RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+				TextureCache.setTexture(0, InventoryMenu.BLOCK_ATLAS);
 
 				super.blit(x+84, y+15, 57, 57, 57, tas);
 			}
@@ -356,7 +358,7 @@ public class BlockFluidRouter extends BlockScreenBlockEntity<BlockFluidRouter.TE
 			super.blit(x+84, y+15, 176, 0, 8, 57 - fprog);
 
 			RenderSystem.setShader(GameRenderer::getPositionTexShader);
-			RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+			TextureCache.setTexture(0, InventoryMenu.BLOCK_ATLAS);
 			renderFluidIcon(x+62, y+35, tsfm.fluidL);
 			renderFluidIcon(x+98, y+35, tsfm.fluidR);
 		}
@@ -397,7 +399,7 @@ public class BlockFluidRouter extends BlockScreenBlockEntity<BlockFluidRouter.TE
 
 		@Override
 		protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-			this.font.draw(mx, Component.literal("Hotbar"), invTextLoc.getFirst(),
+			mx.drawString(this.font, Component.literal("Hotbar"), invTextLoc.getFirst(),
 					invTextLoc.getSecond(), 4210752);
 
 			int x = (this.width - this.imageWidth) / 2;

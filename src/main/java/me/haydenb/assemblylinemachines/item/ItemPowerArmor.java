@@ -35,11 +35,11 @@ public class ItemPowerArmor extends ArmorItem implements IToolWithCharge {
 
 	private static final ArrayList<UUID> FLYING = new ArrayList<>();
 
-	public ItemPowerArmor(ArmorMaterial pMaterial, EquipmentSlot pSlot, Properties pProperties) {
+	public ItemPowerArmor(ArmorMaterial pMaterial, ArmorItem.Type pSlot, Properties pProperties) {
 		this(ItemTiers.getTier(pMaterial).getPowerToolType(), pMaterial, pSlot, pProperties);
 	}
 
-	public ItemPowerArmor(PowerToolType ptt, ArmorMaterial pMaterial, EquipmentSlot pSlot, Properties pProperties) {
+	public ItemPowerArmor(PowerToolType ptt, ArmorMaterial pMaterial, ArmorItem.Type pSlot, Properties pProperties) {
 		super(pMaterial, pSlot, pProperties);
 		this.ptt = ptt;
 	}
@@ -156,7 +156,7 @@ public class ItemPowerArmor extends ArmorItem implements IToolWithCharge {
 	@SubscribeEvent
 	public static void cancelFlight(PlayerTickEvent event) {
 		if(!event.player.getItemBySlot(EquipmentSlot.CHEST).getItem().equals(Registry.getItem("enhanced_mystium_chestplate"))) {
-			FlightManagementEvents.remove(event.player, event.player.level);
+			FlightManagementEvents.remove(event.player, event.player.level());
 		}
 	}
 

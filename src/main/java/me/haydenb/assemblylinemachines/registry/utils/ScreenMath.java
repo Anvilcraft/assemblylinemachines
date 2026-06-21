@@ -7,6 +7,8 @@ import com.mojang.blaze3d.vertex.Tesselator;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.Font.DisplayMode;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.texture.*;
@@ -36,7 +38,7 @@ public class ScreenMath {
 		mx.scale(scale, scale, scale);
 		BufferSource irendertypebuffer$impl = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
 		fr.drawInBatch(text, xpos + 19 - 2 - fr.width(text), ypos + 6 + 3, 16777215, true, mx.last().pose(),
-				irendertypebuffer$impl, false, 0, 15728880);
+				irendertypebuffer$impl, DisplayMode.NORMAL, 0, 15728880);
 
 		irendertypebuffer$impl.endBatch();
 	}
@@ -52,7 +54,7 @@ public class ScreenMath {
 		mx.scale(scale, scale, scale);
 		BufferSource irendertypebuffer$impl = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
 		fr.drawInBatch(text, xpos, ypos, color, dropShadow, mx.last().pose(),
-				irendertypebuffer$impl, false, 0, 15728880);
+				irendertypebuffer$impl, DisplayMode.NORMAL, 0, 15728880);
 		irendertypebuffer$impl.endBatch();
 	}
 
@@ -104,13 +106,13 @@ public class ScreenMath {
 	}
 
 	@OnlyIn(Dist.CLIENT)
-	public static void drawCenteredStringWithoutShadow(PoseStack pPoseStack, Font pFont, Component pText, int pX, int pY, int pColor) {
+	public static void drawCenteredStringWithoutShadow(GuiGraphics pPoseStack, Font pFont, Component pText, int pX, int pY, int pColor) {
 		FormattedCharSequence formattedcharsequence = pText.getVisualOrderText();
-		pFont.draw(pPoseStack, formattedcharsequence, pX - pFont.width(formattedcharsequence) / 2, pY, pColor);
+		pPoseStack.drawString(pFont, formattedcharsequence, pX - pFont.width(formattedcharsequence) / 2, pY, pColor);
 	}
 
 	@OnlyIn(Dist.CLIENT)
-	public static void drawCenteredStringWithoutShadow(PoseStack pPoseStack, Component pText, int pX, int pY) {
+	public static void drawCenteredStringWithoutShadow(GuiGraphics pPoseStack, Component pText, int pX, int pY) {
 		Minecraft mc = Minecraft.getInstance();
 		drawCenteredStringWithoutShadow(pPoseStack, mc.font, pText, pX, pY, 4210752);
 	}

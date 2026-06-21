@@ -26,7 +26,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -35,7 +34,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 public class BlockPoweredSpawner extends BlockScreenBlockEntity<BlockPoweredSpawner.TEPoweredSpawner>{
 
 	public BlockPoweredSpawner() {
-		super(Block.Properties.of(Material.METAL).noOcclusion().dynamicShape().strength(4f, 15f).sound(SoundType.METAL), "powered_spawner", BlockPoweredSpawner.TEPoweredSpawner.class);
+		super(Material.METAL.createBlockProperties().noOcclusion().dynamicShape().strength(4f, 15f).sound(SoundType.METAL), "powered_spawner", BlockPoweredSpawner.TEPoweredSpawner.class);
 	}
 
 
@@ -145,7 +144,7 @@ public class BlockPoweredSpawner extends BlockScreenBlockEntity<BlockPoweredSpaw
 
 							for(int j = 0; j < 10; j++) {
 
-								if(this.getLevel().noCollision(spawnType.getAABB(d0, d1, d2)) && SpawnPlacements.checkSpawnRules(spawnType, sw, MobSpawnType.SPAWNER, new BlockPos(d0, d1, d2), this.getLevel().getRandom())) {
+								if(this.getLevel().noCollision(spawnType.getAABB(d0, d1, d2)) && SpawnPlacements.checkSpawnRules(spawnType, sw, MobSpawnType.SPAWNER, new BlockPos((int)d0, (int)d1, (int)d2), this.getLevel().getRandom())) {
 									Entity entity = spawnType.create(this.getLevel());
 									entity.moveTo(d0, d1, d2, this.getLevel().getRandom().nextFloat() * 360f, 0f);
 

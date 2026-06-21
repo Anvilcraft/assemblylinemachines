@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
@@ -38,16 +39,16 @@ public class TrueFalseButton extends Button {
 	
 	
 	@Override
-	public void render(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {
+	public void render(GuiGraphics pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {
 		if(this.isValidClickButton(0)) {
 			super.render(pPoseStack, pMouseX, pMouseY, pPartialTick);
 		}
 		
 	}
-	
+
 	@Override
-	public void renderButton(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {
-		
+	protected void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+
 	}
 	
 	public int[] getBlitData() {

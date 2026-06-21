@@ -8,6 +8,7 @@ import me.haydenb.assemblylinemachines.block.helpers.MachineBuilder.MachineBlock
 import me.haydenb.assemblylinemachines.item.ItemUpgrade.Upgrades;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -57,7 +58,7 @@ public class PurifierCrafting implements Recipe<Container>, IRecipeCategoryBuild
 	}
 
 	@Override
-	public ItemStack assemble(Container inv) {
+	public ItemStack assemble(Container inv, RegistryAccess access) {
 		if(inv instanceof IMachineDataBridge) {
 			IMachineDataBridge data = (IMachineDataBridge) inv;
 			boolean requiresUpgrade = this.requiresUpgrade();
@@ -78,7 +79,7 @@ public class PurifierCrafting implements Recipe<Container>, IRecipeCategoryBuild
 	}
 
 	@Override
-	public ItemStack getResultItem() {
+	public ItemStack getResultItem(RegistryAccess access) {
 		return output;
 	}
 

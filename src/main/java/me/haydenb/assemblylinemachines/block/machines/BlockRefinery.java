@@ -63,7 +63,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 public class BlockRefinery extends BlockScreenBlockEntity<TERefinery> {
 
 	public BlockRefinery() {
-		super(Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL), "refinery",
+		super(Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL), "refinery",
 				BlockRefinery.TERefinery.class);
 		this.registerDefaultState(this.stateDefinition.any().setValue(StateProperties.MACHINE_ACTIVE, false).setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
 	}
@@ -118,7 +118,7 @@ public class BlockRefinery extends BlockScreenBlockEntity<TERefinery> {
 
 		private final RefineryAddon addon;
 		private BlockRefineryAddon(RefineryAddon addon) {
-			super(Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL));
+			super(Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL));
 			this.registerDefaultState(this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
 			if(addon == RefineryAddon.BASE) throw new IllegalArgumentException("BlockRefineryAddon cannot be of type BASE.");
 			this.addon = addon;
@@ -570,7 +570,7 @@ public class BlockRefinery extends BlockScreenBlockEntity<TERefinery> {
 		@Override
 		protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
 			RenderSystem.setShader(GameRenderer::getPositionTexShader);
-			RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+			TextureCache.setTexture(0, InventoryMenu.BLOCK_ATLAS);
 			int x = (this.width - this.imageWidth) / 2;
 			int y = (this.height - this.imageHeight) / 2;
 

@@ -20,7 +20,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.material.Material;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.common.data.BlockTagsProvider;
 import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -33,25 +33,20 @@ public class TagMaster {
 	public static final TagKey<Block> NEEDS_MYSTIUM_TOOL = TagKey.create(Keys.BLOCKS, new ResourceLocation(AssemblyLineMachines.MODID, "needs_mystium_tool"));
 
 
-	private static final HashMap<Material, Optional<TagKey<Block>>> MATERIAL_TOOL = new HashMap<>();
+	private static final HashMap<MapColor, Optional<TagKey<Block>>> MATERIAL_TOOL = new HashMap<>();
 	static {
-		MATERIAL_TOOL.put(Material.AMETHYST, Optional.of(BlockTags.MINEABLE_WITH_PICKAXE));
-		MATERIAL_TOOL.put(Material.DIRT, Optional.of(BlockTags.MINEABLE_WITH_SHOVEL));
-		MATERIAL_TOOL.put(Material.GRASS, Optional.of(BlockTags.MINEABLE_WITH_SHOVEL));
-		MATERIAL_TOOL.put(Material.HEAVY_METAL, Optional.of(BlockTags.MINEABLE_WITH_PICKAXE));
-		MATERIAL_TOOL.put(Material.METAL, Optional.of(BlockTags.MINEABLE_WITH_PICKAXE));
-		MATERIAL_TOOL.put(Material.NETHER_WOOD, Optional.of(BlockTags.MINEABLE_WITH_AXE));
-		MATERIAL_TOOL.put(Material.SAND, Optional.of(BlockTags.MINEABLE_WITH_SHOVEL));
-		MATERIAL_TOOL.put(Material.SNOW, Optional.of(BlockTags.MINEABLE_WITH_SHOVEL));
-		MATERIAL_TOOL.put(Material.STONE, Optional.of(BlockTags.MINEABLE_WITH_PICKAXE));
-		MATERIAL_TOOL.put(Material.WOOD, Optional.of(BlockTags.MINEABLE_WITH_AXE));
-		MATERIAL_TOOL.put(Material.CLAY, Optional.of(BlockTags.MINEABLE_WITH_SHOVEL));
-		MATERIAL_TOOL.put(Material.GLASS, Optional.empty());
-		MATERIAL_TOOL.put(Material.PLANT, Optional.empty());
-		MATERIAL_TOOL.put(Material.REPLACEABLE_PLANT, Optional.empty());
-		MATERIAL_TOOL.put(Material.CACTUS, Optional.empty());
-		MATERIAL_TOOL.put(Material.FIRE, Optional.empty());
-		MATERIAL_TOOL.put(Material.LEAVES, Optional.of(BlockTags.MINEABLE_WITH_HOE));
+		MATERIAL_TOOL.put(MapColor.DIRT, Optional.of(BlockTags.MINEABLE_WITH_SHOVEL));
+		MATERIAL_TOOL.put(MapColor.GRASS, Optional.of(BlockTags.MINEABLE_WITH_SHOVEL));
+		MATERIAL_TOOL.put(MapColor.METAL, Optional.of(BlockTags.MINEABLE_WITH_PICKAXE));
+		MATERIAL_TOOL.put(MapColor.SAND, Optional.of(BlockTags.MINEABLE_WITH_SHOVEL));
+		MATERIAL_TOOL.put(MapColor.SNOW, Optional.of(BlockTags.MINEABLE_WITH_SHOVEL));
+		MATERIAL_TOOL.put(MapColor.STONE, Optional.of(BlockTags.MINEABLE_WITH_PICKAXE));
+		MATERIAL_TOOL.put(MapColor.WOOD, Optional.of(BlockTags.MINEABLE_WITH_AXE));
+		MATERIAL_TOOL.put(MapColor.CLAY, Optional.of(BlockTags.MINEABLE_WITH_SHOVEL));
+		MATERIAL_TOOL.put(MapColor.NONE, Optional.empty());
+		MATERIAL_TOOL.put(MapColor.PLANT, Optional.empty());
+		MATERIAL_TOOL.put(MapColor.FIRE, Optional.empty());
+		//MATERIAL_TOOL.put(MapColor.LEAVES, Optional.of(BlockTags.MINEABLE_WITH_HOE));
 	}
 
 	//This is for general tagging.
@@ -295,8 +290,8 @@ public class TagMaster {
 				}else if(b instanceof LiquidBlock) {
 					return Optional.empty();
 				}else {
-
-					Optional<TagKey<Block>> onb = MATERIAL_TOOL.get(b.defaultBlockState().getMaterial());
+					//TODO: ALEC
+					Optional<TagKey<Block>> onb = MATERIAL_TOOL.get(b.defaultBlockState().getMapColor(null, null));
 					return onb == null ? null : Optional.of(Pair.of(onb, Optional.empty()));
 				}
 			}
@@ -322,7 +317,7 @@ public class TagMaster {
 		public class ItemDataProvider extends ItemTagsProvider{
 
 			public ItemDataProvider() {
-				super(event.getGenerator().getPackOutput(), event.getLookupProvider(), blockProvider, AssemblyLineMachines.MODID, event.getExistingFileHelper());
+				super(event.getGenerator().getPackOutput(), event.getLookupProvider(), blockProvider.contentsGetter(), AssemblyLineMachines.MODID, event.getExistingFileHelper());
 				event.getGenerator().addProvider(true, this);
 			}
 

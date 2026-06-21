@@ -14,6 +14,8 @@ import me.haydenb.assemblylinemachines.block.helpers.AbstractMachine.SlotWithRes
 import me.haydenb.assemblylinemachines.block.helpers.BlockTileEntity.BlockScreenBlockEntity;
 import me.haydenb.assemblylinemachines.block.helpers.EnergyMachine.ScreenALMEnergyBased;
 import me.haydenb.assemblylinemachines.block.helpers.ManagedSidedMachine;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
+import me.haydenb.assemblylinemachines.block.helpers.TextureCache;
 import me.haydenb.assemblylinemachines.block.machines.BlockGreenhouse.ContainerGreenhouse.BlitSlot;
 import me.haydenb.assemblylinemachines.block.machines.BlockGreenhouse.TEGreenhouse;
 import me.haydenb.assemblylinemachines.crafting.GreenhouseCrafting;
@@ -120,7 +122,7 @@ public class BlockGreenhouse extends BlockScreenBlockEntity<TEGreenhouse> {
 			).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
 
 	public BlockGreenhouse() {
-		super(Properties.of(Material.METAL).strength(4f, 15f).noOcclusion().dynamicShape().lightLevel((bs) -> bs.getValue(LAMP) ? 15 : 0).sound(SoundType.METAL), "greenhouse", TEGreenhouse.class);
+		super(Material.METAL.createBlockProperties().strength(4f, 15f).noOcclusion().dynamicShape().lightLevel((bs) -> bs.getValue(LAMP) ? 15 : 0).sound(SoundType.METAL), "greenhouse", TEGreenhouse.class);
 		this.registerDefaultState(this.stateDefinition.any().setValue(StateProperties.MACHINE_ACTIVE, false).setValue(SOIL, Soil.EMPTY).setValue(SPROUT, Sprout.EMPTY).setValue(LAMP, false).setValue(BLACKOUT, false));
 	}
 
@@ -280,7 +282,7 @@ public class BlockGreenhouse extends BlockScreenBlockEntity<TEGreenhouse> {
 					if(currentFertilizerRemaining > 0 && output.isEmpty()) {
 						GreenhouseCrafting recipe = this.getLevel().getRecipeManager().getRecipeFor(GreenhouseCrafting.GREENHOUSE_RECIPE, this, this.getLevel()).orElse(null);
 						if(recipe != null) {
-							output = recipe.assemble(this);
+							output = recipe.assemble(this, this.level.registryAccess());
 							if(!output.isEmpty()) {
 								sendUpdates = true;
 							}
@@ -463,7 +465,7 @@ public class BlockGreenhouse extends BlockScreenBlockEntity<TEGreenhouse> {
 		@Override
 		protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
 			RenderSystem.setShader(GameRenderer::getPositionTexShader);
-			RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+			TextureCache.setTexture(0, InventoryMenu.BLOCK_ATLAS);
 			int x = (this.width - this.imageWidth) / 2;
 			int y = (this.height - this.imageHeight) / 2;
 
@@ -520,7 +522,7 @@ public class BlockGreenhouse extends BlockScreenBlockEntity<TEGreenhouse> {
 
 			if(ScreenMath.isMouseBetween(x, y, mouseX, mouseY, 54, 28, 69, 30)) {
 				List<Component> fertilizer = getFertilizerInformation();
-				if(!fertilizer.isEmpty()) this.renderComponentTooltip(mx, fertilizer, mouseX - x, mouseY - y);
+				if(!fertilizer.isEmpty()) mx.renderComponentTooltip(this.font, fertilizer, mouseX - x, mouseY - y);
 			}
 		}
 

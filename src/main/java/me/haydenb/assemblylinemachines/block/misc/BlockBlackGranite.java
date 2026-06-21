@@ -1,6 +1,7 @@
 package me.haydenb.assemblylinemachines.block.misc;
 
 import mcjty.theoneprobe.api.*;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.plugins.PluginTOP.PluginTOPRegistry.TOPProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -15,13 +16,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Material;
 
 public class BlockBlackGranite extends Block implements TOPProvider{
 
 	public static final BooleanProperty NATURAL_GRANITE = BooleanProperty.create("natural");
 	public BlockBlackGranite() {
-		super(Block.Properties.of(Material.STONE).strength(3f, 9f));
+		super(Material.STONE.createBlockProperties().strength(3f, 9f));
 		this.registerDefaultState(this.stateDefinition.any().setValue(NATURAL_GRANITE, false));
 	}
 

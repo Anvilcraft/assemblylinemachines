@@ -9,6 +9,7 @@ import me.haydenb.assemblylinemachines.block.machines.BlockGreenhouse.*;
 import me.haydenb.assemblylinemachines.item.ItemUpgrade.Upgrades;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import me.haydenb.assemblylinemachines.registry.utils.StateProperties;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -72,7 +73,7 @@ public class GreenhouseCrafting implements Recipe<TEGreenhouse>, IRecipeCategory
 	}
 
 	@Override
-	public ItemStack assemble(TEGreenhouse container) {
+	public ItemStack assemble(TEGreenhouse container, RegistryAccess access) {
 		if(container.currentFertilizerRemaining <= 0) return ItemStack.EMPTY;
 		int stackAmount = (baseOutput.getCount() + getAdditionalChance(container.getUpgradeAmount(Upgrades.MACHINE_EXTRA), container.getLevel().getRandom())) * container.currentFertilizerMultiplier;
 		int actualWater = Math.min(4000, stackAmount * waterPerUnit);
@@ -108,7 +109,7 @@ public class GreenhouseCrafting implements Recipe<TEGreenhouse>, IRecipeCategory
 	}
 
 	@Override
-	public ItemStack getResultItem() {
+	public ItemStack getResultItem(RegistryAccess access) {
 		return baseOutput;
 	}
 

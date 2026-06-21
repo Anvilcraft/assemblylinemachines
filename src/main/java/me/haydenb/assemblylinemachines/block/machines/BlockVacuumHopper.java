@@ -7,6 +7,7 @@ import java.util.stream.Stream;
 import org.joml.Vector3f;
 
 import me.haydenb.assemblylinemachines.block.helpers.ALMTicker;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.registry.PacketHandler;
 import me.haydenb.assemblylinemachines.registry.PacketHandler.PacketData;
 import me.haydenb.assemblylinemachines.registry.Registry;
@@ -25,7 +26,6 @@ import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraftforge.api.distmarker.Dist;
@@ -56,7 +56,7 @@ public class BlockVacuumHopper extends HopperBlock {
 	private static final VoxelShape SHAPE_N = Utils.rotateShape(Direction.EAST, Direction.NORTH, SHAPE_E);
 
 	public BlockVacuumHopper() {
-		super(Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL));
+		super(Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL));
 	}
 
 

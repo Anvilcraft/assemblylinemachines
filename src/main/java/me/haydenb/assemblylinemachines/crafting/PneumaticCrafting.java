@@ -12,6 +12,7 @@ import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipe
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.config.ConfigCondition;
 import me.haydenb.assemblylinemachines.registry.utils.*;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -61,7 +62,7 @@ public class PneumaticCrafting implements Recipe<Container>, IRecipeCategoryBuil
 	}
 
 	@Override
-	public ItemStack assemble(Container inv) {
+	public ItemStack assemble(Container inv, RegistryAccess access) {
 		if(inv instanceof IMachineDataBridge) {
 			inv.getItem(1).shrink(input.getCount());
 			((IMachineDataBridge) inv).setCycles(time);
@@ -75,7 +76,7 @@ public class PneumaticCrafting implements Recipe<Container>, IRecipeCategoryBuil
 	}
 
 	@Override
-	public ItemStack getResultItem() {
+	public ItemStack getResultItem(RegistryAccess access) {
 		return output.get();
 	}
 

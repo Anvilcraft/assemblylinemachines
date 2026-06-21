@@ -51,7 +51,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 public class BlockQuantumLink extends BlockScreenBlockEntity<BlockQuantumLink.TEQuantumLink> {
 
 	public BlockQuantumLink() {
-		super(Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL), "quantum_link", BlockQuantumLink.TEQuantumLink.class);
+		super(Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL), "quantum_link", BlockQuantumLink.TEQuantumLink.class);
 	}
 	
 	@Override
@@ -425,7 +425,7 @@ public class BlockQuantumLink extends BlockScreenBlockEntity<BlockQuantumLink.TE
 		protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
 
 			RenderSystem.setShader(GameRenderer::getPositionTexShader);
-			RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+			TextureCache.setTexture(0, InventoryMenu.BLOCK_ATLAS);
 
 			int x = (this.width - this.imageWidth) / 2;
 			int y = (this.height - this.imageHeight) / 2;
@@ -459,8 +459,8 @@ public class BlockQuantumLink extends BlockScreenBlockEntity<BlockQuantumLink.TE
 				super.blit(x+64, y+6, 187, 99, 69, 69);
 			}
 
-			this.idField.renderButton(mx, mouseX, mouseY, partialTicks);
-			this.pinField.renderButton(mx, mouseX, mouseY, partialTicks);
+			this.idField.renderWidget(mx, mouseX, mouseY, partialTicks);
+			this.pinField.renderWidget(mx, mouseX, mouseY, partialTicks);
 
 
 		}

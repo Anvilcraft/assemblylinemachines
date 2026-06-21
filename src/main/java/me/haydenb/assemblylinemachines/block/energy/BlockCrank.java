@@ -3,6 +3,7 @@ package me.haydenb.assemblylinemachines.block.energy;
 import java.util.stream.Stream;
 
 import me.haydenb.assemblylinemachines.block.helpers.ICrankableMachine;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.config.ALMConfig;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
@@ -23,7 +24,6 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 
@@ -37,7 +37,7 @@ public class BlockCrank extends Block {
 			}).get();
 
 	public BlockCrank() {
-		super(Block.Properties.of(Material.METAL).strength(1f, 2f).sound(SoundType.METAL));
+		super(Material.METAL.createBlockProperties().strength(1f, 2f).sound(SoundType.METAL));
 		this.registerDefaultState(
 				this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
 	}

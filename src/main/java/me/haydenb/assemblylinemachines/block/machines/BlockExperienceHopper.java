@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.material.Material;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraftforge.api.distmarker.Dist;
@@ -62,7 +62,7 @@ public class BlockExperienceHopper extends BlockTileEntity {
 	private static final VoxelShape SHAPE_N = Utils.rotateShape(Direction.EAST, Direction.NORTH, SHAPE_E);
 
 	public BlockExperienceHopper() {
-		super(Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL), "experience_hopper");
+		super(Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL), "experience_hopper");
 		this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.FACING_HOPPER, Direction.DOWN));
 	}
 

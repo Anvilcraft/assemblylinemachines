@@ -16,6 +16,7 @@ import me.haydenb.assemblylinemachines.client.GUIHelper;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.utils.TrueFalseButton;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.GameRenderer;
@@ -404,7 +405,7 @@ public abstract class AbstractMachine<A extends AbstractContainerMenu> extends R
 		protected boolean renderTitleText;
 		protected boolean renderInventoryText;
 		protected Supplier<Component> inventoryText;
-		protected PoseStack mx;
+		protected GuiGraphics mx;
 
 		public ScreenALMBase(T screenContainer, Inventory inv, Component titleIn, Pair<Integer, Integer> size, Pair<Integer, Integer> titleTextLoc,
 				Pair<Integer, Integer> invTextLoc, String guipath, boolean hasCool) {
@@ -424,7 +425,7 @@ public abstract class AbstractMachine<A extends AbstractContainerMenu> extends R
 
 		// render
 		@Override
-		public void render(PoseStack mx, final int mousex, final int mousey, final float partialTicks) {
+		public void render(GuiGraphics mx, final int mousex, final int mousey, final float partialTicks) {
 
 
 			this.mx = mx;
@@ -436,7 +437,7 @@ public abstract class AbstractMachine<A extends AbstractContainerMenu> extends R
 
 		//Wrapped blit with MX so to use internally stored PoseStack
 		protected void blit(int a, int b, int c, int d, int e, int f) {
-			super.blit(mx, a, b, c, d, e, f);
+			mx.blit(TextureCache.current, a, b, c, d, e, f);
 		}
 
 		protected void blit(int x, int y, int w, int h, TextureAtlasSprite tas) {
@@ -450,37 +451,37 @@ public abstract class AbstractMachine<A extends AbstractContainerMenu> extends R
 
 		//WRAPPED renderTooltip = renderComponentTooltip
 		protected void renderComponentTooltip(String a, int b, int c) {
-			super.renderComponentTooltip(mx, List.of((Component) Component.literal(a)), b, c);
+			mx.renderComponentTooltip(this.font, List.of((Component) Component.literal(a)), b, c);
 		}
 		public void renderComponentTooltip(List<String> a, int b, int c) {
-			super.renderComponentTooltip(mx, a.stream().map((s) -> (Component) Component.literal(s)).toList(), b, c);
+			mx.renderComponentTooltip(this.font, a.stream().map((s) -> (Component) Component.literal(s)).toList(), b, c);
 		}
 
 		//Filled without MX to use internally stored PoseStack
 		public void drawCenteredString(Font a, String b, int c, int d, int e) {
-			super.drawCenteredString(mx, a, Component.literal(b), c, d, e);
+			mx.drawCenteredString(a, Component.literal(b), c, d, e);
 		}
 
 
 		//LINKED - renderLabels = drawGuiContainerForegroundLayer
 		@Override
-		protected void renderLabels(PoseStack p_230451_1_, int p_230451_2_, int p_230451_3_) {
+		protected void renderLabels(GuiGraphics p_230451_1_, int p_230451_2_, int p_230451_3_) {
 			this.drawGuiContainerForegroundLayer(p_230451_2_, p_230451_3_);
 		}
 		protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
 			if (renderTitleText) {
-				this.font.draw(mx, this.getTitle(), titleTextLoc.getFirst(), titleTextLoc.getSecond(), 4210752);
+				mx.drawString(this.font, this.getTitle(), titleTextLoc.getFirst(), titleTextLoc.getSecond(), 4210752);
 
 			}
 			if(renderInventoryText) {
-				this.font.draw(mx, this.inventoryText.get(), invTextLoc.getFirst(), invTextLoc.getSecond(), 4210752);
+				mx.drawString(this.font, this.inventoryText.get(), invTextLoc.getFirst(), invTextLoc.getSecond(), 4210752);
 			}
 
 		}
 
 		//LINKED - renderBg = drawGuiContainerBackgroundLayer
 		@Override
-		protected void renderBg(PoseStack p_230450_1_, float p_230450_2_, int p_230450_3_, int p_230450_4_) {
+		protected void renderBg(GuiGraphics p_230450_1_, float p_230450_2_, int p_230450_3_, int p_230450_4_) {
 
 			this.drawGuiContainerBackgroundLayer(p_230450_2_, p_230450_3_, p_230450_4_);
 
@@ -490,7 +491,7 @@ public abstract class AbstractMachine<A extends AbstractContainerMenu> extends R
 			//GL11.glClearColor(1f, 1f, 1f, 1f);
 			RenderSystem.setShader(GameRenderer::getPositionTexShader);
 			RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-			RenderSystem.setShaderTexture(0, bg);
+			TextureCache.setTexture(0, bg);
 			//this.getMinecraft().getTextureManager().bindForSetup(bg);
 			int x = (this.width - this.imageWidth) / 2;
 			int y = (this.height - this.imageHeight) / 2;
@@ -508,8 +509,9 @@ public abstract class AbstractMachine<A extends AbstractContainerMenu> extends R
 		}
 
 		public PoseStack getPoseStack() {
-			return this.mx;
+			return this.mx.pose();
 		}
+
 	}
 
 }

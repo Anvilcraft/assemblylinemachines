@@ -2,6 +2,7 @@ package me.haydenb.assemblylinemachines.block.misc;
 
 import java.util.function.Function;
 
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -15,7 +16,6 @@ import net.minecraft.world.level.block.grower.AbstractTreeGrower;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.material.Material;
 import net.minecraftforge.common.PlantType;
 import net.minecraftforge.common.util.Lazy;
 
@@ -50,7 +50,7 @@ public class BlockModdedSapling extends SaplingBlock {
 				}
 			}
 
-		}, Block.Properties.of(Material.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.GRASS));
+		}, Material.PLANT.createBlockProperties().noCollission().randomTicks().instabreak().sound(SoundType.GRASS));
 		this.plantType = plantType;
 	}
 

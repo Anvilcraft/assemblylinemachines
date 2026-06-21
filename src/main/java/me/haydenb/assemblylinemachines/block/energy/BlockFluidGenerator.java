@@ -64,7 +64,7 @@ public class BlockFluidGenerator extends BlockScreenBlockEntity<TEFluidGenerator
 	private FluidGeneratorTypes type;
 
 	public BlockFluidGenerator(FluidGeneratorTypes type) {
-		super(Block.Properties.of(Material.METAL).strength(3f, 15f).noOcclusion().dynamicShape().sound(SoundType.METAL), "fluid_generator", TEFluidGenerator.class);
+		super(Material.METAL.createBlockProperties().strength(3f, 15f).noOcclusion().dynamicShape().sound(SoundType.METAL), "fluid_generator", TEFluidGenerator.class);
 
 		this.registerDefaultState(
 				this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH).setValue(StateProperties.MACHINE_ACTIVE, false));
@@ -466,7 +466,7 @@ public class BlockFluidGenerator extends BlockScreenBlockEntity<TEFluidGenerator
 		@Override
 		protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
 			RenderSystem.setShader(GameRenderer::getPositionTexShader);
-			RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+			TextureCache.setTexture(0, InventoryMenu.BLOCK_ATLAS);
 			int x = (this.width - this.imageWidth) / 2;
 			int y = (this.height - this.imageHeight) / 2;
 
@@ -478,7 +478,7 @@ public class BlockFluidGenerator extends BlockScreenBlockEntity<TEFluidGenerator
 			if(rl != null) {
 				RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
 				RenderSystem.setShader(GameRenderer::getPositionTexShader);
-				RenderSystem.setShaderTexture(0, rl);
+				TextureCache.setTexture(0, rl);
 				this.blit(x, y, 0, 0, this.imageWidth, this.imageHeight);
 			}
 

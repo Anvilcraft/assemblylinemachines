@@ -33,8 +33,8 @@ public class LootTableGenerator extends LootTableProvider {
 
 	
 	public LootTableGenerator(GatherDataEvent event, PrintWriter pw) {
-		super(event.getGenerator().getPackOutput(), Collections.emptySet(), List.of(new SubProviderEntry(() -> new GeneratedBlockLoot(pw), LootContextParamSets.EMPTY)));
-			
+		super(event.getGenerator().getPackOutput(), Collections.emptySet(), List.of(new SubProviderEntry(() -> new GeneratedBlockLoot(pw), LootContextParamSets.BLOCK)));
+		event.getGenerator().addProvider(true, this);
 	}
 	
 	private static class GeneratedBlockLoot extends BlockLootSubProvider{

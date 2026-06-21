@@ -2,6 +2,7 @@ package me.haydenb.assemblylinemachines.block.misc;
 
 import java.util.stream.Stream;
 
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -12,7 +13,6 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.shapes.*;
 
 public class BlockFancyPillar extends Block {
@@ -35,7 +35,7 @@ public class BlockFancyPillar extends Block {
 
 
 	public BlockFancyPillar(Material material, float hardness, float resistance, SoundType sound) {
-		super(Block.Properties.of(material).strength(hardness, resistance).sound(sound));
+		super(material.createBlockProperties().strength(hardness, resistance).sound(sound));
 		this.registerDefaultState(this.stateDefinition.any().setValue(PILLAR_TOP, true).setValue(PILLAR_BOTTOM, true));
 	}
 

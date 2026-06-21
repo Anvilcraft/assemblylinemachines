@@ -13,6 +13,7 @@ import me.haydenb.assemblylinemachines.crafting.RefiningCrafting.RefineryIO.Refi
 import me.haydenb.assemblylinemachines.item.ItemUpgrade.Upgrades;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import me.haydenb.assemblylinemachines.registry.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -180,7 +181,7 @@ public class RefiningCrafting implements Recipe<Container>, IRecipeCategoryBuild
 	}
 
 	@Override
-	public ItemStack assemble(Container inv) {
+	public ItemStack assemble(Container inv, RegistryAccess access) {
 		return ItemStack.EMPTY;
 	}
 
@@ -190,7 +191,7 @@ public class RefiningCrafting implements Recipe<Container>, IRecipeCategoryBuild
 	}
 
 	@Override
-	public ItemStack getResultItem() {
+	public ItemStack getResultItem(RegistryAccess access) {
 		return ItemStack.EMPTY;
 	}
 

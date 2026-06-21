@@ -27,6 +27,7 @@ import me.haydenb.assemblylinemachines.registry.utils.*;
 import me.haydenb.assemblylinemachines.registry.utils.TrueFalseButton.TrueFalseButtonSupplier;
 import me.haydenb.assemblylinemachines.registry.utils.Utils.Consumer4;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button.OnPress;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor;
@@ -93,7 +94,7 @@ public class MachineBuilder {
 	public static class MachineBlockBuilder {
 
 		private boolean activeProperty = false;
-		private Properties properties = Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL);
+		private Properties properties = Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL);
 		private HashMap<Direction, VoxelShape> shapes = new HashMap<>();
 		private Pair<Function<BlockState, BlockState>, Consumer<Builder<Block, BlockState>>> additionalProperties = null;
 		private QuadFunction<BlockState, Level, BlockPos, Player, InteractionResult> rightClickAction = null;
@@ -401,7 +402,7 @@ public class MachineBuilder {
 								for(Triple<Optional<Recipe<Container>>, Consumer<ItemStack>, Supplier<Container>> optRecipePair : recipes) {
 									if(optRecipePair.getLeft().isPresent()) {
 										Recipe<Container> recipe = optRecipePair.getLeft().get();
-										ItemStack result = recipe.assemble(optRecipePair.getRight().get());
+										ItemStack result = recipe.assemble(optRecipePair.getRight().get(), level.registryAccess());
 										if(!result.isEmpty()) {
 											optRecipePair.getMiddle().accept(result);
 											this.recipeRl = recipe.getId();
@@ -939,7 +940,7 @@ public class MachineBuilder {
 		private int fluidOverlayStartY = 0;
 		private int[] tankButtonStats = null;
 		private boolean isMkiiPneumaticCompressor = false;
-		private Consumer4<PoseStack, Float, Pair<Integer, Integer>, Recipe<?>> drawing = null;
+		private Consumer4<GuiGraphics, Float, Pair<Integer, Integer>, Recipe<?>> drawing = null;
 
 		@OnlyIn(Dist.CLIENT)
 		private MachineScreenBuilder() {}
@@ -988,7 +989,7 @@ public class MachineBuilder {
 			return this;
 		}
 		
-		public MachineScreenBuilder addDrawing(Consumer4<PoseStack, Float, Pair<Integer, Integer>, Recipe<?>> drawing) {
+		public MachineScreenBuilder addDrawing(Consumer4<GuiGraphics, Float, Pair<Integer, Integer>, Recipe<?>> drawing) {
 			this.drawing = drawing;
 			return this;
 		}
@@ -1106,7 +1107,7 @@ public class MachineBuilder {
 						Fluid fluid = handler.getFluidInTank(0).getFluid();
 						if(fluid == Fluids.WATER) RenderSystem.setShaderColor(0.2470f, 0.4627f, 0.8941f, 1f);
 						RenderSystem.setShader(GameRenderer::getPositionTexShader);
-						RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+						TextureCache.setTexture(0, InventoryMenu.BLOCK_ATLAS);
 						try { super.blit(x+fluidBarTopLeftX, y+fluidBarTopLeftY, fluidBarHeight, fluidBarHeight, fluidBarHeight, cache.get(fluid, () -> Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(IClientFluidTypeExtensions.of(fluid).getStillTexture())));
 						}catch(Exception e) {e.printStackTrace();}
 					}

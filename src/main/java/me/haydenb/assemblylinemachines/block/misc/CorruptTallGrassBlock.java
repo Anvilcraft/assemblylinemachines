@@ -6,6 +6,7 @@ import java.util.stream.Stream;
 import com.mojang.authlib.GameProfile;
 
 import me.haydenb.assemblylinemachines.block.energy.BlockEntropyReactor.ISpecialEntropyPlacement;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,7 +23,6 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraft.world.ticks.ScheduledTick;
 import net.minecraftforge.common.IPlantable;
@@ -35,7 +35,7 @@ public class CorruptTallGrassBlock extends TallGrassBlock {
 	public static final PlantType BRAIN_CACTUS = PlantType.get("brain_cactus");
 
 	public CorruptTallGrassBlock() {
-		super(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollission().instabreak().sound(SoundType.GRASS));
+		super(Material.REPLACEABLE_PLANT.createBlockProperties().noCollission().instabreak().sound(SoundType.GRASS));
 	}
 
 	@Override
@@ -59,7 +59,7 @@ public class CorruptTallGrassBlock extends TallGrassBlock {
 	public static class CorruptDoubleTallGrassBlock extends DoublePlantBlock implements ISpecialEntropyPlacement {
 
 		public CorruptDoubleTallGrassBlock() {
-			super(Block.Properties.of(Material.REPLACEABLE_PLANT).noCollission().instabreak().sound(SoundType.GRASS));
+			super(Material.REPLACEABLE_PLANT.createBlockProperties().noCollission().instabreak().sound(SoundType.GRASS));
 		}
 
 		@Override
@@ -76,7 +76,7 @@ public class CorruptTallGrassBlock extends TallGrassBlock {
 	public static class CorruptFlowerBlock extends FlowerBlock{
 
 		public CorruptFlowerBlock(Supplier<MobEffect> pSuspiciousStewEffect, int pEffectDuration, int lightValue) {
-			super(pSuspiciousStewEffect, pEffectDuration, Block.Properties.of(Material.PLANT).noCollission().instabreak().sound(SoundType.GRASS).lightLevel((state) -> lightValue));
+			super(pSuspiciousStewEffect, pEffectDuration, Material.PLANT.createBlockProperties().noCollission().instabreak().sound(SoundType.GRASS).lightLevel((state) -> lightValue));
 		}
 
 		@Override
@@ -161,7 +161,7 @@ public class CorruptTallGrassBlock extends TallGrassBlock {
 		public void entityInside(BlockState pState, Level pLevel, BlockPos pPos, Entity pEntity) {
 			if(!pLevel.isClientSide) {
 				if(!(pEntity instanceof ExperienceOrb) && !(pEntity instanceof ItemEntity)) {
-					pEntity.hurt(DamageSource.playerAttack(FakePlayerFactory.get((ServerLevel) pLevel, BRAIN_CACTUS_PROFILE)), 4.0f);
+					pEntity.hurt(pLevel.damageSources().playerAttack(FakePlayerFactory.get((ServerLevel) pLevel, BRAIN_CACTUS_PROFILE)), 4.0f);
 				}
 
 			}

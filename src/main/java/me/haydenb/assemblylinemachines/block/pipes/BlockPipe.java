@@ -5,6 +5,7 @@ import java.util.List;
 import com.google.common.collect.ArrayListMultimap;
 
 import me.haydenb.assemblylinemachines.block.helpers.ALMTicker;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.block.pipes.PipeProperties.*;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
@@ -22,7 +23,6 @@ import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraftforge.network.NetworkHooks;
@@ -41,7 +41,7 @@ public class BlockPipe extends Block implements EntityBlock {
 	final PipeType pipeType;
 
 	public BlockPipe(TransmissionType transType, PipeType pipeType) {
-		super(Block.Properties.of(Material.METAL).strength(1f, 2f).sound(SoundType.METAL));
+		super(Material.METAL.createBlockProperties().strength(1f, 2f).sound(SoundType.METAL));
 		this.transType = transType;
 		this.pipeType = pipeType;
 	}

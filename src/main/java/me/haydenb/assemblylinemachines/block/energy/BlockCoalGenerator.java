@@ -16,6 +16,8 @@ import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.utils.FormattingHelper;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -35,7 +37,8 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
-import net.minecraft.world.level.material.Material;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -56,7 +59,7 @@ public class BlockCoalGenerator extends BlockScreenBlockEntity<BlockCoalGenerato
 	private static final VoxelShape SHAPE_W = Utils.rotateShape(Direction.NORTH, Direction.WEST, SHAPE_N);
 
 	public BlockCoalGenerator() {
-		super(Block.Properties.of(Material.METAL).strength(3f, 15f).sound(SoundType.METAL),
+		super(Material.METAL.createBlockProperties().strength(3f, 15f).sound(SoundType.METAL),
 				"coal_generator", null, true, Direction.NORTH, TECoalGenerator.class);
 		this.registerDefaultState(this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
 	}
@@ -107,7 +110,7 @@ public class BlockCoalGenerator extends BlockScreenBlockEntity<BlockCoalGenerato
 		private static final VoxelShape SHAPE_W = Utils.rotateShape(Direction.NORTH, Direction.WEST, SHAPE_N);
 
 		public BlockNaphthaTurbine() {
-			super(Block.Properties.of(Material.STONE).strength(3f, 30f).sound(SoundType.STONE));
+			super(Material.STONE.createBlockProperties().instrument(NoteBlockInstrument.BASEDRUM).strength(3f, 30f).sound(SoundType.STONE));
 			this.registerDefaultState(this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
 		}
 
@@ -280,11 +283,12 @@ public class BlockCoalGenerator extends BlockScreenBlockEntity<BlockCoalGenerato
 		}
 
 		@Override
-		protected void renderTooltip(PoseStack mx, ItemStack stack, int mouseX, int mouseY) {
+		protected void renderTooltip(GuiGraphics mx, int mouseX, int mouseY) {
+			ItemStack stack = this.hoveredSlot.getItem();
 			int x = (this.width - this.imageWidth) / 2;
 			int y = (this.height - this.imageHeight) / 2;
 			if(mouseX >= x+74 && mouseY >= y+33 && mouseX <= x+91 && mouseY <= y+50) {
-				List<Component> tt = getTooltipFromItem(stack);
+				List<Component> tt = getTooltipFromItem(Minecraft.getInstance(), stack);
 				int burnTime = Math.round((float) ForgeHooks.getBurnTime(stack, RecipeType.SMELTING) * 2);
 				float mul;
 				if(tsfm.naphthaActive) {
@@ -294,10 +298,10 @@ public class BlockCoalGenerator extends BlockScreenBlockEntity<BlockCoalGenerato
 				}
 				tt.add(1, Component.literal("Approx. " + FormattingHelper.GENERAL_FORMAT.format(((burnTime * 3f) / 90f) * mul) + " FE Total").withStyle(ChatFormatting.YELLOW));
 				tt.add(1, Component.literal(FormattingHelper.GENERAL_FORMAT.format(Math.round(burnTime * 3 / 180f)) + " FE/t").withStyle(ChatFormatting.GREEN));
-				super.renderComponentTooltip(mx, tt, mouseX, mouseY);
+				mx.renderComponentTooltip(this.font, tt, mouseX, mouseY);
 				return;
 			}
-			super.renderTooltip(mx, stack, mouseX, mouseY);
+			super.renderTooltip(mx, mouseX, mouseY);
 		}
 
 		@Override

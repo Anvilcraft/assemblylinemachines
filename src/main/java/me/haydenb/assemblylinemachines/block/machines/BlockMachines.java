@@ -15,7 +15,6 @@ import me.haydenb.assemblylinemachines.block.machines.BlockHandGrinder.Blade;
 import me.haydenb.assemblylinemachines.crafting.*;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.utils.*;
-import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
@@ -354,7 +353,7 @@ public class BlockMachines {
 				for(int i = 1; i - 1 < KINETIC_DRAW_DATA.length; i++) {
 					if(p > (0.0416f * i)) {
 						for(int[] scanbar : KINETIC_DRAW_DATA[i - 1]) {
-							GuiComponent.fill(ps, x + scanbar[0], y + (43 - i), x + scanbar[1], y + (44 - i), colors[scanbar[2]]);
+							ps.fill(x + scanbar[0], y + (43 - i), x + scanbar[1], y + (44 - i), colors[scanbar[2]]);
 						}
 					}
 				}
@@ -416,7 +415,7 @@ public class BlockMachines {
 				for(int i = 1; i - 1 < ELECTRIC_DRAW_DATA.length; i++) {
 					if(p > (0.066f * i)) {
 						for(int[] scanbar : ELECTRIC_DRAW_DATA[i - 1]) {
-							GuiComponent.fill(ps, x + (94 + i), y + scanbar[0], x + (95 + i), y + scanbar[1], colors[scanbar[2]]);
+							ps.fill(x + (94 + i), y + scanbar[0], x + (95 + i), y + scanbar[1], colors[scanbar[2]]);
 						}
 					}
 				}
@@ -492,8 +491,8 @@ public class BlockMachines {
 				for(int i = 1; i - 1 < MKII_DRAW_DATA.length; i++) {
 					if(p > (0.066f * i)) {
 						for(int[] scanbar : MKII_DRAW_DATA[i - 1]) {
-							GuiComponent.fill(ps, x + scanbar[0], y + (41 + i), x + scanbar[1], y + (42 + i), colors[scanbar[2]]);
-							GuiComponent.fill(ps, x + scanbar[0] + 54, y + (41 + i), x + scanbar[1] + 54, y + (42 + i), colors[scanbar[2]]);
+							ps.fill(x + scanbar[0], y + (41 + i), x + scanbar[1], y + (42 + i), colors[scanbar[2]]);
+							ps.fill(x + scanbar[0] + 54, y + (41 + i), x + scanbar[1] + 54, y + (42 + i), colors[scanbar[2]]);
 						}
 					}
 				}

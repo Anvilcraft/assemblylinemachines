@@ -3,6 +3,7 @@ package me.haydenb.assemblylinemachines.registry.datagen;
 import java.io.*;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.*;
 
 import org.apache.commons.io.FilenameUtils;
@@ -20,6 +21,8 @@ import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.config.ConfigCondition;
 import me.haydenb.assemblylinemachines.registry.utils.CountIngredient;
 import me.haydenb.assemblylinemachines.registry.utils.FormattingHelper;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.recipes.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -317,7 +320,7 @@ public class AutoRecipeGenerator extends RecipeProvider {
 						JsonObject json = JsonParser.parseReader(new FileReader(file)).getAsJsonObject();
 						BlastingRecipe recipe = RecipeSerializer.BLASTING_RECIPE.fromJson(new ResourceLocation(AssemblyLineMachines.MODID, "blasting/" + rlPath), json);
 
-						consumer.accept(new AdvancementlessResult(new ResourceLocation(AssemblyLineMachines.MODID, "smelting/" + rlPath), recipe.getIngredients().get(0), recipe.assemble(null).getItem(), recipe.getExperience(), recipe.getCookingTime() * 2));
+						consumer.accept(new AdvancementlessResult(new ResourceLocation(AssemblyLineMachines.MODID, "smelting/" + rlPath), recipe.getIngredients().get(0), recipe.assemble(null, RegistryAccess.EMPTY).getItem(), recipe.getExperience(), recipe.getCookingTime() * 2));
 						writer.println("[FURNACE RECIPES - INFO]: Copied blasting recipe " + rlPath + ".");
 					}catch(Exception e) {
 
@@ -365,7 +368,7 @@ public class AutoRecipeGenerator extends RecipeProvider {
 		}
 
 		public AdvancementlessResult(ResourceLocation rl, Item result, int numberOfResult, List<String> pattern, Map<Character, Ingredient> key) {
-			this.recipe = new ShapedRecipeBuilder.Result(rl, result, numberOfResult, "", CraftingBookCategory.MISC, pattern, key, null, null);
+			this.recipe = new ShapedRecipeBuilder.Result(rl, result, numberOfResult, "", CraftingBookCategory.MISC, pattern, key, null, null, false);
 		}
 
 		public AdvancementlessResult(ResourceLocation rl, Item result, int numberOfResult, List<Ingredient> ingredients) {

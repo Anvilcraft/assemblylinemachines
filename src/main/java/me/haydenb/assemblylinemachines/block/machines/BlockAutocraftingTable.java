@@ -13,6 +13,7 @@ import me.haydenb.assemblylinemachines.block.helpers.AbstractMachine.SlotWithRes
 import me.haydenb.assemblylinemachines.block.helpers.BlockTileEntity.BlockScreenBlockEntity;
 import me.haydenb.assemblylinemachines.block.helpers.EnergyMachine.ScreenALMEnergyBased;
 import me.haydenb.assemblylinemachines.block.helpers.ManagedSidedMachine;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.block.machines.BlockAutocraftingTable.TEAutocraftingTable.SerializableRecipe;
 import me.haydenb.assemblylinemachines.item.ItemUpgrade;
 import me.haydenb.assemblylinemachines.item.ItemUpgrade.Upgrades;
@@ -42,7 +43,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -72,7 +72,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 
 
 	public BlockAutocraftingTable() {
-		super(Block.Properties.of(Material.METAL).strength(4f, 15f).noOcclusion().dynamicShape().sound(SoundType.METAL), "autocrafting_table", BlockAutocraftingTable.TEAutocraftingTable.class);
+		super(Material.METAL.createBlockProperties().strength(4f, 15f).noOcclusion().dynamicShape().sound(SoundType.METAL), "autocrafting_table", BlockAutocraftingTable.TEAutocraftingTable.class);
 		this.registerDefaultState(this.stateDefinition.any().setValue(StateProperties.MACHINE_ACTIVE, false).setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
 	}
 
@@ -251,7 +251,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 							if(amount - cost - tCost < 0) {
 								break;
 							}
-							ItemStack output = recipe.getResultItem().copy();
+							ItemStack output = recipe.getResultItem(this.level.registryAccess()).copy();
 
 
 
@@ -586,7 +586,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 
 								}
 							}
-							tileEntity.setItem(10, tileEntity.prevEnteredRecipe.getResultItem());
+							tileEntity.setItem(10, tileEntity.prevEnteredRecipe.getResultItem(tileEntity.getLevel().registryAccess()));
 							tileEntity.prevEnteredRecipe = null;
 						}
 					}
@@ -603,7 +603,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 
 			if(recipe != null) {
 
-				tileEntity.setItem(10, recipe.getResultItem());
+				tileEntity.setItem(10, recipe.getResultItem(tileEntity.getLevel().registryAccess()));
 				tileEntity.prevEnteredRecipe = recipe;
 			}else {
 				tileEntity.setItem(10, ItemStack.EMPTY);
@@ -611,7 +611,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 			}
 		}
 
-		public static class AutocrafterInvWrapper extends CraftingContainer{
+		public static class AutocrafterInvWrapper extends TransientCraftingContainer{
 
 			private final Container inv;
 			public AutocrafterInvWrapper(AbstractContainerMenu eventHandlerIn, Container inv) {
@@ -951,7 +951,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 							}
 						}
 
-						te.setItem(10, recipe.getResultItem());
+						te.setItem(10, recipe.getResultItem(world.registryAccess()));
 					}
 				}else if(b.equals("lock")) {
 
@@ -980,7 +980,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 
 								}
 							}
-							te.setItem(10, te.prevEnteredRecipe.getResultItem());
+							te.setItem(10, te.prevEnteredRecipe.getResultItem(world.registryAccess()));
 							te.prevEnteredRecipe = null;
 						}
 					}

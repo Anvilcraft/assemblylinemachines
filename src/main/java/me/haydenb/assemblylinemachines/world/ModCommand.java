@@ -64,9 +64,9 @@ public class ModCommand {
 	private static int makeCreative(CommandContext<CommandSourceStack> context) throws CommandSyntaxException{
 		CommandSourceStack source = context.getSource();
 		BlockPos pos = BlockPosArgument.getLoadedBlockPos(context, "pos");
-		Optional<MutableComponent> result = ItemCreativeUpgradeKit.makeCreative(source.getEntityOrException().getLevel(), pos);
+		Optional<MutableComponent> result = ItemCreativeUpgradeKit.makeCreative(source.getEntityOrException().level(), pos);
 		if(!result.isEmpty()) {
-			source.sendSuccess(Component.translatable("commands.assemblylinemachines.makecreative.success", result.get(), pos.toShortString()), true);
+			source.sendSuccess(() -> Component.translatable("commands.assemblylinemachines.makecreative.success", result.get(), pos.toShortString()), true);
 			return 1;
 		}
 		source.sendFailure(Component.translatable("commands.assemblylinemachines.makecreative.error", pos.toShortString()));
@@ -90,17 +90,17 @@ public class ModCommand {
 				copy.setCount(1);
 				ItemEntity entity = player.drop(copy, false);
 				if(entity != null) entity.makeFakeItem();
-				player.level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2f, ((player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
+				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2f, ((player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
 			}else {
 				ItemEntity entity = player.drop(copy, false);
 				if(entity != null) {
 					entity.setNoPickUpDelay();
-					entity.setOwner(player.getUUID());
+					entity.setThrower(player.getUUID());
 				}
 			}
 		}
 
-		source.sendSuccess(Component.translatable("commands.assemblylinemachines.guide.success", players.size()), true);
+		source.sendSuccess(() -> Component.translatable("commands.assemblylinemachines.guide.success", players.size()), true);
 		return players.size();
 	}
 
@@ -108,16 +108,16 @@ public class ModCommand {
 		CommandSourceStack source = context.getSource();
 		Entity entity = source.getEntityOrException();
 		BlockPos pos = Utils.containsArgument(context, "pos") ? BlockPosArgument.getLoadedBlockPos(context, "pos") : entity.blockPosition();
-		LazyOptional<IChunkFluidCapability> lazy = CapabilityChunkFluids.getChunkFluidCapability(entity.getLevel().getChunkAt(pos));
+		LazyOptional<IChunkFluidCapability> lazy = CapabilityChunkFluids.getChunkFluidCapability(entity.level().getChunkAt(pos));
 		if(lazy.isPresent()) {
 			IChunkFluidCapability capability = lazy.orElseThrow(null);
 			if(!capability.getChunkFluid().equals(Fluids.EMPTY)) {
-				source.sendSuccess(Component.translatable("commands.assemblylinemachines.chunkfluid.get.success",
+				source.sendSuccess(() -> Component.translatable("commands.assemblylinemachines.chunkfluid.get.success",
 						FormattingHelper.GENERAL_FORMAT.format(capability.getFluidAmount()), capability.getDisplayName().getString(), pos.toShortString()), false);
 				return 1;
 			}
 		}
-		source.sendSuccess(Component.translatable("commands.assemblylinemachines.chunkfluid.get.success_empty", pos.toShortString()), false);
+		source.sendSuccess(() -> Component.translatable("commands.assemblylinemachines.chunkfluid.get.success_empty", pos.toShortString()), false);
 		return 1;
 	}
 
@@ -126,11 +126,11 @@ public class ModCommand {
 		Entity entity = source.getEntityOrException();
 		BlockPos pos = Utils.containsArgument(context, "pos") ? BlockPosArgument.getLoadedBlockPos(context, "pos") : entity.blockPosition();
 		int amount = Utils.containsArgument(context, "amount") ? IntegerArgumentType.getInteger(context, "amount") : 1000000;
-		LazyOptional<IChunkFluidCapability> lazy = CapabilityChunkFluids.getChunkFluidCapability(entity.getLevel().getChunkAt(pos));
+		LazyOptional<IChunkFluidCapability> lazy = CapabilityChunkFluids.getChunkFluidCapability(entity.level().getChunkAt(pos));
 		if(lazy.isPresent()) {
 			IChunkFluidCapability capability = lazy.orElseThrow(null);
 			capability.setFluid(new FluidStack(FluidArgument.getFluid(context, "fluid"), amount));
-			source.sendSuccess(Component.translatable("commands.assemblylinemachines.chunkfluid.set.success",
+			source.sendSuccess(() -> Component.translatable("commands.assemblylinemachines.chunkfluid.set.success",
 					pos.toShortString(), FormattingHelper.GENERAL_FORMAT.format(amount), capability.getDisplayName().getString()), true);
 			return 1;
 		}
@@ -142,11 +142,11 @@ public class ModCommand {
 		CommandSourceStack source = context.getSource();
 		Entity entity = source.getEntityOrException();
 		BlockPos pos = Utils.containsArgument(context, "pos") ? BlockPosArgument.getLoadedBlockPos(context, "pos") : entity.blockPosition();
-		LazyOptional<IChunkFluidCapability> lazy = CapabilityChunkFluids.getChunkFluidCapability(entity.getLevel().getChunkAt(pos));
+		LazyOptional<IChunkFluidCapability> lazy = CapabilityChunkFluids.getChunkFluidCapability(entity.level().getChunkAt(pos));
 		if(lazy.isPresent()) {
 			IChunkFluidCapability capability = lazy.orElseThrow(null);
 			capability.setFluid(FluidStack.EMPTY);
-			source.sendSuccess(Component.translatable("commands.assemblylinemachines.chunkfluid.remove.success", pos.toShortString()), true);
+			source.sendSuccess(() -> Component.translatable("commands.assemblylinemachines.chunkfluid.remove.success", pos.toShortString()), true);
 			return 1;
 		}
 		source.sendFailure(Component.translatable("commands.assemblylinemachines.chunkfluid.error"));

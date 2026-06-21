@@ -15,6 +15,7 @@ import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.config.ALMConfig;
 import me.haydenb.assemblylinemachines.registry.utils.*;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor.ARGB32;
@@ -157,7 +158,7 @@ public class BathCrafting implements Recipe<Container>, IRecipeCategoryBuilder{
 	}
 
 	@Override
-	public ItemStack assemble(Container inv) {
+	public ItemStack assemble(Container inv, RegistryAccess access) {
 		if(inv instanceof IMachineDataBridge) {
 			IMachineDataBridge data = (IMachineDataBridge) inv;
 			IFluidHandler handler = data.getCraftingFluidHandler(Optional.empty());
@@ -194,7 +195,7 @@ public class BathCrafting implements Recipe<Container>, IRecipeCategoryBuilder{
 	}
 
 	@Override
-	public ItemStack getResultItem() {
+	public ItemStack getResultItem(RegistryAccess access) {
 		return this.output.copy();
 	}
 

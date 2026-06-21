@@ -6,6 +6,7 @@ import java.util.stream.Stream;
 import com.mojang.datafixers.util.Pair;
 
 import me.haydenb.assemblylinemachines.block.helpers.BasicTileEntity;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.crafting.BathCrafting;
 import me.haydenb.assemblylinemachines.item.ItemStirringStick;
 import me.haydenb.assemblylinemachines.item.ItemStirringStick.TemperatureResistance;
@@ -51,7 +52,7 @@ public class BlockFluidBath extends Block implements EntityBlock {
 	public static final IntegerProperty STATUS = IntegerProperty.create("status", 0, 5);
 
 	public BlockFluidBath() {
-		super(Block.Properties.of(Material.WOOD).strength(4f, 15f).sound(SoundType.WOOD));
+		super(Material.WOOD.createBlockProperties().strength(4f, 15f).sound(SoundType.WOOD));
 		this.registerDefaultState(this.getStateDefinition().any().setValue(FLUID, BathFluid.NONE).setValue(STATUS, 0));
 	}
 
@@ -182,7 +183,7 @@ public class BlockFluidBath extends Block implements EntityBlock {
 										BathCrafting crafting = world.getRecipeManager().getRecipeFor(BathCrafting.BATH_RECIPE, entity, world).orElse(null);
 										if (crafting != null && crafting.getFluid().equals(entity.fluid.f) && state.getValue(STATUS) - crafting.getPercentage().getDrop() >= 0) {
 
-											entity.output = crafting.getResultItem().copy();
+											entity.output = crafting.getResultItem(world.registryAccess()).copy();
 											entity.stirsRemaining = crafting.getStirs();
 											entity.recipeRl = crafting.getId();
 											entity.sendUpdates();

@@ -2,11 +2,13 @@ package me.haydenb.assemblylinemachines.block.fluids;
 
 import java.util.Iterator;
 
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.item.ItemCorruptedShard;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.world.chaosplane.ChaosPlaneDimension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -59,7 +61,7 @@ public class FluidCondensedVoid extends SplitFluid {
 								|| block == Blocks.GRASS || block == Blocks.TALL_GRASS || block == Blocks.DEAD_BUSH || block == Blocks.FERN || block == Blocks.COARSE_DIRT
 								|| block == Blocks.DIRT || block == Blocks.GRASS_BLOCK || block == Blocks.PODZOL || block == Blocks.MYCELIUM || block == Blocks.DIRT_PATH) {
 							world.destroyBlock(cor, false);
-						}else if(block.defaultBlockState().getMaterial() == Material.STONE) {
+						}else if(block.defaultBlockState().is(BlockTags.BASE_STONE_OVERWORLD)) { //TODO: Is this the same?
 							world.setBlockAndUpdate(cor, Blocks.GRAVEL.defaultBlockState());
 						}else if(block == Blocks.WATER) {
 							world.setBlockAndUpdate(cor, Blocks.PACKED_ICE.defaultBlockState());
@@ -79,7 +81,7 @@ public class FluidCondensedVoid extends SplitFluid {
 	public static class FluidCondensedVoidBlock extends LiquidBlock {
 
 		public FluidCondensedVoidBlock() {
-			super(() -> (FlowingFluid) Registry.getFluid("condensed_void"), Block.Properties.of(Material.WATER).noLootTable());
+			super(() -> (FlowingFluid) Registry.getFluid("condensed_void"), Material.WATER.createBlockProperties().noLootTable());
 		}
 
 		@Override

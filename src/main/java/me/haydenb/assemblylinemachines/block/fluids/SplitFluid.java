@@ -10,6 +10,7 @@ import org.joml.Vector3f;
 import com.mojang.blaze3d.shaders.FogShape;
 
 import me.haydenb.assemblylinemachines.AssemblyLineMachines;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -93,7 +94,7 @@ public class SplitFluid extends ForgeFlowingFluid {
 	}
 
 	public static LiquidBlock effectLiquidBlock(String name, Supplier<List<MobEffectInstance>> effects) {
-		return effectLiquidBlock(name, effects, Block.Properties.of(Material.WATER).noLootTable());
+		return effectLiquidBlock(name, effects, Material.WATER.createBlockProperties().noLootTable());
 	}
 
 	public static LiquidBlock effectLiquidBlock(String name, Supplier<List<MobEffectInstance>> effects, Block.Properties blockProperties) {

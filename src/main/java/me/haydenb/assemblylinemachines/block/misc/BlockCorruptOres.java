@@ -2,14 +2,13 @@ package me.haydenb.assemblylinemachines.block.misc;
 
 import java.util.function.Supplier;
 
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.block.misc.CorruptBlock.CorruptBlockWithAxis;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.material.Material;
 
 public enum BlockCorruptOres{
 	COAL(() -> Items.COAL, 2, 2), COPPER(() -> Items.RAW_COPPER, 4, 10),
@@ -31,8 +30,8 @@ public enum BlockCorruptOres{
 	public static void createCorruptOres(){
 		for(BlockCorruptOres ores : BlockCorruptOres.values()) {
 			String ore = ores.toString().toLowerCase();
-			Registry.createBlock("corrupt_" + ore + "_ore", new CorruptBlock(Block.Properties.of(Material.STONE).sound(SoundType.STONE).strength(3f, 9f).requiresCorrectToolForDrops(), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL), true);
-			Registry.createBlock("corrupt_basalt_" + ore + "_ore", new CorruptBlockWithAxis(Block.Properties.of(Material.STONE).sound(SoundType.STONE).strength(5f, 15f).requiresCorrectToolForDrops(), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL, false, true), true);
+			Registry.createBlock("corrupt_" + ore + "_ore", new CorruptBlock(Material.STONE.createBlockProperties().sound(SoundType.STONE).strength(3f, 9f).requiresCorrectToolForDrops(), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL), true);
+			Registry.createBlock("corrupt_basalt_" + ore + "_ore", new CorruptBlockWithAxis(Material.STONE.createBlockProperties().sound(SoundType.STONE).strength(5f, 15f).requiresCorrectToolForDrops(), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL, false, true), true);
 		}
 	}
 }

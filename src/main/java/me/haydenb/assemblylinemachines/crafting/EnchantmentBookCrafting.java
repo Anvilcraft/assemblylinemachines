@@ -9,6 +9,7 @@ import me.haydenb.assemblylinemachines.block.machines.BlockExperienceMill.TEExpe
 import me.haydenb.assemblylinemachines.item.ItemUpgrade.Upgrades;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import me.haydenb.assemblylinemachines.registry.utils.CountIngredient;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -71,7 +72,7 @@ public class EnchantmentBookCrafting implements Recipe<Container>, IRecipeCatego
 	}
 
 	@Override
-	public ItemStack assemble(Container inv) {
+	public ItemStack assemble(Container inv, RegistryAccess access) {
 		int level = 1;
 		if(inv instanceof TEExperienceMill te) {
 			level = switch(te.getUpgradeAmount(Upgrades.EXP_MILL_LEVEL)) {
@@ -105,7 +106,7 @@ public class EnchantmentBookCrafting implements Recipe<Container>, IRecipeCatego
 	}
 
 	@Override
-	public ItemStack getResultItem() {
+	public ItemStack getResultItem(RegistryAccess access) {
 		return bookCache.getUnchecked(1);
 	}
 
@@ -121,7 +122,7 @@ public class EnchantmentBookCrafting implements Recipe<Container>, IRecipeCatego
 
 	@Override
 	public List<?> getJEIComponents() {
-		return List.of(input, BOOK, getResultItem());
+		return List.of(input, BOOK, bookCache.getUnchecked(1));
 	}
 
 	@Override

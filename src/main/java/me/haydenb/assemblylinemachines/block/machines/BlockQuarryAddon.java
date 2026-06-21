@@ -3,6 +3,7 @@ package me.haydenb.assemblylinemachines.block.machines;
 import java.util.HashMap;
 import java.util.stream.Stream;
 
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
 import net.minecraft.core.BlockPos;
@@ -15,7 +16,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.shapes.*;
 
 public class BlockQuarryAddon extends Block {
@@ -48,7 +48,7 @@ public class BlockQuarryAddon extends Block {
 	private final QuarryAddonShapes shape;
 
 	public BlockQuarryAddon(QuarryAddonShapes shape) {
-		super(Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL));
+		super(Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL));
 
 		BlockState bs = this.stateDefinition.any().setValue(BlockStateProperties.FACING, Direction.DOWN);
 		bs = addToBlockState(bs);

@@ -103,7 +103,7 @@ public class ItemPowerSword extends SwordItem implements IToolWithCharge {
 			ItemStack stack = spe.getMainHandItem();
 
 			if(stack.getItem() instanceof ItemPowerSword chargeTool) {
-				if(spe.getLevel().getRandom().nextFloat() <= chargeTool.getPowerToolType().chanceToDropMobCrystal && chargeTool.canUseSecondaryAbilities(stack)) {
+				if(spe.level().getRandom().nextFloat() <= chargeTool.getPowerToolType().chanceToDropMobCrystal && chargeTool.canUseSecondaryAbilities(stack)) {
 					ItemStack inert = null;
 					for(int i = 0; i < spe.getInventory().getContainerSize(); i++) {
 						ItemStack sis = spe.getInventory().getItem(i);

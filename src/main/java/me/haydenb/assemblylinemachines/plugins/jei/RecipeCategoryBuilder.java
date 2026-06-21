@@ -26,6 +26,7 @@ import mezz.jei.api.recipe.*;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +44,7 @@ public class RecipeCategoryBuilder {
 	private IDrawable background = null;
 	private IDrawable icon = null;
 	private Pair<IDrawableAnimated, Pair<Integer, Integer>> progressBar = null;
-	private TriConsumer<Recipe<?>, PoseStack, Pair<Double, Double>> draw = null;
+	private TriConsumer<Recipe<?>, GuiGraphics, Pair<Double, Double>> draw = null;
 	private List<ItemStack> catalysts = List.of();
 
 	private List<Pair<Integer, Integer>> slots = null;
@@ -72,7 +73,7 @@ public class RecipeCategoryBuilder {
 		return this;
 	}
 
-	RecipeCategoryBuilder draw(TriConsumer<Recipe<?>, PoseStack, Pair<Double, Double>> triConsumer) {
+	RecipeCategoryBuilder draw(TriConsumer<Recipe<?>, GuiGraphics, Pair<Double, Double>> triConsumer) {
 		this.draw = triConsumer;
 		return this;
 	}
@@ -128,7 +129,7 @@ public class RecipeCategoryBuilder {
 			}
 
 			@Override
-			public void draw(R recipe, IRecipeSlotsView recipeSlotsView, PoseStack stack, double mouseX, double mouseY) {
+			public void draw(R recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics stack, double mouseX, double mouseY) {
 				if(progressBar != null) {
 					progressBar.getFirst().draw(stack, progressBar.getSecond().getFirst(), progressBar.getSecond().getSecond());
 				}

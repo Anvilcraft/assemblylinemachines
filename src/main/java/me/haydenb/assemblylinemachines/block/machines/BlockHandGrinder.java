@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import me.haydenb.assemblylinemachines.block.helpers.BasicTileEntity;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.crafting.GrinderCrafting;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
@@ -28,7 +29,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraftforge.items.ItemHandlerHelper;
@@ -39,7 +39,7 @@ public class BlockHandGrinder extends Block implements EntityBlock {
 	private static final VoxelShape SHAPE_NO_BLADE = Block.box(0, 0, 0, 16, 6, 16);
 	private static final EnumProperty<Blade> BLADE_PROPERTY = EnumProperty.create("blade_type", Blade.class);
 	public BlockHandGrinder() {
-		super(Block.Properties.of(Material.STONE).strength(4f, 15f).sound(SoundType.STONE));
+		super(Material.STONE.createBlockProperties().strength(4f, 15f).sound(SoundType.STONE));
 		this.registerDefaultState(this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH).setValue(BLADE_PROPERTY, Blade.NONE));
 	}
 
@@ -127,7 +127,7 @@ public class BlockHandGrinder extends Block implements EntityBlock {
 						}else {
 							boolean sendupdates = true;
 							boolean bladeBroke = false;
-							if(entity.input != null && entity.input.sameItem(held)) {
+							if(entity.input != null && ItemStack.isSameItem(entity.input, held)) {
 								entity.value--;
 								bladeBroke = Blade.damageBlade(entity.blade);
 								if(entity.value == 0) {
@@ -148,7 +148,7 @@ public class BlockHandGrinder extends Block implements EntityBlock {
 											bladeBroke = Blade.damageBlade(entity.blade);
 											entity.input = held.copy();
 											entity.value = recipe.grinds - 1;
-											entity.output = recipe.assemble(null);
+											entity.output = recipe.assemble(null, world.registryAccess());
 										}else {
 											player.displayClientMessage(Component.literal("You need a better blade to use this recipe."), true);
 											sendupdates = false;

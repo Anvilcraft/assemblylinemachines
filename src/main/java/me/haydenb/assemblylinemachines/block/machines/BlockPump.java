@@ -20,7 +20,6 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -48,7 +47,7 @@ public class BlockPump extends BlockTileEntity {
 	private static final VoxelShape PUMP_E = Utils.rotateShape(Direction.NORTH, Direction.EAST, PUMP_N);
 
 	public BlockPump() {
-		super(Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL), "pump");
+		super(Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL), "pump");
 
 		this.registerDefaultState(this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
 	}
@@ -116,7 +115,7 @@ public class BlockPump extends BlockTileEntity {
 				).reduce((v1, v2) -> {return Shapes.join(v1, v2, BooleanOp.OR);}).get();
 
 		public BlockPumpshaft() {
-			super(Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL));
+			super(Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL));
 			this.registerDefaultState(this.stateDefinition.any().setValue(StateProperties.MACHINE_ACTIVE, false));
 		}
 

@@ -6,6 +6,7 @@ import java.util.stream.Stream;
 
 import mcjty.theoneprobe.api.*;
 import me.haydenb.assemblylinemachines.block.helpers.BasicTileEntity;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.item.ItemStirringStick.TemperatureResistance;
 import me.haydenb.assemblylinemachines.plugins.PluginTOP.PluginTOPRegistry.TOPProvider;
 import me.haydenb.assemblylinemachines.registry.Registry;
@@ -28,7 +29,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraftforge.common.capabilities.Capability;
@@ -52,7 +52,7 @@ public class BlockFluidTank extends Block implements EntityBlock {
 	private final int topProgressColor;
 
 	public BlockFluidTank(int capacity, TemperatureResistance resist, int topProgressColor) {
-		super(Block.Properties.of(Material.METAL).noOcclusion().strength(4f, 15f).sound(SoundType.GLASS)
+		super(Material.METAL.createBlockProperties().noOcclusion().strength(4f, 15f).sound(SoundType.GLASS)
 				.dynamicShape());
 		this.capacity = capacity;
 		this.temperatureResistance = resist;

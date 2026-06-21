@@ -10,6 +10,7 @@ import com.mojang.datafixers.util.Pair;
 import me.haydenb.assemblylinemachines.block.machines.BlockCorruptingBasin.TECorruptingBasin;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -79,12 +80,12 @@ public class WorldCorruptionCrafting implements Recipe<Container>, IRecipeCatego
 	}
 
 	@Override
-	public ItemStack assemble(Container p_44001_) {
+	public ItemStack assemble(Container p_44001_, RegistryAccess access) {
 		return output.asItem().getDefaultInstance().copy();
 	}
 
 	@Override
-	public ItemStack getResultItem() {
+	public ItemStack getResultItem(RegistryAccess access) {
 		return output.asItem().getDefaultInstance();
 	}
 

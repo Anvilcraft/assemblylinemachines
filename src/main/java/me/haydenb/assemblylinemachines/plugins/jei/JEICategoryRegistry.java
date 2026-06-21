@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 
 import org.apache.logging.log4j.util.TriConsumer;
 
+import com.mojang.authlib.minecraft.client.MinecraftClient;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 
@@ -29,7 +30,9 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.registration.*;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -52,6 +55,7 @@ public class JEICategoryRegistry implements IModPlugin{
 	@Override
 	@OnlyIn(Dist.CLIENT)
 	public void registerCategories(IRecipeCategoryRegistration registration) {
+		RegistryAccess access = Minecraft.getInstance().getConnection().registryAccess();
 		IGuiHelper guiHelper = registration.getJeiHelpers().getGuiHelper();
 		if(CATEGORY_REGISTRY.isEmpty()) {
 			CATEGORY_REGISTRY.add(new RecipeCategoryBuilder(guiHelper, "lumber", "Lumber Mill Crafting")
@@ -76,7 +80,7 @@ public class JEICategoryRegistry implements IModPlugin{
 					}, Pair.of(22, 23), Pair.of(1, 23), Pair.of(1, 1), Pair.of(69, 23))
 					.tooltip((pP1, pP2, tooltip) -> {
 						if(pP1 instanceof GrinderCrafting recipe && pP2 instanceof ItemStack stack) {
-							if(recipe.chanceToDouble != 0 && stack.getCount() == recipe.getResultItem().getCount() * 2) tooltip.add(Component.literal(String.format("%.0f%%", (recipe.chanceToDouble * 100f)) + " Chance").withStyle(ChatFormatting.AQUA));
+							if(recipe.chanceToDouble != 0 && stack.getCount() == recipe.getResultItem(access).getCount() * 2) tooltip.add(Component.literal(String.format("%.0f%%", (recipe.chanceToDouble * 100f)) + " Chance").withStyle(ChatFormatting.AQUA));
 						}
 					}).build(GrinderCrafting.class));
 
@@ -94,7 +98,7 @@ public class JEICategoryRegistry implements IModPlugin{
 					.draw(new TriConsumer<>() {
 						IDrawableStatic drawable = guiHelper.drawableBuilder(RecipeCategoryBuilder.getGUIPath("gui_set_a"), 139, 195, 16, 16).build();
 						@Override
-						public void accept(Recipe<?> k, PoseStack v, Pair<Double, Double> s) {
+						public void accept(Recipe<?> k, GuiGraphics v, Pair<Double, Double> s) {
 							if(k instanceof PneumaticCrafting recipe && recipe.mold.equals(Items.AIR)) drawable.draw(v, 1, 5);
 						}
 					}).catalysts(Registry.getBlock("pneumatic_compressor"), Registry.getBlock("mkii_pneumatic_compressor")).build(PneumaticCrafting.class));
@@ -117,7 +121,7 @@ public class JEICategoryRegistry implements IModPlugin{
 					.icon(Items.WATER_BUCKET).slots((i) -> i == 0 ? RecipeIngredientRole.CATALYST : RecipeIngredientRole.INPUT, Pair.of(1, 5), Pair.of(22, 5)).draw(new TriConsumer<>() {
 						private final DecimalFormat df = new DecimalFormat("#.0");
 						@Override
-						public void accept(Recipe<?> k, PoseStack v, Pair<Double, Double> s) {
+						public void accept(Recipe<?> k, GuiGraphics v, Pair<Double, Double> s) {
 							if(k instanceof GeneratorFluidCrafting) {
 								GeneratorFluidCrafting recipe = (GeneratorFluidCrafting) k;
 								MutableComponent l1 = recipe.fluidType == GeneratorFluidTypes.COOLANT ? Component.literal("Coolant") : Component.literal("Fuel");
@@ -132,7 +136,7 @@ public class JEICategoryRegistry implements IModPlugin{
 					.background("gui_set_a", 194, 43, 62, 26).icon(Registry.getBlock("entropy_reactor_core")).progressBar("gui_set_a", 240, 29, 16, 14, 100, StartDirection.LEFT, false, 19, 6)
 					.tooltip((pP1, pP2, tooltip) -> {
 						if(pP1 instanceof EntropyReactorCrafting recipe && pP2 instanceof ItemStack stack) {
-							if(recipe.getResultItem().is(stack.getItem())) {
+							if(recipe.getResultItem(access).is(stack.getItem())) {
 								String text = recipe.varietyReqd < 0.01f ? "Any Variety" :  " > " + String.format("%.0f%%", (recipe.varietyReqd * 100f)) + " Variety";
 								tooltip.add(Component.literal(text).withStyle(ChatFormatting.DARK_PURPLE));
 							}
@@ -144,14 +148,14 @@ public class JEICategoryRegistry implements IModPlugin{
 					.draw(new TriConsumer<>() {
 						ITickTimer timer = guiHelper.createTickTimer(100, 16, false);
 						@Override
-						public void accept(Recipe<?> k, PoseStack v, Pair<Double, Double> s) {
+						public void accept(Recipe<?> k, GuiGraphics v, Pair<Double, Double> s) {
 							if(k instanceof BathCrafting recipe) {
 								int bColor = recipe.getFluidTextureColor();
 								int[] colors = {bColor, ScreenMath.multiplyARGBColor(bColor, 1.4f), ScreenMath.multiplyARGBColor(bColor, 2.2f)};
 								for(int i = 1; i - 1 < BlockMachines.ELECTRIC_DRAW_DATA.length; i++) {
 									if(timer.getValue() > i) {
 										for(int[] scanbar : BlockMachines.ELECTRIC_DRAW_DATA[i - 1]) {
-											GuiComponent.fill(v, 41 + i, scanbar[0] - 29, 42 + i, scanbar[1] - 29, colors[scanbar[2]]);
+											v.fill(41 + i, scanbar[0] - 29, 42 + i, scanbar[1] - 29, colors[scanbar[2]]);
 										}
 									}
 								}
@@ -168,7 +172,7 @@ public class JEICategoryRegistry implements IModPlugin{
 					.draw(new TriConsumer<>() {
 						HashMap<FluidInGroundCriteria, IDrawable> drawables = new HashMap<>();
 						@Override
-						public void accept(Recipe<?> k, PoseStack v, Pair<Double, Double> s) {
+						public void accept(Recipe<?> k, GuiGraphics v, Pair<Double, Double> s) {
 							if(k instanceof FluidInGroundRecipe) {
 								FluidInGroundRecipe recipe = (FluidInGroundRecipe) k;
 								IDrawable drawable = drawables.get(recipe.criteria);
@@ -194,7 +198,7 @@ public class JEICategoryRegistry implements IModPlugin{
 					.draw(new TriConsumer<>() {
 						IDrawableAnimated progBar = guiHelper.drawableBuilder(RecipeCategoryBuilder.getGUIPath("gui_set_a"), 194, 26, 7, 3).buildAnimated(400, StartDirection.TOP, false);
 						@Override
-						public void accept(Recipe<?> k, PoseStack v, Pair<Double, Double> s) {
+						public void accept(Recipe<?> k, GuiGraphics v, Pair<Double, Double> s) {
 							progBar.draw(v, 35, 19);
 							progBar.draw(v, 44, 19);
 							progBar.draw(v, 55, 19);
@@ -217,7 +221,7 @@ public class JEICategoryRegistry implements IModPlugin{
 						IDrawableAnimated progBarNight = guiHelper.drawableBuilder(RecipeCategoryBuilder.getGUIPath("gui_set_a"), 58, 60, 18, 12).buildAnimated(200, StartDirection.LEFT, false);
 						IDrawableAnimated progBarReg = guiHelper.drawableBuilder(RecipeCategoryBuilder.getGUIPath("gui_set_a"), 94, 60, 18, 12).buildAnimated(200, StartDirection.LEFT, false);
 						@Override
-						public void accept(Recipe<?> k, PoseStack v, Pair<Double, Double> s) {
+						public void accept(Recipe<?> k, GuiGraphics v, Pair<Double, Double> s) {
 							if(k instanceof GreenhouseCrafting recipe) {
 								Supplier<IDrawableAnimated> bar;
 								if(recipe.sprout.sunlightReq == null) {

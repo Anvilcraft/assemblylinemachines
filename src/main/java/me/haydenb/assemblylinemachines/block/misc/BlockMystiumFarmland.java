@@ -1,5 +1,6 @@
 package me.haydenb.assemblylinemachines.block.misc;
 
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -9,7 +10,6 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.material.Material;
 import net.minecraftforge.common.IPlantable;
 import net.minecraftforge.common.PlantType;
 
@@ -20,7 +20,7 @@ public class BlockMystiumFarmland extends FarmBlock {
 	private final boolean canGetExhausted;
 
 	public BlockMystiumFarmland(boolean canGetExhausted) {
-		super(Block.Properties.of(Material.DIRT).strength(0.6F).sound(SoundType.GRAVEL).randomTicks());
+		super(Material.DIRT.createBlockProperties().strength(0.6F).sound(SoundType.GRAVEL).randomTicks());
 		this.registerDefaultState(this.stateDefinition.any().setValue(MOISTURE, 7).setValue(AGE, 0));
 		this.canGetExhausted = canGetExhausted;
 	}

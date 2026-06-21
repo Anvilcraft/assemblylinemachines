@@ -8,6 +8,7 @@ import me.haydenb.assemblylinemachines.block.energy.BlockFluidGenerator.FluidGen
 import me.haydenb.assemblylinemachines.block.energy.BlockFluidGenerator.TEFluidGenerator;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import me.haydenb.assemblylinemachines.registry.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -55,7 +56,7 @@ public class GeneratorFluidCrafting implements Recipe<Container>, IRecipeCategor
 	}
 
 	@Override
-	public ItemStack assemble(Container p_44001_) {
+	public ItemStack assemble(Container p_44001_, RegistryAccess access) {
 		return ItemStack.EMPTY;
 	}
 
@@ -65,7 +66,7 @@ public class GeneratorFluidCrafting implements Recipe<Container>, IRecipeCategor
 	}
 
 	@Override
-	public ItemStack getResultItem() {
+	public ItemStack getResultItem(RegistryAccess access) {
 		return ItemStack.EMPTY;
 	}
 

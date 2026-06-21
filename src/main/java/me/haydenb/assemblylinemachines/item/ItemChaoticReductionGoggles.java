@@ -16,7 +16,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class ItemChaoticReductionGoggles extends ArmorItem {
 
 	public ItemChaoticReductionGoggles() {
-		super(ItemTiers.CRG.getArmorTier(), EquipmentSlot.HEAD, new Item.Properties());
+		super(ItemTiers.CRG.getArmorTier(), ArmorItem.Type.HELMET, new Item.Properties());
 	}
 
 	@Override

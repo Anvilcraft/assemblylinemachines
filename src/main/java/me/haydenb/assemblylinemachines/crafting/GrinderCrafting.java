@@ -14,6 +14,7 @@ import me.haydenb.assemblylinemachines.registry.config.ALMConfig;
 import me.haydenb.assemblylinemachines.registry.config.ConfigCondition;
 import me.haydenb.assemblylinemachines.registry.utils.PredicateLazy;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -85,7 +86,7 @@ public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilde
 	}
 
 	@Override
-	public ItemStack assemble(Container inv) {
+	public ItemStack assemble(Container inv, RegistryAccess access) {
 
 		ItemStack stack = output.get().copy();
 
@@ -113,7 +114,7 @@ public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilde
 	}
 
 	@Override
-	public ItemStack getResultItem() {
+	public ItemStack getResultItem(RegistryAccess access) {
 		return output.get();
 	}
 

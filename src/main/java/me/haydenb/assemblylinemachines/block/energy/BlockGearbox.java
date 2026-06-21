@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
-import net.minecraft.world.level.material.Material;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.ForgeHooks;
@@ -38,7 +38,7 @@ import net.minecraftforge.common.ForgeHooks;
 public class BlockGearbox extends BlockScreenBlockEntity<BlockGearbox.TEGearbox> {
 
 	public BlockGearbox() {
-		super(Block.Properties.of(Material.METAL).strength(1f, 2f).sound(SoundType.METAL), "gearbox", TEGearbox.class);
+		super(Material.METAL.createBlockProperties().strength(1f, 2f).sound(SoundType.METAL), "gearbox", TEGearbox.class);
 		this.registerDefaultState(
 				this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH).setValue(StateProperties.MACHINE_ACTIVE, false));
 	}

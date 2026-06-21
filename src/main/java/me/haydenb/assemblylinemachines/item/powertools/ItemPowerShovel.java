@@ -20,6 +20,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
@@ -67,7 +68,7 @@ public class ItemPowerShovel extends ShovelItem implements IToolWithCharge {
 					cost = cost + 2;
 					if(!world.isClientSide) {
 						NonNullList<ItemStack> drops = NonNullList.create();
-						for(ItemStack dropStack : statex.getDrops(new LootContext.Builder((ServerLevel) world).withParameter(LootContextParams.TOOL, stack).withParameter(LootContextParams.ORIGIN, new Vec3(posx.getX(), posx.getY(), posx.getZ())))) {
+						for(ItemStack dropStack : statex.getDrops(new LootParams.Builder((ServerLevel) world).withParameter(LootContextParams.TOOL, stack).withParameter(LootContextParams.ORIGIN, new Vec3(posx.getX(), posx.getY(), posx.getZ())))) {
 							drops.add(dropStack);
 						}
 						Containers.dropContents(world, posx, drops);

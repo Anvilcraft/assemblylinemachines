@@ -9,6 +9,7 @@ import me.haydenb.assemblylinemachines.block.helpers.AbstractMachine;
 import me.haydenb.assemblylinemachines.block.helpers.AbstractMachine.ContainerALMBase;
 import me.haydenb.assemblylinemachines.block.helpers.AbstractMachine.ScreenALMBase;
 import me.haydenb.assemblylinemachines.block.helpers.BlockTileEntity.BlockScreenBlockEntity;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.utils.*;
 import net.minecraft.ChatFormatting;
@@ -31,7 +32,6 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
-import net.minecraft.world.level.material.Material;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.capabilities.Capability;
@@ -43,7 +43,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 public class BlockBottomlessStorageUnit extends BlockScreenBlockEntity<BlockBottomlessStorageUnit.TEBottomlessStorageUnit> {
 
 	public BlockBottomlessStorageUnit() {
-		super(Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL), "bottomless_storage_unit",
+		super(Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL), "bottomless_storage_unit",
 				BlockBottomlessStorageUnit.TEBottomlessStorageUnit.class);
 		this.registerDefaultState(this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
 	}
@@ -373,8 +373,7 @@ public class BlockBottomlessStorageUnit extends BlockScreenBlockEntity<BlockBott
 			int x = (this.width - this.imageWidth) / 2;
 			int y = (this.height - this.imageHeight) / 2;
 			if (tsfm.storedItem != null) {
-
-				this.itemRenderer.renderGuiItem(tsfm.storedItem.getDefaultInstance(), (x + 17), (y + 60));
+				this.mx.renderItem(tsfm.storedItem.getDefaultInstance(), (x + 17), (y + 60));
 				if (tsfm.internalStored < 10000) {
 
 					ScreenMath.renderItemSlotBoundScaledText(this.font, x+25, y+68, 0.5f, FormattingHelper.GENERAL_FORMAT.format(tsfm.internalStored));

@@ -174,7 +174,7 @@ public class BlockExperienceMill {
 
 						}else if(mode == 2) {
 
-							Optional<ItemStack> optional = this.getLevel().getRecipeManager().getRecipeFor(EnchantmentBookCrafting.ENCHANTMENT_BOOK_RECIPE, this, this.getLevel()).map((recipe) -> recipe.assemble(this));
+							Optional<ItemStack> optional = this.getLevel().getRecipeManager().getRecipeFor(EnchantmentBookCrafting.ENCHANTMENT_BOOK_RECIPE, this, this.getLevel()).map((recipe) -> recipe.assemble(this, this.level.registryAccess()));
 							if(optional.isPresent()) {
 								this.output = optional.get();
 								sendUpdates = true;
@@ -385,7 +385,7 @@ public class BlockExperienceMill {
 				}
 
 				RenderSystem.setShader(GameRenderer::getPositionTexShader);
-				RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+				TextureCache.setTexture(0, InventoryMenu.BLOCK_ATLAS);
 
 				super.blit(x+13, y+13, 57, 57, 57, tas);
 			}

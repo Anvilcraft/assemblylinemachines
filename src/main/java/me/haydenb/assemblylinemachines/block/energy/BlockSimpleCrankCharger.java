@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Material;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.common.util.NonNullConsumer;
@@ -22,7 +22,7 @@ import net.minecraftforge.items.IItemHandler;
 public class BlockSimpleCrankCharger extends BlockTileEntity{
 
 	public BlockSimpleCrankCharger() {
-		super(Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL), "simple_crank_charger");
+		super(Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL), "simple_crank_charger");
 	}
 
 

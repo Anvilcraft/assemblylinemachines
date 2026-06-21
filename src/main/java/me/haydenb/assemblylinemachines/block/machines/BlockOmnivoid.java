@@ -8,6 +8,7 @@ import me.haydenb.assemblylinemachines.block.helpers.ALMTicker;
 import me.haydenb.assemblylinemachines.block.helpers.AbstractMachine.ContainerALMBase;
 import me.haydenb.assemblylinemachines.block.helpers.AbstractMachine.ScreenALMBase;
 import me.haydenb.assemblylinemachines.block.helpers.BlockTileEntity.BlockScreenBlockEntity;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.block.helpers.SimpleMachine;
 import me.haydenb.assemblylinemachines.block.machines.BlockOmnivoid.TEOmnivoid;
 import me.haydenb.assemblylinemachines.registry.PacketHandler;
@@ -31,7 +32,6 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -54,7 +54,7 @@ public class BlockOmnivoid extends BlockScreenBlockEntity<TEOmnivoid> {
 			).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
 
 	public BlockOmnivoid() {
-		super(Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL).lightLevel((state) -> 10), "omnivoid", SHAPE_N, true, Direction.NORTH, TEOmnivoid.class);
+		super(Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL).lightLevel((state) -> 10), "omnivoid", SHAPE_N, true, Direction.NORTH, TEOmnivoid.class);
 		this.registerDefaultState(this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
 	}
 

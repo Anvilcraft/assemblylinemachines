@@ -30,6 +30,7 @@ import me.haydenb.assemblylinemachines.block.fluids.FluidCondensedVoid.FluidCond
 import me.haydenb.assemblylinemachines.block.fluids.FluidNaphtha.BlockNaphthaFire;
 import me.haydenb.assemblylinemachines.block.fluids.SplitFluid.GasFluid;
 import me.haydenb.assemblylinemachines.block.fluids.SplitFluid.SpecialRenderFluidType;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.block.helpers.MachineBuilder.MachineBlockEntityBuilder.IMachineDataBridge;
 import me.haydenb.assemblylinemachines.block.machines.*;
 import me.haydenb.assemblylinemachines.block.machines.BlockAutocraftingTable.*;
@@ -116,6 +117,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTestType;
@@ -130,7 +132,6 @@ import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.common.world.BiomeModifier;
 import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.data.event.GatherDataEvent.DataGeneratorConfig;
-import net.minecraftforge.event.CreativeModeTabEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent.Operation;
@@ -169,6 +170,7 @@ public class Registry {
 	private static final DeferredRegister<RuleTestType<?>> RULE_TESTS = DeferredRegister.create(Registries.RULE_TEST, AssemblyLineMachines.MODID);
 	private static final DeferredRegister<PlacementModifierType<?>> PLACEMENT_MODIFIERS = DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, AssemblyLineMachines.MODID);
 	private static final DeferredRegister<Codec<? extends BiomeModifier>> BIOME_MODIFIERS = DeferredRegister.create(Keys.BIOME_MODIFIER_SERIALIZERS, AssemblyLineMachines.MODID);
+	private static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, AssemblyLineMachines.MODID);
 
 	//EFFECTS
 	public static final RegistryObject<MobEffect> ENTROPY_POISONING = EFFECTS.register("entropy_poisoning", () -> new EffectEntropyPoisoning());
@@ -192,6 +194,32 @@ public class Registry {
 	public static final RegistryObject<RuleTestType<ConfigMatchTest>> CONFIG_RULE_TEST = RULE_TESTS.register("config", () -> () -> ConfigMatchTest.CODEC);
 	public static final RegistryObject<PlacementModifierType<WhitelistBiomeFilter>> WHITELIST_BIOME_FILTER = PLACEMENT_MODIFIERS.register("whitelist_biome", () -> () -> WhitelistBiomeFilter.CODEC);
 	public static final RegistryObject<Codec<? extends BiomeModifier>> RAW_FEATURE_MODIFIER = BIOME_MODIFIERS.register("raw_features", () -> RawFeatureDeserializer.CODEC);
+	public static final RegistryObject<CreativeModeTab> CREATIVE_TAB = CREATIVE_TABS.register("creative_tab", () -> CreativeModeTab.builder()
+				.title(Component.translatable("item_group." + AssemblyLineMachines.MODID + ".creative_tab"))
+				.icon(() -> new ItemStack(Registry.getItem("pure_steel_gear")))
+				.displayItems((params, output) -> {
+					ArrayList<Item> items = new ArrayList<>(getAllItems());
+					items.sort(new Comparator<Item>() {
+
+						@Override
+						public int compare(Item i1, Item i2) {
+							if(i1 instanceof BlockItem && !(i2 instanceof BlockItem)) {
+								return -1;
+							}else if(i2 instanceof BlockItem && !(i1 instanceof BlockItem)) {
+								return 1;
+							}else {
+								return i1.getName(i1.getDefaultInstance()).getContents().toString().compareTo(i2.getName(i2.getDefaultInstance()).getContents().toString());
+
+							}
+						}
+					});
+					
+					for(Item i : items) {
+						output.accept(i);
+					}
+				})
+				.withBackgroundLocation(new ResourceLocation(AssemblyLineMachines.MODID, "textures/gui/creative/page.png"))
+				.withTabsImage(new ResourceLocation(AssemblyLineMachines.MODID, "textures/gui/creative/tabs.png")).build());
 
 	//REGISTER DEFERRED REGISTRIES
 	public static void registerDeferredRegistries() {
@@ -294,15 +322,15 @@ public class Registry {
 			createItem("steel_hoe", new HoeItem(ItemTiers.STEEL.getItemTier(), 0, -0.5f, new Item.Properties()));
 			createItem("steel_hammer", new ItemHammer(ItemTiers.STEEL.getItemTier(), 8, -3.2f, new Item.Properties()));
 
-			createItem("steel_helmet", new ArmorItem(ItemTiers.STEEL.getArmorTier(), EquipmentSlot.HEAD, new Item.Properties()));
-			createItem("steel_chestplate", new ArmorItem(ItemTiers.STEEL.getArmorTier(), EquipmentSlot.CHEST, new Item.Properties()));
-			createItem("steel_leggings", new ArmorItem(ItemTiers.STEEL.getArmorTier(), EquipmentSlot.LEGS, new Item.Properties()));
-			createItem("steel_boots", new ArmorItem(ItemTiers.STEEL.getArmorTier(), EquipmentSlot.FEET, new Item.Properties()));
+			createItem("steel_helmet", new ArmorItem(ItemTiers.STEEL.getArmorTier(), ArmorItem.Type.HELMET, new Item.Properties()));
+			createItem("steel_chestplate", new ArmorItem(ItemTiers.STEEL.getArmorTier(), ArmorItem.Type.CHESTPLATE, new Item.Properties()));
+			createItem("steel_leggings", new ArmorItem(ItemTiers.STEEL.getArmorTier(), ArmorItem.Type.LEGGINGS, new Item.Properties()));
+			createItem("steel_boots", new ArmorItem(ItemTiers.STEEL.getArmorTier(), ArmorItem.Type.BOOTS, new Item.Properties()));
 
-			createItem("titanium_helmet", new ArmorItem(ItemTiers.TITANIUM.getArmorTier(), EquipmentSlot.HEAD, new Item.Properties()));
-			createItem("titanium_chestplate", new ArmorItem(ItemTiers.TITANIUM.getArmorTier(), EquipmentSlot.CHEST, new Item.Properties()));
-			createItem("titanium_leggings", new ArmorItem(ItemTiers.TITANIUM.getArmorTier(), EquipmentSlot.LEGS, new Item.Properties()));
-			createItem("titanium_boots", new ArmorItem(ItemTiers.TITANIUM.getArmorTier(), EquipmentSlot.FEET, new Item.Properties()));
+			createItem("titanium_helmet", new ArmorItem(ItemTiers.TITANIUM.getArmorTier(), ArmorItem.Type.HELMET, new Item.Properties()));
+			createItem("titanium_chestplate", new ArmorItem(ItemTiers.TITANIUM.getArmorTier(), ArmorItem.Type.CHESTPLATE, new Item.Properties()));
+			createItem("titanium_leggings", new ArmorItem(ItemTiers.TITANIUM.getArmorTier(), ArmorItem.Type.LEGGINGS, new Item.Properties()));
+			createItem("titanium_boots", new ArmorItem(ItemTiers.TITANIUM.getArmorTier(), ArmorItem.Type.BOOTS, new Item.Properties()));
 
 			createItem("crank_shaft", "convection_component", "conduction_component", "empowered_conduction_component", "empowered_convection_component", "basic_battery",
 					"temperature_regulator", "fluid_regulator", "stainless_steel_tank_component", "steel_tank_component", "pneumatic_device", "basic_pneumatic_device");
@@ -364,11 +392,11 @@ public class Registry {
 
 			createItem("wrench_o_matic", new ItemWrenchOMatic());
 
-			createItem("mystium_helmet", new ItemPowerArmor(ItemTiers.MYSTIUM.getArmorTier(), EquipmentSlot.HEAD, new Item.Properties()));
-			createItem("mystium_chestplate", new ItemPowerArmor(ItemTiers.MYSTIUM.getArmorTier(), EquipmentSlot.CHEST, new Item.Properties()));
-			createItem("mystium_leggings", new ItemPowerArmor(ItemTiers.MYSTIUM.getArmorTier(), EquipmentSlot.LEGS, new Item.Properties()));
-			createItem("mystium_boots", new ItemPowerArmor(ItemTiers.MYSTIUM.getArmorTier(), EquipmentSlot.FEET, new Item.Properties()));
-			createItem("enhanced_mystium_chestplate", new ItemPowerArmor(PowerToolType.ENHANCED_MYSTIUM, ItemTiers.MYSTIUM.getArmorTier(), EquipmentSlot.CHEST, new Item.Properties().rarity(Rarity.EPIC)));
+			createItem("mystium_helmet", new ItemPowerArmor(ItemTiers.MYSTIUM.getArmorTier(), ArmorItem.Type.HELMET, new Item.Properties()));
+			createItem("mystium_chestplate", new ItemPowerArmor(ItemTiers.MYSTIUM.getArmorTier(), ArmorItem.Type.CHESTPLATE, new Item.Properties()));
+			createItem("mystium_leggings", new ItemPowerArmor(ItemTiers.MYSTIUM.getArmorTier(), ArmorItem.Type.LEGGINGS, new Item.Properties()));
+			createItem("mystium_boots", new ItemPowerArmor(ItemTiers.MYSTIUM.getArmorTier(), ArmorItem.Type.BOOTS, new Item.Properties()));
+			createItem("enhanced_mystium_chestplate", new ItemPowerArmor(PowerToolType.ENHANCED_MYSTIUM, ItemTiers.MYSTIUM.getArmorTier(), ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC)));
 
 			createItem("mystium_armor_plating", "mystium_crystal", "mystium_flight_harness");
 
@@ -425,8 +453,8 @@ public class Registry {
 			createBlock("silt_tile", Material.STONE, 4f, 12f, SoundType.STONE, false, true);
 			createBlock("smooth_silt", Material.STONE, 4f, 12f, SoundType.STONE, false, true);
 			createBlock("silt_pillar", new BlockFancyPillar(Material.STONE, 4f, 12f, SoundType.STONE), true);
-			createBlock("slab_silt_brick", new SlabBlock(Block.Properties.of(Material.STONE).strength(4f, 12f).sound(SoundType.STONE)), true);
-			createBlock("stair_silt_brick", new StairBlock(() -> Registry.getBlock("silt_brick").defaultBlockState(), Block.Properties.of(Material.STONE).strength(4f, 12f).sound(SoundType.STONE)), true);
+			createBlock("slab_silt_brick", new SlabBlock(Material.STONE.createBlockProperties().strength(4f, 12f).sound(SoundType.STONE)), true);
+			createBlock("stair_silt_brick", new StairBlock(() -> Registry.getBlock("silt_brick").defaultBlockState(), Material.STONE.createBlockProperties().strength(4f, 12f).sound(SoundType.STONE)), true);
 
 			createBlock("steel_block", Material.METAL, 7f, 30f, SoundType.METAL, false, true);
 
@@ -440,8 +468,8 @@ public class Registry {
 			createBlock("etched_black_granite", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
 			createBlock("large_brick_black_granite", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
 			createBlock("pillar_black_granite", new BlockFancyPillar(Material.STONE, 3f, 9f, SoundType.STONE), true);
-			createBlock("slab_black_granite", new SlabBlock(Block.Properties.of(Material.STONE).strength(3f, 9f).sound(SoundType.STONE)), true);
-			createBlock("stair_black_granite", new StairBlock(() -> Registry.getBlock("smooth_black_granite").defaultBlockState(), Block.Properties.of(Material.STONE).strength(3f, 9f).sound(SoundType.STONE)), true);
+			createBlock("slab_black_granite", new SlabBlock(Material.STONE.createBlockProperties().strength(3f, 9f).sound(SoundType.STONE)), true);
+			createBlock("stair_black_granite", new StairBlock(() -> Registry.getBlock("smooth_black_granite").defaultBlockState(), Material.STONE.createBlockProperties().strength(3f, 9f).sound(SoundType.STONE)), true);
 
 			createBlock("silt_iron", Material.CLAY, 1f, 2f, SoundType.GRAVEL, false, true);
 			createBlock("silt_gold", Material.CLAY, 1f, 2f, SoundType.GRAVEL, false, true);
@@ -506,36 +534,36 @@ public class Registry {
 			createBlock("entropy_reactor_core", new BlockEntropyReactorCore(), true);
 			createBlock("corrupting_basin", new BlockCorruptingBasin(), true);
 
-			createBlock("corrupt_dirt", new CorruptBlock(Block.Properties.of(Material.DIRT).sound(SoundType.GRAVEL).strength(3f, 9f), BlockTags.MINEABLE_WITH_SHOVEL, BlockTags.NEEDS_DIAMOND_TOOL), true);
-			createBlock("corrupt_grass", new CorruptBlock(Block.Properties.of(Material.DIRT).sound(SoundType.GRAVEL).strength(3f, 9f), BlockTags.MINEABLE_WITH_SHOVEL, BlockTags.NEEDS_DIAMOND_TOOL, true, true), true);
-			createBlock("corrupt_sand", new CorruptFallingBlock(0x4287f5, Block.Properties.of(Material.SAND).strength(3f, 9f).sound(SoundType.SAND)), true);
-			createBlock("corrupt_stone", new CorruptBlock(Block.Properties.of(Material.STONE).sound(SoundType.STONE).strength(3f, 9f), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL), true);
-			createBlock("corrupt_gravel", new CorruptFallingBlock(0x4287f5, Block.Properties.of(Material.SAND).sound(SoundType.GRAVEL).strength(3f, 9f)), true);
-			createBlock("corrupt_bedrock", new CorruptBlock(Block.Properties.of(Material.STONE).sound(SoundType.STONE).strength(-1f, 3600000f).noLootTable().isValidSpawn(Blocks::never), null, null), true);
-			createBlock("corrupt_sandstone", new CorruptBlock(Block.Properties.of(Material.STONE).sound(SoundType.STONE).strength(3f, 9f), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL), true);
-			createBlock("corrupt_basalt", new CorruptBlockWithAxis(Block.Properties.of(Material.STONE).sound(SoundType.STONE).strength(5f, 15f), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL, false, true), true);
-			createBlock("flerovium_ore", new CorruptBlock(Block.Properties.of(Material.STONE).sound(SoundType.STONE).strength(3f, 9f).requiresCorrectToolForDrops(), BlockTags.MINEABLE_WITH_PICKAXE, TagMaster.NEEDS_MYSTIUM_TOOL), true);
-			createBlock("corrupt_basalt_empowered_coal_ore", new CorruptBlockWithAxis(Block.Properties.of(Material.STONE).sound(SoundType.STONE).strength(5f, 15f).requiresCorrectToolForDrops(), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL, false, true), true);
+			createBlock("corrupt_dirt", new CorruptBlock(Material.DIRT.createBlockProperties().sound(SoundType.GRAVEL).strength(3f, 9f), BlockTags.MINEABLE_WITH_SHOVEL, BlockTags.NEEDS_DIAMOND_TOOL), true);
+			createBlock("corrupt_grass", new CorruptBlock(Material.DIRT.createBlockProperties().sound(SoundType.GRAVEL).strength(3f, 9f), BlockTags.MINEABLE_WITH_SHOVEL, BlockTags.NEEDS_DIAMOND_TOOL, true, true), true);
+			createBlock("corrupt_sand", new CorruptFallingBlock(0x4287f5, Material.SAND.createBlockProperties().strength(3f, 9f).sound(SoundType.SAND)), true);
+			createBlock("corrupt_stone", new CorruptBlock(Material.STONE.createBlockProperties().sound(SoundType.STONE).strength(3f, 9f), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL), true);
+			createBlock("corrupt_gravel", new CorruptFallingBlock(0x4287f5, Material.SAND.createBlockProperties().sound(SoundType.GRAVEL).strength(3f, 9f)), true);
+			createBlock("corrupt_bedrock", new CorruptBlock(Material.STONE.createBlockProperties().sound(SoundType.STONE).strength(-1f, 3600000f).noLootTable().isValidSpawn(Blocks::never), null, null), true);
+			createBlock("corrupt_sandstone", new CorruptBlock(Material.STONE.createBlockProperties().sound(SoundType.STONE).strength(3f, 9f), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL), true);
+			createBlock("corrupt_basalt", new CorruptBlockWithAxis(Material.STONE.createBlockProperties().sound(SoundType.STONE).strength(5f, 15f), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL, false, true), true);
+			createBlock("flerovium_ore", new CorruptBlock(Material.STONE.createBlockProperties().sound(SoundType.STONE).strength(3f, 9f).requiresCorrectToolForDrops(), BlockTags.MINEABLE_WITH_PICKAXE, TagMaster.NEEDS_MYSTIUM_TOOL), true);
+			createBlock("corrupt_basalt_empowered_coal_ore", new CorruptBlockWithAxis(Material.STONE.createBlockProperties().sound(SoundType.STONE).strength(5f, 15f).requiresCorrectToolForDrops(), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL, false, true), true);
 
-			createBlock("chaosbark_log", new CorruptBlockWithAxis(Block.Properties.of(Material.WOOD).sound(SoundType.WOOD).strength(3f, 9f), BlockTags.MINEABLE_WITH_AXE, BlockTags.NEEDS_DIAMOND_TOOL, false, false), true);
-			createBlock("stripped_chaosbark_log", new CorruptBlockWithAxis(Block.Properties.of(Material.WOOD).sound(SoundType.WOOD).strength(3f, 9f), BlockTags.MINEABLE_WITH_AXE, BlockTags.NEEDS_DIAMOND_TOOL, false, false), true);
-			createBlock("chaosbark_leaves", new CorruptLeavesBlock(Block.Properties.of(Material.LEAVES).sound(SoundType.GRASS).randomTicks().noOcclusion().isSuffocating(Blocks::never).isViewBlocking(Blocks::never).strength(3f, 9f)), true);
+			createBlock("chaosbark_log", new CorruptBlockWithAxis(Material.WOOD.createBlockProperties().sound(SoundType.WOOD).strength(3f, 9f), BlockTags.MINEABLE_WITH_AXE, BlockTags.NEEDS_DIAMOND_TOOL, false, false), true);
+			createBlock("stripped_chaosbark_log", new CorruptBlockWithAxis(Material.WOOD.createBlockProperties().sound(SoundType.WOOD).strength(3f, 9f), BlockTags.MINEABLE_WITH_AXE, BlockTags.NEEDS_DIAMOND_TOOL, false, false), true);
+			createBlock("chaosbark_leaves", new CorruptLeavesBlock(Material.LEAVES.createBlockProperties().sound(SoundType.GRASS).randomTicks().noOcclusion().isSuffocating(Blocks::never).isViewBlocking(Blocks::never).strength(3f, 9f)), true);
 
 			createBlock("chaosbark_planks", Material.WOOD, 2f, 6f, SoundType.WOOD, false, true);
-			createBlock("chaosbark_stairs", new StairBlock(() -> Registry.getBlock("chaosbark_planks").defaultBlockState(), Block.Properties.of(Material.WOOD).strength(2f, 6f).sound(SoundType.WOOD)), true);
-			createBlock("chaosbark_slab", new SlabBlock(Block.Properties.of(Material.WOOD).strength(2f, 6f).sound(SoundType.WOOD)), true);
+			createBlock("chaosbark_stairs", new StairBlock(() -> Registry.getBlock("chaosbark_planks").defaultBlockState(), Material.WOOD.createBlockProperties().strength(2f, 6f).sound(SoundType.WOOD)), true);
+			createBlock("chaosbark_slab", new SlabBlock(Material.WOOD.createBlockProperties().strength(2f, 6f).sound(SoundType.WOOD)), true);
 			
-			createBlock("chaosbark_door", new DoorBlock(Block.Properties.of(Material.WOOD).strength(2f, 6f).sound(SoundType.WOOD).noOcclusion(), SoundEvents.WOODEN_DOOR_CLOSE, SoundEvents.WOODEN_DOOR_OPEN), true);
-			createBlock("chaosbark_trapdoor", new TrapDoorBlock(Block.Properties.of(Material.WOOD).strength(2f, 6f).sound(SoundType.WOOD).noOcclusion(), SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundEvents.WOODEN_TRAPDOOR_OPEN), true);
-			createBlock("chaosbark_fence", new ChaosbarkFenceBlock(Block.Properties.of(Material.WOOD).sound(SoundType.WOOD).noOcclusion().strength(2f, 6f)), true);
-			createBlock("chaosbark_fence_gate", new FenceGateBlock(Block.Properties.of(Material.WOOD).strength(2f, 6f).sound(SoundType.WOOD).noOcclusion(), SoundEvents.FENCE_GATE_CLOSE, SoundEvents.FENCE_GATE_OPEN), true);
+			createBlock("chaosbark_door", new DoorBlock(Material.WOOD.createBlockProperties().strength(2f, 6f).sound(SoundType.WOOD).noOcclusion(), BlockSetType.OAK), true);
+			createBlock("chaosbark_trapdoor", new TrapDoorBlock(Material.WOOD.createBlockProperties().strength(2f, 6f).sound(SoundType.WOOD).noOcclusion(), BlockSetType.OAK), true);
+			createBlock("chaosbark_fence", new ChaosbarkFenceBlock(Material.WOOD.createBlockProperties().sound(SoundType.WOOD).noOcclusion().strength(2f, 6f)), true);
+			createBlock("chaosbark_fence_gate", new FenceGateBlock(Material.WOOD.createBlockProperties().strength(2f, 6f).sound(SoundType.WOOD).noOcclusion(), SoundEvents.FENCE_GATE_CLOSE, SoundEvents.FENCE_GATE_OPEN), true);
 
 			createBlock("smooth_corrupt_stone", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
 			createBlock("large_corrupt_stone_bricks", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
 			createBlock("corrupt_stone_conduit_node", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
-			createBlock("corrupt_stone_conduit", new RotatedPillarBlock(Block.Properties.of(Material.STONE).strength(3f, 9f).sound(SoundType.STONE)), true);
-			createBlock("corrupt_stone_conduit_strikethrough_tile", new RotatedPillarBlock(Block.Properties.of(Material.STONE).strength(3f, 9f).sound(SoundType.STONE)), true);
-			createBlock("corrupt_stone_jewelled_strikethrough_tile", new RotatedPillarBlock(Block.Properties.of(Material.STONE).strength(3f, 9f).sound(SoundType.STONE)), true);
+			createBlock("corrupt_stone_conduit", new RotatedPillarBlock(Material.STONE.createBlockProperties().strength(3f, 9f).sound(SoundType.STONE)), true);
+			createBlock("corrupt_stone_conduit_strikethrough_tile", new RotatedPillarBlock(Material.STONE.createBlockProperties().strength(3f, 9f).sound(SoundType.STONE)), true);
+			createBlock("corrupt_stone_jewelled_strikethrough_tile", new RotatedPillarBlock(Material.STONE.createBlockProperties().strength(3f, 9f).sound(SoundType.STONE)), true);
 			createBlock("corrupt_stone_panel", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
 			createBlock("corrupt_stone_tile", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
 			createBlock("corrupt_stone_pillar", new BlockFancyPillar(Material.STONE, 3f, 9f, SoundType.STONE), true);
@@ -548,7 +576,7 @@ public class Registry {
 			createBlock("mandelbloom", new CorruptFlowerBlock(() -> MobEffects.CONFUSION, 15, 0), true);
 			createBlock("prism_rose", new CorruptFlowerBlock(() -> MobEffects.GLOWING, 30, 7), true);
 			createBlock("bright_prism_rose", new CorruptFlowerBlock(() -> MobEffects.GLOWING, 240, 15), true);
-			createBlock("brain_cactus", new BrainCactusBlock(Block.Properties.of(Material.CACTUS).strength(3f, 9f).randomTicks().sound(SoundType.WOOL)), true);
+			createBlock("brain_cactus", new BrainCactusBlock(Material.CACTUS.createBlockProperties().strength(3f, 9f).randomTicks().sound(SoundType.WOOL)), true);
 
 			createBlock("flerovium_block", Material.METAL, 5f, 20f, SoundType.METAL, false, true);
 			createBlock("energized_gold_block", Material.METAL, 5f, 20f, SoundType.METAL, false, true);
@@ -562,7 +590,7 @@ public class Registry {
 			createBlock("attuned_titanium_fluid_tank", new BlockFluidTank(5000000, TemperatureResistance.HOT, 0xffe69ee6), true);
 
 			createBlock("novasteel_fluid_tank", new BlockFluidTank(50000000, TemperatureResistance.HOT, 0xff111d63), true);
-			createBlock("prism_glass", new Block(Block.Properties.of(Material.GLASS).sound(SoundType.GLASS).lightLevel((state) -> 15).noOcclusion()), true);
+			createBlock("prism_glass", new Block(Material.GLASS.createBlockProperties().sound(SoundType.GLASS).lightLevel((state) -> 15).noOcclusion()), true);
 
 			createBlock("raw_chromium_block", Material.STONE, 5f, 6f, SoundType.STONE, true, BlockTags.MINEABLE_WITH_PICKAXE, TagMaster.NEEDS_NETHERITE_TOOL, true);
 			createBlock("raw_titanium_block", Material.STONE, 5f, 6f, SoundType.STONE, true, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL, true);
@@ -573,14 +601,14 @@ public class Registry {
 			createBlock("greenhouse", new BlockGreenhouse(), true);
 
 			createBlock("cocoa_sapling", new BlockModdedSapling(new ResourceLocation(AssemblyLineMachines.MODID, "cocoa_tree"), PlantType.PLAINS), true);
-			createBlock("cocoa_leaves", new LeavesBlock(Block.Properties.of(Material.LEAVES).sound(SoundType.GRASS).randomTicks().noOcclusion().isSuffocating(Blocks::never).isViewBlocking(Blocks::never)), true);
+			createBlock("cocoa_leaves", new LeavesBlock(Material.LEAVES.createBlockProperties().sound(SoundType.GRASS).randomTicks().noOcclusion().isSuffocating(Blocks::never).isViewBlocking(Blocks::never)), true);
 
 			BLOCKS.forEach((k, v) -> h.register(k, v));
 		});
 		
 		event.register(Keys.FLUIDS, (h) -> {
 			createFluid("oil", (b) -> new SplitFluid(b, 5, basicFFFProperties("oil").levelDecreasePerBlock(2).tickRate(25)), Either.left(SplitFluid.effectLiquidBlock("oil", () -> List.of(new MobEffectInstance(MobEffects.BLINDNESS, 60), new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3)))), true, FluidType.Properties.create().canSwim(false).temperature(400), (f) -> f.color(0, 0, 0).fog(6f));
-			createFluid("naphtha", FluidNaphtha::new, Either.left(SplitFluid.effectLiquidBlock("naphtha", () -> List.of(new MobEffectInstance(DEEP_BURN.get(), 300, 0)), Block.Properties.of(Material.LAVA).lightLevel((state) -> 11).noLootTable())), true, FluidType.Properties.create().temperature(2200).canDrown(false), (f) -> f.color(222, 79, 22).fog(11f));
+			createFluid("naphtha", FluidNaphtha::new, Either.left(SplitFluid.effectLiquidBlock("naphtha", () -> List.of(new MobEffectInstance(DEEP_BURN.get(), 300, 0)), Material.LAVA.createBlockProperties().lightLevel((state) -> 11).noLootTable())), true, FluidType.Properties.create().temperature(2200).canDrown(false), (f) -> f.color(222, 79, 22).fog(11f));
 			createFluid("condensed_void", FluidCondensedVoid::new, Either.left(new FluidCondensedVoidBlock()), true, FluidType.Properties.create().temperature(-200).canSwim(false).canPushEntity(false).canDrown(false).viscosity(9000).motionScale(0.0005).fallDistanceModifier(0.25f), (f) -> f.color(0, 0, 0).fog(1f));
 			createFluid("gasoline", (b) -> new FluidGasLike(b, basicFFFProperties("gasoline")), Either.left(SplitFluid.effectLiquidBlock("gasoline", () -> List.of(new MobEffectInstance(MobEffects.POISON, 60, 2), new MobEffectInstance(MobEffects.HUNGER, 60, 3)))), true, FluidType.Properties.create().canSwim(false).temperature(350).viscosity(2500), (f) -> f.color(122, 104, 0).fog(18f));
 			createFluid("diesel", (b) -> new FluidGasLike(b, basicFFFProperties("diesel")), Either.left(SplitFluid.effectLiquidBlock("diesel", () -> List.of(new MobEffectInstance(MobEffects.POISON, 60, 2), new MobEffectInstance(MobEffects.HUNGER, 60, 3)))), true, FluidType.Properties.create().canSwim(false).temperature(350).viscosity(2500), (f) -> f.color(82, 69, 0).fog(15f));
@@ -704,38 +732,6 @@ public class Registry {
 		event.enqueueWork(() -> {
 			craftingConditions();
 		});
-	}
-
-	//CREATIVE TAB
-	@SubscribeEvent
-	public static void makeTab(CreativeModeTabEvent.Register event) {
-		event.registerCreativeModeTab(new ResourceLocation(AssemblyLineMachines.MODID, "creative_tab"), builder -> 
-				builder.title(Component.translatable("item_group." + AssemblyLineMachines.MODID + ".creative_tab"))
-				.icon(() -> new ItemStack(Registry.getItem("pure_steel_gear")))
-				.displayItems((flags, populator, hasPermissions) -> {
-					ArrayList<Item> items = new ArrayList<>(getAllItems());
-					items.sort(new Comparator<Item>() {
-
-						@Override
-						public int compare(Item i1, Item i2) {
-							if(i1 instanceof BlockItem && !(i2 instanceof BlockItem)) {
-								return -1;
-							}else if(i2 instanceof BlockItem && !(i1 instanceof BlockItem)) {
-								return 1;
-							}else {
-								return i1.getName(i1.getDefaultInstance()).getContents().toString().compareTo(i2.getName(i2.getDefaultInstance()).getContents().toString());
-
-							}
-						}
-					});
-					
-					for(Item i : items) {
-						populator.accept(i);
-					}
-				})
-				.withBackgroundLocation(new ResourceLocation(AssemblyLineMachines.MODID, "textures/gui/creative/page.png"))
-				.withTabsImage(new ResourceLocation(AssemblyLineMachines.MODID, "textures/gui/creative/tabs.png"))
-				);
 	}
 	
 	//CRAFTING CONDITIONS
@@ -890,7 +886,7 @@ public class Registry {
 
 	//BLOCKS
 	private static void createBlock(String name, Material material, float hardness, float resistance, SoundType sound, boolean requireToolToDrop, TagKey<Block> type, TagKey<Block> level, boolean item) {
-		Block.Properties properties = Block.Properties.of(material).strength(hardness, resistance).sound(sound);
+		Block.Properties properties = material.createBlockProperties().strength(hardness, resistance).sound(sound);
 		if(requireToolToDrop) {
 			properties = properties.requiresCorrectToolForDrops();
 		}
@@ -899,7 +895,7 @@ public class Registry {
 	}
 
 	private static void createBlock(String name, Material material, float hardness, float resistance, SoundType sound, boolean requireToolToDrop, boolean item) {
-		Block.Properties properties = Block.Properties.of(material).strength(hardness, resistance).sound(sound);
+		Block.Properties properties = material.createBlockProperties().strength(hardness, resistance).sound(sound);
 		if(requireToolToDrop) {
 			properties = properties.requiresCorrectToolForDrops();
 		}
@@ -981,7 +977,7 @@ public class Registry {
 		if(flowing.isPresent()) FLUIDS.put(name + "_flowing", flowing.get());
 
 		if(block.left().isPresent() || block.right().get() == true) {
-			LiquidBlock regBlock = block.left().isPresent() ? block.left().get() : new LiquidBlock(() -> (FlowingFluid) FLUIDS.get(name), Block.Properties.of(Material.WATER).noLootTable());
+			LiquidBlock regBlock = block.left().isPresent() ? block.left().get() : new LiquidBlock(() -> (FlowingFluid) FLUIDS.get(name), Material.WATER.createBlockProperties().noLootTable());
 			BLOCKS.put(name + "_block", regBlock);
 		}
 

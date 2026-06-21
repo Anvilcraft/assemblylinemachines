@@ -7,6 +7,7 @@ import com.mojang.datafixers.util.Pair;
 
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -59,7 +60,7 @@ public class FluidInGroundRecipe implements Recipe<Container>, IRecipeCategoryBu
 	}
 
 	@Override
-	public ItemStack assemble(Container inv) {
+	public ItemStack assemble(Container inv, RegistryAccess access) {
 		return ItemStack.EMPTY;
 	}
 
@@ -69,7 +70,7 @@ public class FluidInGroundRecipe implements Recipe<Container>, IRecipeCategoryBu
 	}
 
 	@Override
-	public ItemStack getResultItem() {
+	public ItemStack getResultItem(RegistryAccess access) {
 		return ItemStack.EMPTY;
 	}
 

@@ -9,6 +9,7 @@ import me.haydenb.assemblylinemachines.block.helpers.AbstractMachine.ContainerAL
 import me.haydenb.assemblylinemachines.block.helpers.BlockTileEntity.BlockScreenBlockEntity;
 import me.haydenb.assemblylinemachines.block.helpers.EnergyMachine.ScreenALMEnergyBased;
 import me.haydenb.assemblylinemachines.block.helpers.ManagedSidedMachine;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.registry.PacketHandler;
 import me.haydenb.assemblylinemachines.registry.PacketHandler.PacketData;
 import me.haydenb.assemblylinemachines.registry.Registry;
@@ -32,8 +33,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.*;
@@ -49,7 +50,7 @@ public class BlockQuarry extends BlockScreenBlockEntity<BlockQuarry.TEQuarry>{
 	private static final VoxelShape SHAPE = Block.box(2, 2, 2, 14, 14, 14);
 
 	public BlockQuarry() {
-		super(Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL), "quarry", BlockQuarry.TEQuarry.class);
+		super(Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL), "quarry", BlockQuarry.TEQuarry.class);
 
 		BlockState bs = this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH).setValue(StateProperties.MACHINE_ACTIVE, false);
 		bs = BlockQuarryAddon.addToBlockState(bs);
@@ -255,7 +256,7 @@ public class BlockQuarry extends BlockScreenBlockEntity<BlockQuarry.TEQuarry>{
 									ItemStack pick = new ItemStack(Items.DIAMOND_PICKAXE);
 									pick.enchant(Enchantments.BLOCK_FORTUNE, fortune);
 
-									List<ItemStack> stackList = bs.getDrops(new LootContext.Builder(serverLevel).withParameter(LootContextParams.TOOL, pick).withParameter(LootContextParams.ORIGIN, new Vec3(mpos.getX(), mpos.getY(), mpos.getZ())));
+									List<ItemStack> stackList = bs.getDrops(new LootParams.Builder(serverLevel).withParameter(LootContextParams.TOOL, pick).withParameter(LootContextParams.ORIGIN, new Vec3(mpos.getX(), mpos.getY(), mpos.getZ())));
 
 									for(ItemStack stack : stackList) {
 										pending = Utils.attemptDepositIntoAllSlots(stack, handler);

@@ -69,7 +69,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
 		public static final BooleanProperty CORE_CRITICAL = BooleanProperty.create("critical");
 
 		public BlockEntropyReactorCore() {
-			super(Block.Properties.of(Material.METAL).strength(3f, 15f).sound(SoundType.METAL));
+			super(Material.METAL.createBlockProperties().strength(3f, 15f).sound(SoundType.METAL));
 
 			this.registerDefaultState(this.stateDefinition.any().setValue(CORE_CRITICAL, false));
 		}
@@ -115,7 +115,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
 	}
 
 	public BlockEntropyReactor() {
-		super(Block.Properties.of(Material.METAL).strength(3f, 15f).noOcclusion().dynamicShape().sound(SoundType.METAL),
+		super(Material.METAL.createBlockProperties().strength(3f, 15f).noOcclusion().dynamicShape().sound(SoundType.METAL),
 				null, null, false, null, TEEntropyReactor.class);
 
 		this.registerDefaultState(this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH).setValue(ENTROPY_REACTOR_PIECE, EntropyReactorOptions.BLOCK));
@@ -758,7 +758,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
 									wastecount++;
 								}
 								if(wastecount != 0) {
-									ItemStack is = new ItemStack(erc.getResultItem().getItem(), wastecount);
+									ItemStack is = new ItemStack(erc.getResultItem(this.level.registryAccess()).getItem(), wastecount);
 									if(contents.get(3).isEmpty() || (ItemHandlerHelper.canItemStacksStack(contents.get(3), is) && contents.get(3).getCount() + is.getCount() <= contents.get(3).getMaxStackSize())){
 										if(contents.get(3).isEmpty()) {
 											contents.set(3, is);
@@ -950,7 +950,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
 						EntityType<?> type = Registry.CORRUPT_SHELL.get();
 						for(int j = 0; j < 10; j++) {
 
-							if(this.getLevel().noCollision(type.getAABB(d0, d1, d2)) && SpawnPlacements.checkSpawnRules(type, sw, MobSpawnType.SPAWNER, new BlockPos(d0, d1, d2), this.getLevel().getRandom())) {
+							if(this.getLevel().noCollision(type.getAABB(d0, d1, d2)) && SpawnPlacements.checkSpawnRules(type, sw, MobSpawnType.SPAWNER, new BlockPos((int)d0, (int)d1, (int)d2), this.getLevel().getRandom())) {
 								Entity entity = type.create(this.getLevel());
 								entity.moveTo(d0, d1, d2, rand.nextFloat() * 360f, 0f);
 
@@ -984,7 +984,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
 					double y = this.getBlockPos().getY() + ((rand.nextDouble() * 10) - 5);
 					double z = this.getBlockPos().getZ() + ((rand.nextDouble() * (20 * upMx)) - (10 * upMx));
 
-					BlockPos posx = new BlockPos(new Vec3(x, y, z));
+					BlockPos posx = new BlockPos((int)x, (int)y, (int)z);
 					if(!this.getLevel().isEmptyBlock(posx) || !this.getLevel().getFluidState(posx).getType().equals(Fluids.EMPTY)) {
 						for(WorldCorruptionCrafting recipe : this.getLevel().getRecipeManager().getAllRecipesFor(WorldCorruptionCrafting.WORLD_CORRUPTION_RECIPE)) {
 							Optional<Either<Block, Fluid>> res = recipe.testBlock(this.getLevel().getRandom(), this.getLevel(), posx);
@@ -1213,7 +1213,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
 
 				str.add(Component.literal("Runs at " + FormattingHelper.GENERAL_FORMAT.format((tsfm.total * 6000f) / 20f) + " FE/t.").withStyle(ChatFormatting.GRAY));
 
-				this.renderComponentTooltip(this.mx, str, mouseX - x, mouseY - y);
+				this.mx.renderComponentTooltip(this.font, str, mouseX - x, mouseY - y);
 			}
 
 			if(mouseX >= x + 37 && mouseY >= y + 17 && mouseX <= x + 42 && mouseY <= y + 68) {
@@ -1246,7 +1246,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
 					str.add(Component.literal("Powered for " + cycles + " seconds.").withStyle(ChatFormatting.GRAY));
 				}
 
-				this.renderComponentTooltip(this.mx, str, mouseX - x, mouseY - y);
+				this.mx.renderComponentTooltip(this.font, str, mouseX - x, mouseY - y);
 
 			}
 
@@ -1270,7 +1270,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
 					str.add(Component.literal("Lower by keeping Variety high!").withStyle(ChatFormatting.GRAY));
 				}
 
-				this.renderComponentTooltip(this.mx, str, mouseX - x, mouseY - y);
+				this.mx.renderComponentTooltip(this.font, str, mouseX - x, mouseY - y);
 			}
 
 		}

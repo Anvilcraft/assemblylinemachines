@@ -4,6 +4,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -19,7 +21,7 @@ public class EffectEntropyPoisoning extends MobEffect {
 	public void applyEffectTick(LivingEntity livingEntity, int amplifier) {
 		if(livingEntity instanceof Player) {
 			if(!EffectDarkExpulsion.protectWithAEFG((Player) livingEntity, 250)) {
-				livingEntity.hurt(DamageSource.MAGIC, 0.5F);
+				livingEntity.hurt(livingEntity.damageSources().magic(), 0.5F);
 
 				livingEntity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60));
 				livingEntity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 60));
@@ -28,8 +30,8 @@ public class EffectEntropyPoisoning extends MobEffect {
 
 				RandomSource r = livingEntity.getCommandSenderWorld().getRandom();
 				if(r.nextInt(3) == 0) {
-
-					BlockPos pos = new BlockPos(livingEntity.position());
+					
+					BlockPos pos = livingEntity.blockPosition();
 					Level world = livingEntity.getCommandSenderWorld();
 
 					for(int i = 0; i < 15; i++) {

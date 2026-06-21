@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Material;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -38,7 +38,7 @@ public class BlockExperienceSiphon extends BlockTileEntity {
 			).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
 
 	public BlockExperienceSiphon() {
-		super(Block.Properties.of(Material.METAL).strength(4f, 15f).sound(SoundType.METAL), "experience_siphon",
+		super(Material.METAL.createBlockProperties().strength(4f, 15f).sound(SoundType.METAL), "experience_siphon",
 				SHAPE_N, false, null);
 	}
 

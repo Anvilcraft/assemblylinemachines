@@ -17,6 +17,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.ArmorItem.Type;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.TierSortingRegistry;
@@ -87,23 +88,23 @@ public enum ItemTiers {
 		class ArmorTier implements ArmorMaterial{
 
 			@Override
-			public int getDurabilityForSlot(EquipmentSlot pSlot) {
+			public int getDurabilityForType(Type pSlot) {
 				return Math.round(getStat(Stats.DURABILITY).intValue() / switch(pSlot) {
-				case HEAD -> 3f;
-				case CHEST -> 2f;
-				case LEGS -> 2.5f;
-				case FEET -> 3.25f;
+				case HELMET -> 3f;
+				case CHESTPLATE -> 2f;
+				case LEGGINGS -> 2.5f;
+				case BOOTS -> 3.25f;
 				default -> throw new UnsupportedOperationException("Unsupported case value: " + pSlot.toString());
 				});
 			}
 
 			@Override
-			public int getDefenseForSlot(EquipmentSlot pSlot) {
+			public int getDefenseForType(Type pSlot) {
 				return Math.round(getStat(Stats.D_REDUCTION).intValue() * switch(pSlot) {
-				case HEAD -> 1f;
-				case CHEST -> 1.5f;
-				case LEGS -> 1.25f;
-				case FEET -> 0.8f;
+				case HELMET -> 1f;
+				case CHESTPLATE -> 1.5f;
+				case LEGGINGS -> 1.25f;
+				case BOOTS -> 0.8f;
 				default -> throw new UnsupportedOperationException("Unsupported case value: " + pSlot.toString());
 				});
 			}

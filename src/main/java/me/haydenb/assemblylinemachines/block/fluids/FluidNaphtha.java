@@ -3,6 +3,7 @@ package me.haydenb.assemblylinemachines.block.fluids;
 import java.util.Iterator;
 
 import me.haydenb.assemblylinemachines.AssemblyLineMachines;
+import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -55,7 +56,7 @@ public class FluidNaphtha extends SplitFluid {
 	@EventBusSubscriber(modid = AssemblyLineMachines.MODID)
 	public static class BlockNaphthaFire extends BaseFireBlock {
 		public BlockNaphthaFire() {
-			super(Block.Properties.of(Material.FIRE, MaterialColor.FIRE).noCollission().randomTicks()
+			super(Material.FIRE.createBlockProperties().noCollission().randomTicks()
 					.strength(0f).lightLevel((state) -> 15).sound(SoundType.WOOL).noLootTable(), 1f);
 			this.registerDefaultState(this.stateDefinition.any().setValue(FireBlock.AGE, 0));
 		}

@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
-import net.minecraft.world.level.material.Material;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -57,7 +57,7 @@ public class BlockCrankmill extends BlockScreenBlockEntity<BlockCrankmill.TECran
 
 
 	public BlockCrankmill() {
-		super(Block.Properties.of(Material.METAL).strength(3f, 15f).sound(SoundType.METAL), "crankmill", null, true, Direction.NORTH,
+		super(Material.METAL.createBlockProperties().strength(3f, 15f).sound(SoundType.METAL), "crankmill", null, true, Direction.NORTH,
 				TECrankmill.class);
 		this.registerDefaultState(
 				this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
