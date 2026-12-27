@@ -1,0 +1,31 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "cpc",
+        "rtr",
+        "ngn"
+    ],
+    "key": {
+        "c": {
+            "tag": "c:plates/pure_copper"
+        },
+        "p": {
+            "item": "assemblylinemachines:fluid_pipe"
+        },
+        "r": {
+            "tag": "c:rods/copper"
+        },
+        "t": {
+            "item": "assemblylinemachines:steel_tank_component"
+        },
+        "n": {
+            "item": "assemblylinemachines:basic_pneumatic_device"
+        },
+        "g": {
+            "item": "assemblylinemachines:fluid_regulator"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:internal_water_generator"
+    }
+}

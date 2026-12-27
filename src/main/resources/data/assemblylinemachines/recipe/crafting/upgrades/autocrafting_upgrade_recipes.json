@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " s ",
+        "sps",
+        " s "
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "p": {
+            "item": "assemblylinemachines:compressed_crafting_table"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:autocrafting_upgrade_recipes"
+    }
+}

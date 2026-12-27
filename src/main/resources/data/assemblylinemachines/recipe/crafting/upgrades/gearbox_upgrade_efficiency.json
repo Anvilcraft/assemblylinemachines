@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "igi",
+        "grg",
+        "igi"
+    ],
+    "key": {
+        "i": {
+            "tag": "c:plates/pure_iron"
+        },
+        "g": {
+            "tag": "c:plates/pure_gold"
+        },
+        "r": {
+            "tag": "c:storage_blocks/lapis"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:gearbox_upgrade_efficiency"
+    }
+}

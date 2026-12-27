@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " s ",
+        "sps",
+        " s "
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/stainless_steel"
+        },
+        "p": {
+            "tag": "c:plates/energized_gold"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:autocrafting_upgrade_sustained"
+    }
+}

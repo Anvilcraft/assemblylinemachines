@@ -6,14 +6,15 @@ import com.google.gson.JsonObject;
 
 import me.haydenb.assemblylinemachines.block.machines.BlockGreenhouse.TEGreenhouse;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.util.Lazy;
+import net.neoforged.neoforge.common.util.Lazy;
+import net.minecraft.core.RegistryAccess;
 
 public class GreenhouseFertilizerCrafting implements Recipe<TEGreenhouse>, IRecipeCategoryBuilder{
 
@@ -45,7 +46,7 @@ public class GreenhouseFertilizerCrafting implements Recipe<TEGreenhouse>, IReci
 	}
 
 	@Override
-	public ItemStack assemble(TEGreenhouse pContainer, RegistryAccess access) {
+	public ItemStack assemble(TEGreenhouse pContainer, HolderLookup.Provider access) {
 		return ItemStack.EMPTY;
 	}
 

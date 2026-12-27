@@ -1,0 +1,20 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "asa",
+        "s s",
+        "asa"
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "a": {
+            "tag": "c:plates/attuned_titanium"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:entropy_reactor_block",
+        "count": 5
+    }
+}

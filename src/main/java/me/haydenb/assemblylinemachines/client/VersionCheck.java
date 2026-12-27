@@ -5,14 +5,14 @@ import me.haydenb.assemblylinemachines.registry.config.ALMConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.*;
 import net.minecraft.network.chat.ClickEvent.Action;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingIn;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.VersionChecker;
-import net.minecraftforge.fml.VersionChecker.CheckResult;
-import net.minecraftforge.fml.VersionChecker.Status;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.VersionChecker;
+import net.neoforged.fml.VersionChecker.CheckResult;
+import net.neoforged.fml.VersionChecker.Status;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 @EventBusSubscriber(modid = AssemblyLineMachines.MODID, value = {Dist.CLIENT})
 public class VersionCheck {

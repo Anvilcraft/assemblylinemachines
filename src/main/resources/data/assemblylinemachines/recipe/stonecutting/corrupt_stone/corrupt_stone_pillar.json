@@ -1,0 +1,10 @@
+{
+    "type": "minecraft:stonecutting",
+    "ingredient": {
+        "item": "assemblylinemachines:corrupt_stone"
+    },
+    "result": {
+        "id": "assemblylinemachines:corrupt_stone_pillar"
+    },
+    "count": 1
+}

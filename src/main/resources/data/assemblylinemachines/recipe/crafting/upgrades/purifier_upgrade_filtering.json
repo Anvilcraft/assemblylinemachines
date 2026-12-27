@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "igi",
+        "grg",
+        "igi"
+    ],
+    "key": {
+        "i": {
+            "tag": "c:sheets/plastic"
+        },
+        "g": {
+            "tag": "c:plates/stainless_steel"
+        },
+        "r": {
+            "item": "assemblylinemachines:item_pipe_upgrade_filter"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:purifier_upgrade_enhanced"
+    }
+}

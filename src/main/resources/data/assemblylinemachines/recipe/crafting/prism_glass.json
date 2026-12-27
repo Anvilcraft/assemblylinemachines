@@ -1,0 +1,23 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "ggg",
+        "rir",
+        "ggg"
+    ],
+    "key": {
+        "i": {
+            "item": "assemblylinemachines:bright_prism_rose"
+        },
+        "r": {
+            "tag": "c:dusts/prismatic"
+        },
+        "g": {
+            "tag": "c:glass_blocks"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:prism_glass",
+        "count": 6
+    }
+}

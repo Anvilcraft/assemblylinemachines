@@ -1,0 +1,25 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "pmp",
+        "crc",
+        "pmp"
+    ],
+    "key": {
+        "p": {
+            "tag": "c:plates/energized_gold"
+        },
+        "m": {
+            "tag": "c:dusts/mystium"
+        },
+        "c": {
+            "item": "assemblylinemachines:convection_component"
+        },
+        "r": {
+            "tag": "c:storage_blocks/redstone"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:empowered_convection_component"
+    }
+}

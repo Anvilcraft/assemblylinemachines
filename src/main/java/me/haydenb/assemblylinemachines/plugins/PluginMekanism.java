@@ -1,13 +1,13 @@
 package me.haydenb.assemblylinemachines.plugins;
 
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.Lazy;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.capability.IFluidHandler;
+import com.modporter.generated.assemblylinemachines.compat.Capability;
+import net.neoforged.neoforge.common.util.Lazy;
+import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 
 public class PluginMekanism {
 
-	/*
+    /*
 	public static final Lazy<MekanismInterface> INTERFACE = Lazy.of(() -> {
 		if(ModList.get().isLoaded("mekanism")) {
 			try {
@@ -19,22 +19,21 @@ public class PluginMekanism {
 		return new MekanismInterface() {};
 	});
 	*/
-	
-	public static final Lazy<MekanismInterface> INTERFACE = Lazy.of(() -> {
-		return new MekanismInterface() {};
-	});
+    public static final Lazy<MekanismInterface> INTERFACE = Lazy.of(() -> {
+        return new MekanismInterface() {
+        };
+    });
 
-	public interface MekanismInterface{
+    public interface MekanismInterface {
 
-		default void registerGases() {}
+        default void registerGases() {
+        }
 
-		default <T> LazyOptional<T> getFluidGasWrapper(Capability<T> cap, IFluidHandler handler){
-			return LazyOptional.empty();
-		}
-
-	}
-
-	/*
+        default <T> LazyOptional<T> getFluidGasWrapper(Capability<T> cap, IFluidHandler handler) {
+            return LazyOptional.empty();
+        }
+    }
+    /*
 	static class MekanismPresent implements MekanismInterface{
 
 		private final BiMap<Fluid, Gas> gas = HashBiMap.create();

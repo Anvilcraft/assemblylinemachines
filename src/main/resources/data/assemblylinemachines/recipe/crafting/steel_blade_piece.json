@@ -1,0 +1,18 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " y ",
+        "yxy"
+    ],
+    "key": {
+        "x": {
+            "tag": "c:ingots/steel"
+        },
+        "y": {
+            "tag": "c:nuggets/steel"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:steel_blade_piece"
+    }
+}

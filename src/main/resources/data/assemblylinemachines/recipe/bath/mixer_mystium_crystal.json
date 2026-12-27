@@ -1,0 +1,16 @@
+{
+	"type": "assemblylinemachines:bath",
+	"input_a":{
+		"tag": "c:dusts/emerald"
+	},
+	"input_b":{
+		"tag": "c:dusts/mystium"
+	},
+	"output":{
+		"item": "assemblylinemachines:mystium_crystal"
+	},
+	"stirs": 9,
+	"fluid": "minecraft:lava",
+	"mixer_type": "MIXER_ONLY",
+	"drain_percent": "FULL"
+}

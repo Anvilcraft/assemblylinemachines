@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " s ",
+        "sxs",
+        " s "
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "x": {
+            "tag": "c:storage_blocks/quartz"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:machine_upgrade_conservation"
+    }
+}

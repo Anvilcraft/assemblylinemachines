@@ -1,0 +1,10 @@
+{
+    "type": "minecraft:blasting",
+    "ingredient": {
+        "item": "assemblylinemachines:silt_copper"
+    },
+    "result": {
+        "id": "assemblylinemachines:pure_copper_ingot"
+    },
+    "cookingtime": 200
+}

@@ -17,7 +17,7 @@ public class ItemReactorOutput extends Item {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, Level pLevel, List<Component> tooltipComponents, TooltipFlag pIsAdvanced) {
+	public void appendHoverText(ItemStack stack, Item.TooltipContext pLevel, List<Component> tooltipComponents, TooltipFlag pIsAdvanced) {
 		tooltipComponents.add(Component.literal("This is a ").withStyle(ChatFormatting.DARK_GRAY).append(quality).append(Component.literal(" by-product.").withStyle(ChatFormatting.DARK_GRAY)));
 		super.appendHoverText(stack, pLevel, tooltipComponents, pIsAdvanced);
 	}

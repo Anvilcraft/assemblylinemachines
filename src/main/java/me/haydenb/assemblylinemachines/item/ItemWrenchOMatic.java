@@ -16,14 +16,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.MobType;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -48,7 +47,7 @@ public class ItemWrenchOMatic extends Item {
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, InteractionHand pUsedHand) {
 		if(!pLevel.isClientSide && pPlayer.isCrouching() && pUsedHand == InteractionHand.MAIN_HAND){
-			CompoundTag compound = pPlayer.getMainHandItem().getOrCreateTag();
+			CompoundTag compound = pPlayer.getMainHandItem().getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
 			int newMode = switch(compound.getInt("assemblylinemachines:wrenchmode")) {
 			case 0 -> 1;
 			case 1 -> 2;
@@ -69,7 +68,7 @@ public class ItemWrenchOMatic extends Item {
 	@Override
 	public InteractionResult useOn(UseOnContext pContext) {
 		if(!pContext.getLevel().isClientSide() && pContext.getHand() == InteractionHand.MAIN_HAND) {
-			switch(pContext.getItemInHand().getOrCreateTag().getInt("assemblylinemachines:wrenchmode")) {
+			switch(pContext.getItemInHand().getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getInt("assemblylinemachines:wrenchmode")) {
 			//WRENCH
 			case 0 -> {
 				BlockState state = pContext.getLevel().getBlockState(pContext.getClickedPos());
@@ -92,9 +91,9 @@ public class ItemWrenchOMatic extends Item {
 	}
 	
 	@Override
-	public void appendHoverText(ItemStack pStack, Level pLevel, List<Component> pTooltipComponents,
+	public void appendHoverText(ItemStack pStack, Item.TooltipContext pLevel, List<Component> pTooltipComponents,
 			TooltipFlag pIsAdvanced) {
-		pTooltipComponents.addAll(switch(pStack.getOrCreateTag().getInt("assemblylinemachines:wrenchmode")) {
+		pTooltipComponents.addAll(switch(pStack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getInt("assemblylinemachines:wrenchmode")) {
 		//Interact
 		case 1 -> List.of(Component.literal("Interact Mode:").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC), Component.literal("- Can rotate machines and other blocks.").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
 		//Wrath
@@ -108,7 +107,7 @@ public class ItemWrenchOMatic extends Item {
 
 	@Override
 	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-		if(slot == EquipmentSlot.MAINHAND && stack.getOrCreateTag().getInt("assemblylinemachines:wrenchmode") == 2) {
+		if(slot == EquipmentSlot.MAINHAND && stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getInt("assemblylinemachines:wrenchmode") == 2) {
 			return WRATH_MODE_ATTRIBUTE_CACHE.getUnchecked(stack.getEnchantmentLevel(Registry.ENGINEERS_FURY.get()));
 		}
 		return super.getAttributeModifiers(slot, stack);
@@ -125,8 +124,6 @@ public class ItemWrenchOMatic extends Item {
 	}
 
 	public static class EnchantmentEngineersFury extends Enchantment{
-
-		public static final EnchantmentCategory WRENCH_O_MATIC = EnchantmentCategory.create("WRENCH_O_MATIC", (item) -> item instanceof ItemWrenchOMatic);
 
 		public EnchantmentEngineersFury() {
 			super(Rarity.COMMON, WRENCH_O_MATIC, new EquipmentSlot[] {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND});

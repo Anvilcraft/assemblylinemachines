@@ -9,7 +9,7 @@ public class GUIHelper {
 	public static void fillAreaWithIcon(TextureAtlasSprite icon, int x, int y, int width, int height) {
 		Tesselator t = Tesselator.getInstance();
 		BufferBuilder b = t.getBuilder();
-		b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+		b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
 
 		float zLevel = 0;
 
@@ -68,9 +68,9 @@ public class GUIHelper {
 	private static void drawRect(float x, float y, float width, float height, float z, float u, float v, float maxU, float maxV) {
 		BufferBuilder b = Tesselator.getInstance().getBuilder();
 
-		b.vertex(x, y + height, z).uv(u, maxV).endVertex();
-		b.vertex(x + width, y + height, z).uv(maxU, maxV).endVertex();
-		b.vertex(x + width, y, z).uv(maxU, v).endVertex();
-		b.vertex(x, y, z).uv(u, v).endVertex();
+		b.vertex(x, y + height, z).setUv(u, maxV);
+		b.vertex(x + width, y + height, z).setUv(maxU, maxV);
+		b.vertex(x + width, y, z).setUv(maxU, v);
+		b.vertex(x, y, z).setUv(u, v);
 	}
 }

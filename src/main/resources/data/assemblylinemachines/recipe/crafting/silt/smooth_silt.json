@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "xx",
+        "xx"
+    ],
+    "key": {
+        "x": {
+            "item": "assemblylinemachines:silt"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:smooth_silt"
+    }
+}

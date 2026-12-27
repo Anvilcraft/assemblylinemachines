@@ -27,6 +27,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -40,9 +41,9 @@ import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.*;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.ForgeHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.CommonHooks;
 
 public class BlockCoalGenerator extends BlockScreenBlockEntity<BlockCoalGenerator.TECoalGenerator>{
 
@@ -190,14 +191,13 @@ public class BlockCoalGenerator extends BlockScreenBlockEntity<BlockCoalGenerato
 		}
 		@Override
 		public boolean isAllowedInSlot(int slot, ItemStack stack) {
-			if(ForgeHooks.getBurnTime(stack, RecipeType.SMELTING) != 0) {
+			if(CommonHooks.getBurnTime(stack, RecipeType.SMELTING) != 0) {
 				return true;
 			}
 			return false;
 		}
 
-		@Override
-		public void tick() {
+				public void tick() {
 			if(timer++ == 2) {
 				timer = 0;
 				if(amount < properties.getCapacity()) {
@@ -214,7 +214,7 @@ public class BlockCoalGenerator extends BlockScreenBlockEntity<BlockCoalGenerato
 							}else {
 								naphthaActive = false;
 							}
-							int burnTime = Math.round((float) ForgeHooks.getBurnTime(contents.get(0), RecipeType.SMELTING) * 2);
+							int burnTime = Math.round((float) CommonHooks.getBurnTime(contents.get(0), RecipeType.SMELTING) * 2);
 							if(burnTime != 0) {
 								contents.get(0).shrink(1);
 								genper = Math.round(burnTime * 3f / 90f);
@@ -289,7 +289,7 @@ public class BlockCoalGenerator extends BlockScreenBlockEntity<BlockCoalGenerato
 			int y = (this.height - this.imageHeight) / 2;
 			if(mouseX >= x+74 && mouseY >= y+33 && mouseX <= x+91 && mouseY <= y+50) {
 				List<Component> tt = getTooltipFromItem(Minecraft.getInstance(), stack);
-				int burnTime = Math.round((float) ForgeHooks.getBurnTime(stack, RecipeType.SMELTING) * 2);
+				int burnTime = Math.round((float) CommonHooks.getBurnTime(stack, RecipeType.SMELTING) * 2);
 				float mul;
 				if(tsfm.naphthaActive) {
 					mul = 60f * 4;

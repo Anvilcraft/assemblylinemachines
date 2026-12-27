@@ -1,0 +1,28 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "mcm",
+        "cxc",
+        "ypy"
+    ],
+    "key": {
+        "m": {
+            "tag": "c:plates/mystium"
+        },
+        "c": {
+            "tag": "c:plates/stainless_steel"
+        },
+        "x": {
+            "item": "assemblylinemachines:compressed_crafting_table"
+        },
+        "p": {
+            "tag": "c:storage_blocks/lapis"
+        },
+        "y": {
+            "item": "assemblylinemachines:conduction_component"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:autocrafting_table"
+    }
+}

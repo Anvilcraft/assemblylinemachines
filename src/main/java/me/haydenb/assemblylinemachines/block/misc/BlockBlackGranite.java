@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -65,7 +66,7 @@ public class BlockBlackGranite extends Block implements TOPProvider{
 	private static boolean canToolMine(Player player, BlockState state) {
 		if(state.getValue(NATURAL_GRANITE)) {
 			ItemStack item = player.getMainHandItem();
-			if(item != ItemStack.EMPTY && item.hasTag()) {
+			if(item != ItemStack.EMPTY && item.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)) {
 				CompoundTag compound = item.getTag();
 				if(compound.getBoolean("assemblylinemachines:canbreakblackgranite")) {
 					return true;

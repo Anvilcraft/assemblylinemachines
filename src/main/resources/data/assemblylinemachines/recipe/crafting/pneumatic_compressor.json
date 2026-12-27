@@ -1,0 +1,31 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "bsb",
+        "pvp",
+        "imi"
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "m": {
+            "item": "assemblylinemachines:crank_shaft"
+        },
+        "v": {
+            "item": "assemblylinemachines:conduction_component"
+        },
+        "i": {
+            "tag": "c:ingots/iron"
+        },
+        "b": {
+            "tag": "c:rods/steel"
+        },
+        "p": {
+            "item": "assemblylinemachines:basic_pneumatic_device"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:pneumatic_compressor"
+    }
+}

@@ -1,0 +1,27 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "mem",
+        "slt"
+    ],
+    "key": {
+        "m": {
+            "tag": "c:plates/mystium"
+        },
+        "e": {
+            "tag": "c:plates/energized_gold"
+        },
+        "s": {
+            "tag": "c:plates/stainless_steel"
+        },
+        "l": {
+            "tag": "c:leathers"
+        },
+        "t": {
+            "tag": "c:plates/pure_titanium"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:mystium_armor_plating"
+    }
+}

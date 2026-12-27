@@ -1,0 +1,9 @@
+{
+    "type": "assemblylinemachines:world_corruption",
+    "input": {
+        "tag": "c:sandstone"
+    },
+    "output": {
+        "item": "assemblylinemachines:corrupt_sandstone"
+    }
+}

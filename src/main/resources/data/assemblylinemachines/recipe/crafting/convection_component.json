@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "iri",
+        "rgr",
+        "iri"
+    ],
+    "key": {
+        "i": {
+            "tag": "c:plates/pure_gold"
+        },
+        "r": {
+            "tag": "c:dusts/redstone"
+        },
+        "g": {
+            "tag": "c:gears/pure_steel"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:convection_component"
+    }
+}

@@ -7,6 +7,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public enum Material {
     METAL(MapColor.METAL),
@@ -82,7 +83,7 @@ public enum Material {
         modifier = modifier.andThen((p) -> this.mapColor.map(m -> p.mapColor(m)).orElse(p));
         modifier = modifier.andThen((p) -> this.instrument.map(i -> p.instrument(i)).orElse(p));
         modifier = modifier.andThen(this::additionalModifiers);
-        return modifier.apply(Block.Properties.of());
+        return modifier.apply(BlockBehaviour.Properties.of());
     }
 
     protected Block.Properties additionalModifiers(Block.Properties props) {

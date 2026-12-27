@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "c  ",
+        "ssp",
+        "c  "
+    ],
+    "key": {
+        "s": {
+            "tag": "c:rods/titanium"
+        },
+        "c": {
+            "tag": "c:plates/chromium"
+        },
+        "p": {
+            "item": "assemblylinemachines:basic_pneumatic_device"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:pneumatic_device"
+    }
+}

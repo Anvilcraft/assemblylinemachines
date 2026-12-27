@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "aca",
+        "b b",
+        "aca"
+    ],
+    "key": {
+        "a": {
+            "tag": "c:plates/attuned_titanium"
+        },
+        "b": {
+            "item": "assemblylinemachines:enhanced_battery"
+        },
+        "c": {
+            "item": "assemblylinemachines:empowered_conduction_component"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:mkii_upgrade_kit"
+    }
+}

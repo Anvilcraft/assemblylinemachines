@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " s ",
+        "sps",
+        " s "
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "p": {
+            "tag": "c:gems/emerald"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:machine_upgrade_extra"
+    }
+}

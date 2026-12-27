@@ -6,7 +6,7 @@ import com.google.gson.JsonObject;
 
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import me.haydenb.assemblylinemachines.registry.Registry;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -14,6 +14,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.RegistryAccess;
 
 public class EntropyReactorCrafting implements Recipe<Container>, IRecipeCategoryBuilder{
 
@@ -46,7 +47,7 @@ public class EntropyReactorCrafting implements Recipe<Container>, IRecipeCategor
 	}
 
 	@Override
-	public ItemStack assemble(Container inv, RegistryAccess access) {
+	public ItemStack assemble(Container inv, HolderLookup.Provider access) {
 		return this.output.copy();
 	}
 

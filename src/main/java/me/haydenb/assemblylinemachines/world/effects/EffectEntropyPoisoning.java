@@ -9,6 +9,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.Level;
 
 public class EffectEntropyPoisoning extends MobEffect {
@@ -18,7 +19,7 @@ public class EffectEntropyPoisoning extends MobEffect {
 	}
 
 	@Override
-	public void applyEffectTick(LivingEntity livingEntity, int amplifier) {
+	public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
 		if(livingEntity instanceof Player) {
 			if(!EffectDarkExpulsion.protectWithAEFG((Player) livingEntity, 250)) {
 				livingEntity.hurt(livingEntity.damageSources().magic(), 0.5F);
@@ -61,7 +62,7 @@ public class EffectEntropyPoisoning extends MobEffect {
 	}
 
 	@Override
-	public boolean isDurationEffectTick(int duration, int amplifier) {
+	public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
 		return duration % 10 == 0;
 	}
 

@@ -8,8 +8,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.util.FastColor;
 
 @OnlyIn(Dist.CLIENT)
 public class ArmorModel extends HumanoidModel<LivingEntity>{
@@ -55,10 +56,9 @@ public class ArmorModel extends HumanoidModel<LivingEntity>{
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack pPoseStack, VertexConsumer pBuffer, int pPackedLight, int pPackedOverlay,
-			float pRed, float pGreen, float pBlue, float pAlpha) {
+	public void renderToBuffer(PoseStack pPoseStack, VertexConsumer pBuffer, int pPackedLight, int pPackedOverlay, int color) {
 		setPartVisibility(slot);
-		super.renderToBuffer(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
+		super.renderToBuffer(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, FastColor.ARGB32.colorFromFloat(pAlpha, pRed, pGreen, pBlue));
 	}
 
 	@SuppressWarnings("incomplete-switch")

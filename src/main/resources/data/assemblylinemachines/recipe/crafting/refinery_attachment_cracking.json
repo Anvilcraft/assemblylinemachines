@@ -1,0 +1,28 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "scs",
+        "tft",
+        "sps"
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "t": {
+            "item": "assemblylinemachines:stainless_steel_tank_component"
+        },
+        "p": {
+            "item": "assemblylinemachines:fluid_pipe"
+        },
+        "f": {
+            "item": "assemblylinemachines:fluid_regulator"
+        },
+        "c": {
+            "item": "assemblylinemachines:coal_generator"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:refinery_attachment_cracking"
+    }
+}

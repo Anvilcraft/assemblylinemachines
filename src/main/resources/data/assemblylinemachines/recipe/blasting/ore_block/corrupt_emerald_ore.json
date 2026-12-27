@@ -1,0 +1,11 @@
+{
+    "type": "minecraft:blasting",
+    "ingredient": {
+        "tag": "c:ores/corrupt_emerald"
+    },
+    "result": {
+        "id": "minecraft:emerald"
+    },
+    "experience": 1,
+    "cookingtime": 100
+}

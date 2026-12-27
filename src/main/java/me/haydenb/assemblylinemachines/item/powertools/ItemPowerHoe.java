@@ -10,17 +10,17 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.ToolActions;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.event.level.BlockEvent.BlockToolModificationEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.capabilities.ICapabilityProvider;
+import net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 @EventBusSubscriber(modid = AssemblyLineMachines.MODID)
 public class ItemPowerHoe extends HoeItem implements IToolWithCharge {
@@ -50,20 +50,20 @@ public class ItemPowerHoe extends HoeItem implements IToolWithCharge {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack p_41421_, Level p_41422_, List<Component> p_41423_, TooltipFlag p_41424_) {
+	public void appendHoverText(ItemStack p_41421_, Item.TooltipContext p_41422_, List<Component> p_41423_, TooltipFlag p_41424_) {
 		super.appendHoverText(p_41421_, p_41422_, p_41423_, p_41424_);
 		this.addEnergyInfoToHoverText(p_41421_, p_41423_);
 	}
 
 	@Override
 	public boolean isBarVisible(ItemStack stack) {
-		if(!stack.hasTag() || stack.getTag().getInt(ptt.keyName) == 0) return super.isBarVisible(stack);
+		if(!stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) || stack.getTag().getInt(ptt.keyName) == 0) return super.isBarVisible(stack);
 		return stack.getTag().getInt(ptt.keyName) != this.getMaxPower(stack);
 	}
 
 	@Override
 	public int getBarColor(ItemStack stack) {
-		CompoundTag compound = stack.hasTag() ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
 		int dmg = compound.getInt(ptt.keyName);
 		if(dmg == 0) {
 			return super.getBarColor(stack);
@@ -76,7 +76,7 @@ public class ItemPowerHoe extends HoeItem implements IToolWithCharge {
 
 	@Override
 	public int getBarWidth(ItemStack stack) {
-		CompoundTag compound = stack.hasTag() ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
 		int dmg = compound.getInt(ptt.keyName);
 		return dmg == 0 ? super.getBarWidth(stack) : Math.round(((float)dmg/ (float) getMaxPower(stack)) * 13.0f);
 	}
@@ -89,12 +89,12 @@ public class ItemPowerHoe extends HoeItem implements IToolWithCharge {
 	@SubscribeEvent
 	public static void hoeBlockChange(BlockToolModificationEvent event) {
 		System.out.println("test");
-		if(event.getToolAction() == ToolActions.HOE_TILL && event.getPlayer() != null) {
+		if(event.getItemAbility() == ItemAbilities.HOE_TILL && event.getPlayer() != null) {
 			ItemStack stack = event.getHeldItemStack();
 			if(stack.getItem() instanceof ItemPowerHoe tool) {
 				if(tool.canUseSecondaryAbilities(stack)) {
 					event.setFinalState(Registry.getBlock(tool.getPowerToolType().nameOfSecondaryFarmland).defaultBlockState());
-					stack.hurtAndBreak(15, event.getPlayer(), (p_220038_0_) -> {p_220038_0_.broadcastBreakEvent(EquipmentSlot.MAINHAND);});
+					stack.hurtAndBreak(15, event.getPlayer(), (p_220038_0_) -> {p_220038_0_.onEquippedItemBroken(EquipmentSlot.MAINHAND);});
 				}
 			}
 		}

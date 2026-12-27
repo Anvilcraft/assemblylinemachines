@@ -1,0 +1,10 @@
+{
+    "type": "minecraft:stonecutting",
+    "ingredient": {
+        "item": "assemblylinemachines:black_granite"
+    },
+    "result": {
+        "id": "assemblylinemachines:large_brick_black_granite"
+    },
+    "count": 1
+}

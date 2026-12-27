@@ -10,11 +10,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.*;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import com.mojang.serialization.MapCodec;
 
 public class WhitelistBiomeFilter extends BiomeFilter{
 
-	public static final Codec<WhitelistBiomeFilter> CODEC = RecordCodecBuilder.create((instance) -> {
+	public static final MapCodec<WhitelistBiomeFilter> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
 		return instance.group(
 		Codec.list(ResourceLocation.CODEC).fieldOf("biome_id").forGetter((value) -> value.biomes),
 		Codec.BOOL.optionalFieldOf("whitelist", true).forGetter((value) -> value.whitelist))

@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "s s",
+        " g ",
+        "s s"
+    ],
+    "key": {
+        "s": {
+            "tag": "c:sheets/plastic"
+        },
+        "g": {
+            "item": "assemblylinemachines:singularity"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:quarry_void_addon"
+    }
+}

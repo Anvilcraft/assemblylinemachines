@@ -1,0 +1,25 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "nbn",
+        "cec",
+        "nbn"
+    ],
+    "key": {
+        "n": {
+            "tag": "c:plates/novasteel"
+        },
+        "b": {
+            "tag": "c:dusts/novasteel"
+        },
+        "c": {
+            "item": "assemblylinemachines:empowered_convection_component"
+        },
+        "e": {
+            "tag": "c:storage_blocks/energized_gold"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:overclocked_convection_component"
+    }
+}

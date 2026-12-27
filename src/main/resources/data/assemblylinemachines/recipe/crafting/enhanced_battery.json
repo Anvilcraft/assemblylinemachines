@@ -1,0 +1,28 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "ici",
+        "brb",
+        "imi"
+    ],
+    "key": {
+        "i": {
+            "tag": "c:sheets/plastic"
+        },
+        "r": {
+            "tag": "c:storage_blocks/redstone"
+        },
+        "b": {
+            "item": "assemblylinemachines:basic_battery"
+        },
+        "c": {
+            "tag": "c:sheets/rubber"
+        },
+        "m": {
+            "tag": "c:dusts/mystium"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:enhanced_battery"
+    }
+}

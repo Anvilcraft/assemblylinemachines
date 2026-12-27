@@ -31,9 +31,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.ForgeHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.CommonHooks;
 
 public class BlockGearbox extends BlockScreenBlockEntity<BlockGearbox.TEGearbox> {
 
@@ -112,8 +112,7 @@ public class BlockGearbox extends BlockScreenBlockEntity<BlockGearbox.TEGearbox>
 				nTimer = compound.getInt("assemblylinemachines:prevtimer");
 			}
 		}
-		@Override
-		public void tick() {
+				public void tick() {
 
 			if(!level.isClientSide) {
 				if(timer++ == nTimer) {
@@ -172,7 +171,7 @@ public class BlockGearbox extends BlockScreenBlockEntity<BlockGearbox.TEGearbox>
 						if(burnTime <= 0) {
 
 							if(contents.get(1) != ItemStack.EMPTY) {
-								burnTime = ForgeHooks.getBurnTime(contents.get(1), RecipeType.SMELTING);
+								burnTime = CommonHooks.getBurnTime(contents.get(1), RecipeType.SMELTING);
 								maxBurnTime = burnTime;
 								contents.get(1).shrink(1);
 								sendUpdate = true;
@@ -211,7 +210,7 @@ public class BlockGearbox extends BlockScreenBlockEntity<BlockGearbox.TEGearbox>
 				}
 			}else {
 				if(Upgrades.match(contents.get(0)) == Upgrades.GB_COMPATABILITY) {
-					if(ForgeHooks.getBurnTime(stack, RecipeType.SMELTING) != 0) {
+					if(CommonHooks.getBurnTime(stack, RecipeType.SMELTING) != 0) {
 						return true;
 					}
 				}else {

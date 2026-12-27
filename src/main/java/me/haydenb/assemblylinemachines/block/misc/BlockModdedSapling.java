@@ -12,19 +12,19 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.*;
-import net.minecraft.world.level.block.grower.AbstractTreeGrower;
+import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraftforge.common.PlantType;
-import net.minecraftforge.common.util.Lazy;
+import net.neoforged.neoforge.common.PlantType;
+import net.neoforged.neoforge.common.util.Lazy;
 
 public class BlockModdedSapling extends SaplingBlock {
 
 	private final PlantType plantType;
 
 	public BlockModdedSapling(ResourceLocation featureLocation, PlantType plantType) {
-		super(new AbstractTreeGrower() {
+		super(new TreeGrower() {
 
 			private final Lazy<Function<ServerLevel, Holder<ConfiguredFeature<?, ?>>>> featureAccess = Lazy.of(() -> (sl) -> {
 				return sl.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getHolderOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, featureLocation));

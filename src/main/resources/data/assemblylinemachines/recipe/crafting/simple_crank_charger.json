@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "iei",
+        "isi",
+        "isi"
+    ],
+    "key": {
+        "i": {
+            "tag": "c:plates/pure_iron"
+        },
+        "e": {
+            "tag": "c:chests"
+        },
+        "s": {
+            "item": "assemblylinemachines:crank_shaft"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:simple_crank_charger"
+    }
+}

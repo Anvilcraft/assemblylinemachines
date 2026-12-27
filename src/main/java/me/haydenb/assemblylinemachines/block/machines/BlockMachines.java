@@ -24,8 +24,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class BlockMachines {
 
@@ -525,7 +526,7 @@ public class BlockMachines {
 				}).duplicateCheckingGroup(List.of(1, 2, 3)).mustBeFullBefore((i) -> i == 1 || i == 2 ? List.of(3) : null)
 				.slotContentsValidator((slot, is, be) -> {
 					if(slot != 3) return true;
-					return be.getLevel().getRecipeManager().getAllRecipesFor(PurifierCrafting.PURIFIER_RECIPE).stream().anyMatch((rcp) -> rcp.tobepurified.get().test(is));
+					return be.getLevel().getRecipeManager().getAllRecipesFor(PurifierCrafting.PURIFIER_RECIPE).stream().anyMatch((rcp) -> rcp.tobepurified.get().test(is)).stream().map(RecipeHolder::value).toList();
 				}).build("electric_purifier");
 	}
 
@@ -571,7 +572,7 @@ public class BlockMachines {
 		}).slotExtractableFunction((slot) -> slot < 2).duplicateCheckingGroups(List.of(List.of(2, 4, 5), List.of(3, 4, 5)))
 		.mustBeFullBefore((i) -> i == 4 || i == 5 ? List.of(2, 3) : null).slotContentsValidator((slot, is, be) -> {
 			if(slot != 2 && slot != 3) return true;
-			return be.getLevel().getRecipeManager().getAllRecipesFor(PurifierCrafting.PURIFIER_RECIPE).stream().anyMatch((rcp) -> rcp.tobepurified.get().test(is));
+			return be.getLevel().getRecipeManager().getAllRecipesFor(PurifierCrafting.PURIFIER_RECIPE).stream().anyMatch((rcp) -> rcp.tobepurified.get().test(is)).stream().map(RecipeHolder::value).toList();
 		}).build("mkii_purifier");
 	}
 

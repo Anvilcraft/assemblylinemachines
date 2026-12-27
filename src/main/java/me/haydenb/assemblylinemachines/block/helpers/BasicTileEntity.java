@@ -27,7 +27,7 @@ public class BasicTileEntity extends BlockEntity{
 
 	@Override
 	public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-		super.onDataPacket(net, pkt);
+		super.onDataPacket(connection, pkt, lookupProvider);
 		handleUpdateTag(pkt.getTag());
 	}
 

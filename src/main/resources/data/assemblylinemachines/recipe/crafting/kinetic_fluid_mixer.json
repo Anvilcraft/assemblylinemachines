@@ -1,0 +1,25 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "sss",
+        "rbr",
+        "iii"
+    ],
+    "key": {
+        "s": {
+            "tag": "c:ingots/steel"
+        },
+        "i": {
+            "tag": "c:ingots/iron"
+        },
+        "r": {
+            "tag": "c:rods/steel"
+        },
+        "b": {
+            "item": "assemblylinemachines:fluid_bath"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:kinetic_fluid_mixer"
+    }
+}

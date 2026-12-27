@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -53,7 +54,7 @@ public class ItemLockRemover extends Item {
 
 		Level world = player.getCommandSenderWorld();
 		if(!world.isClientSide) {
-			if(!is.hasTag() || !is.getTag().contains("assemblylinemachines:lockcode")){
+			if(!is.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) || !is.getTag().contains("assemblylinemachines:lockcode")){
 
 				if(!world.isClientSide && player.isShiftKeyDown()) {
 					if(world.getBlockEntity(pos) instanceof AbstractMachine) {
@@ -80,7 +81,7 @@ public class ItemLockRemover extends Item {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+	public void appendHoverText(ItemStack stack, Item.TooltipContext worldIn, List<Component> tooltip, TooltipFlag flagIn) {
 
 		tooltip.add(1, Component.literal("SHIFT-RIGHT CLICK a machine you cut to remove the Lock.").withStyle(ChatFormatting.DARK_GRAY));
 	}

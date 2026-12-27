@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "iri",
+        "rsr",
+        "iri"
+    ],
+    "key": {
+        "i": {
+            "tag": "c:plates/pure_iron"
+        },
+        "r": {
+            "tag": "c:dusts/redstone"
+        },
+        "s": {
+            "tag": "c:gears/pure_steel"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:conduction_component"
+    }
+}

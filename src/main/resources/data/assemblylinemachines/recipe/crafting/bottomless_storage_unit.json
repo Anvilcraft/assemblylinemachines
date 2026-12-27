@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "ses",
+        "sqs",
+        "sss"
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "e": {
+            "tag": "c:chests"
+        },
+        "q": {
+            "item": "assemblylinemachines:singularity"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:bottomless_storage_unit"
+    }
+}

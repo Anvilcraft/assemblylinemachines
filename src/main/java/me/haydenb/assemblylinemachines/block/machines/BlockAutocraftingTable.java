@@ -44,9 +44,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.phys.shapes.*;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraftingTable.TEAutocraftingTable>{
 
@@ -152,8 +153,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 			return (slot == -1) || (slot > 13 && slot < 17) || (slot > 22 && slot < 26);
 		}
 
-		@Override
-		public void tick() {
+				public void tick() {
 			if(!level.isClientSide) {
 				if(timer++ == nTimer) {
 					timer = 0;
@@ -597,7 +597,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 		}
 
 		private void checkRecipe() {
-			Optional<CraftingRecipe> rOpt = tileEntity.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, wrapper, tileEntity.getLevel());
+			Optional<CraftingRecipe> rOpt = tileEntity.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, wrapper, tileEntity.getLevel()).map(RecipeHolder::value);
 
 			CraftingRecipe recipe = rOpt.orElse(null);
 
@@ -896,7 +896,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 		pd.writeString("button", "setrecipe");
 		pd.writeInteger("number", bNum);
 
-		PacketHandler.INSTANCE.sendToServer(pd);
+		PacketDistributor.sendToServer(pd);
 	}
 
 	private static void tryLockInRecipe(BlockPos pos) {
@@ -905,7 +905,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 		pd.writeBlockPos("location", pos);
 		pd.writeString("button", "lock");
 
-		PacketHandler.INSTANCE.sendToServer(pd);
+		PacketDistributor.sendToServer(pd);
 	}
 
 	private static void sendOutputModeChangeRequest(BlockPos pos, int bNum, String button) {
@@ -914,7 +914,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 		pd.writeString("button", button);
 		pd.writeInteger("number", bNum);
 
-		PacketHandler.INSTANCE.sendToServer(pd);
+		PacketDistributor.sendToServer(pd);
 	}
 
 	public static void updateDataFromPacket(PacketData pd, Level world) {

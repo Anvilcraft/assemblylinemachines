@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "sbs",
+        "sqs",
+        " s "
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_iron"
+        },
+        "q": {
+            "item": "assemblylinemachines:singularity"
+        },
+        "b": {
+            "item": "minecraft:ender_eye"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:vacuum_hopper"
+    }
+}

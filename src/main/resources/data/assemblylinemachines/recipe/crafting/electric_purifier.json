@@ -1,0 +1,28 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "sgs",
+        "gqg",
+        "dld"
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_titanium"
+        },
+        "d": {
+            "tag": "c:gems/diamond"
+        },
+        "l": {
+            "tag": "c:storage_blocks/lapis"
+        },
+        "g": {
+            "tag": "assemblylinemachines:precious_gears"
+        },
+        "q": {
+            "item": "assemblylinemachines:black_granite"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:electric_purifier"
+    }
+}

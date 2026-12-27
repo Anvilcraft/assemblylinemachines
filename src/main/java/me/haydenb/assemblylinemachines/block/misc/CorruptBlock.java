@@ -13,6 +13,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
@@ -22,10 +23,12 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.*;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.*;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 
 public class CorruptBlock extends Block implements TagMaster.IMiningLevelDataGenProvider {
 
@@ -145,9 +148,9 @@ public class CorruptBlock extends Block implements TagMaster.IMiningLevelDataGen
 		}
 
 		@Override
-		public BlockState getToolModifiedState(BlockState state, UseOnContext context, ToolAction toolAction,
+		public BlockState getToolModifiedState(BlockState state, UseOnContext context, ItemAbility toolAction,
 				boolean simulate) {
-			if(ForgeRegistries.BLOCKS.getKey(this).toString().equals("assemblylinemachines:chaosbark_log") && toolAction.equals(ToolActions.AXE_STRIP)) {
+			if(BuiltInRegistries.BLOCK.getKey(this).toString().equals("assemblylinemachines:chaosbark_log") && toolAction.equals(ItemAbilities.AXE_STRIP)) {
 				return Registry.getBlock("stripped_chaosbark_log").defaultBlockState().setValue(RotatedPillarBlock.AXIS, state.getValue(RotatedPillarBlock.AXIS));
 			}
 

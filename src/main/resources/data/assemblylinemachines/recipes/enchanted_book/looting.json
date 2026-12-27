@@ -1,9 +1,0 @@
-{
-	"type": "assemblylinemachines:enchantment_book",
-	"input":{
-		"tag": "forge:gems/lapis",
-		"count": 15
-	},
-	"enchantment": "minecraft:looting",
-	"cost": 125
-}

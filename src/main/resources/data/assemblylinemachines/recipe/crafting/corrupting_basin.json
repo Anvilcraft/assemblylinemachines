@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "c c",
+        "n n",
+        "ccc"
+    ],
+    "key": {
+        "c": {
+            "tag": "c:plates/chromium"
+        },
+        "n": {
+            "tag": "c:plates/novasteel"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:corrupting_basin"
+    }
+}

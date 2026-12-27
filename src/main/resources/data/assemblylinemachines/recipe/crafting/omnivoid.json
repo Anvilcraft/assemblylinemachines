@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "ppp",
+        "ili",
+        "iii"
+    ],
+    "key": {
+        "p": {
+            "tag": "c:plates/pure_iron"
+        },
+        "i": {
+            "tag": "c:ingots/steel"
+        },
+        "l": {
+            "item": "minecraft:lava_bucket"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:omnivoid"
+    }
+}

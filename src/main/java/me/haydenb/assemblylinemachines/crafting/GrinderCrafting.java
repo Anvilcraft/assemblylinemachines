@@ -14,8 +14,8 @@ import me.haydenb.assemblylinemachines.registry.config.ALMConfig;
 import me.haydenb.assemblylinemachines.registry.config.ConfigCondition;
 import me.haydenb.assemblylinemachines.registry.utils.PredicateLazy;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -26,10 +26,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.conditions.NotCondition;
-import net.minecraftforge.common.crafting.conditions.TagEmptyCondition;
-import net.minecraftforge.common.util.Lazy;
+import net.neoforged.neoforge.common.crafting.CraftingHelper;
+import net.neoforged.neoforge.common.conditions.NotCondition;
+import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
+import net.neoforged.neoforge.common.util.Lazy;
+import net.minecraft.core.RegistryAccess;
 
 public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilder{
 
@@ -86,7 +87,7 @@ public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilde
 	}
 
 	@Override
-	public ItemStack assemble(Container inv, RegistryAccess access) {
+	public ItemStack assemble(Container inv, HolderLookup.Provider access) {
 
 		ItemStack stack = output.get().copy();
 
@@ -210,7 +211,7 @@ public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilde
 		PASS, FAIL_NO_RECIPE, FAIL_INCORRECT_BLADE;
 	}
 
-	public static class GrinderResult implements FinishedRecipe{
+	public static class GrinderResult implements RecipeOutput{
 		private final ResourceLocation rl;
 		private final Ingredient input;
 		private final TagKey<Item> outputTag;

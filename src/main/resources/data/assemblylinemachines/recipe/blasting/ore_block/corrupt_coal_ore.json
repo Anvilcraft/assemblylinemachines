@@ -1,0 +1,11 @@
+{
+    "type": "minecraft:blasting",
+    "ingredient": {
+        "tag": "c:ores/corrupt_coal"
+    },
+    "result": {
+        "id": "minecraft:coal"
+    },
+    "experience": 1,
+    "cookingtime": 100
+}

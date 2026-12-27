@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "sss",
+        "tst",
+        "psp"
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "t": {
+            "item": "assemblylinemachines:stainless_steel_tank_component"
+        },
+        "p": {
+            "item": "assemblylinemachines:fluid_pipe"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:refinery_attachment_separation"
+    }
+}

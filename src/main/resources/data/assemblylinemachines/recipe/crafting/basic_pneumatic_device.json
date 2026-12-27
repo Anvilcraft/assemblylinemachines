@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "c  ",
+        "ssp",
+        "c  "
+    ],
+    "key": {
+        "s": {
+            "tag": "c:rods/steel"
+        },
+        "c": {
+            "tag": "c:plates/pure_titanium"
+        },
+        "p": {
+            "item": "minecraft:sticky_piston"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:basic_pneumatic_device"
+    }
+}

@@ -1,9 +1,0 @@
-{
-	"type": "assemblylinemachines:enchantment_book",
-	"input":{
-		"tag": "forge:dusts/mystium",
-		"count": 2
-	},
-	"enchantment": "minecraft:infinity",
-	"cost": 300
-}

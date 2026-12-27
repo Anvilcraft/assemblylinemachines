@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " g ",
+        "gxg",
+        " g "
+    ],
+    "key": {
+        "g": {
+            "tag": "c:plates/pure_gold"
+        },
+        "x": {
+            "item": "minecraft:sugar"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:upgrade_speed"
+    }
+}

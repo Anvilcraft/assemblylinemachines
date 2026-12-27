@@ -27,7 +27,7 @@ import net.minecraft.world.level.storage.loot.predicates.*;
 import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-import net.minecraftforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 public class LootTableGenerator extends LootTableProvider {
 
@@ -102,7 +102,7 @@ public class LootTableGenerator extends LootTableProvider {
 		}
 
 		private void nbtCopyDrop(Block block, String... keys){
-			CopyNbtFunction.Builder builder = CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY);
+			CopyCustomDataFunction.Builder builder = CopyCustomDataFunction.copyData(ContextNbtProvider.BLOCK_ENTITY);
 			Stream.of(keys).map((k) -> "assemblylinemachines:" + k).forEach((k) -> builder.copy(k, k));
 			this.add(block, createSingleItemTable(block).apply(builder));
 		}

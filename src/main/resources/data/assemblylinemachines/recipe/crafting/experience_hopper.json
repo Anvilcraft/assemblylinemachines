@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "sbs",
+        "sqs",
+        " s "
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_iron"
+        },
+        "q": {
+            "item": "assemblylinemachines:singularity"
+        },
+        "b": {
+            "item": "minecraft:experience_bottle"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:experience_hopper"
+    }
+}

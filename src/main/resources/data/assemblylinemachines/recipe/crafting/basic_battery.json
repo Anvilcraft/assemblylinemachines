@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "ici",
+        "iri",
+        "iii"
+    ],
+    "key": {
+        "i": {
+            "tag": "c:plates/pure_iron"
+        },
+        "r": {
+            "tag": "c:storage_blocks/redstone"
+        },
+        "c": {
+            "tag": "c:storage_blocks/coal"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:basic_battery"
+    }
+}

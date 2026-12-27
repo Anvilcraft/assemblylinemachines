@@ -10,8 +10,8 @@ import me.haydenb.assemblylinemachines.block.helpers.MachineBuilder.MachineBlock
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import me.haydenb.assemblylinemachines.registry.config.ConfigCondition;
 import me.haydenb.assemblylinemachines.registry.utils.*;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -21,9 +21,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.conditions.NotCondition;
-import net.minecraftforge.common.crafting.conditions.TagEmptyCondition;
+import net.neoforged.neoforge.common.crafting.CraftingHelper;
+import net.neoforged.neoforge.common.conditions.NotCondition;
+import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
+import net.minecraft.core.RegistryAccess;
 
 public class AlloyingCrafting implements Recipe<Container>, IRecipeCategoryBuilder{
 
@@ -58,7 +59,7 @@ public class AlloyingCrafting implements Recipe<Container>, IRecipeCategoryBuild
 	}
 
 	@Override
-	public ItemStack assemble(Container inv, RegistryAccess access) {
+	public ItemStack assemble(Container inv, HolderLookup.Provider access) {
 
 		if(inv instanceof IMachineDataBridge) {
 			int shra = 0;
@@ -160,7 +161,7 @@ public class AlloyingCrafting implements Recipe<Container>, IRecipeCategoryBuild
 
 	}
 
-	public static class AlloyResult implements FinishedRecipe{
+	public static class AlloyResult implements RecipeOutput{
 		private final ResourceLocation rl;
 		private final CountIngredient inputa;
 		private final CountIngredient inputb;

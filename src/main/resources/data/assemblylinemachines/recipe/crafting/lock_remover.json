@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " y ",
+        "yry",
+        " y "
+    ],
+    "key": {
+        "r": {
+            "tag": "c:dusts/redstone"
+        },
+        "y": {
+            "tag": "c:nuggets/gold"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:lock_remover"
+    }
+}

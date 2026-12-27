@@ -1,0 +1,23 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "sss",
+        "imi",
+        "sss"
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "i": {
+            "item": "assemblylinemachines:fluid_pipe"
+        },
+        "m": {
+            "tag": "c:plates/mystium"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:advanced_fluid_pipe",
+        "count": 8
+    }
+}

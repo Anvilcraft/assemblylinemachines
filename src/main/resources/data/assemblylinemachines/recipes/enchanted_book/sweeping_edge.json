@@ -1,9 +1,0 @@
-{
-	"type": "assemblylinemachines:enchantment_book",
-	"input":{
-		"tag": "forge:dusts/lapis",
-		"count": 2
-	},
-	"enchantment": "minecraft:sweeping",
-	"cost": 100
-}

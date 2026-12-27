@@ -1,0 +1,25 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "srs",
+        "dgd",
+        "srs"
+    ],
+    "key": {
+        "s": {
+            "tag": "c:sheets/plastic"
+        },
+        "r": {
+            "tag": "c:sheets/rubber"
+        },
+        "g": {
+            "tag": "c:storage_blocks/gold"
+        },
+        "d": {
+            "tag": "c:gems/diamond"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:quarry_fortune_addon"
+    }
+}

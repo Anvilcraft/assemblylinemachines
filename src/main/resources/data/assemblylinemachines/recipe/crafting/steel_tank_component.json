@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " s ",
+        "rgr",
+        " s "
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "r": {
+            "tag": "c:rods/steel"
+        },
+        "g": {
+            "tag": "c:glass_panes"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:steel_tank_component"
+    }
+}

@@ -12,6 +12,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -20,8 +21,6 @@ import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
-import net.minecraftforge.network.NetworkHooks;
-
 public abstract class BlockTileEntity extends Block implements EntityBlock{
 
 	private final LoadingCache<Direction, VoxelShape> shapes;
@@ -144,7 +143,7 @@ public abstract class BlockTileEntity extends Block implements EntityBlock{
 			if(clazz.isInstance(te)) {
 
 				try {
-					NetworkHooks.openScreen((ServerPlayer) player, (MenuProvider) clazz.cast(te), new Consumer<FriendlyByteBuf>() {
+					((ServerPlayer) player).openMenu((MenuProvider) clazz.cast(te), new Consumer<FriendlyByteBuf>() {
 
 						@Override
 						public void accept(FriendlyByteBuf t) {

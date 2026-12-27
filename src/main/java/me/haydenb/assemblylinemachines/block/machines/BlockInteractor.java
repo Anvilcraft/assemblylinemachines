@@ -47,10 +47,11 @@ import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.*;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.common.util.FakePlayerFactory;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public class BlockInteractor extends BlockScreenBlockEntity<BlockInteractor.TEInteractor> {
 
@@ -149,8 +150,7 @@ public class BlockInteractor extends BlockScreenBlockEntity<BlockInteractor.TEIn
 		}
 
 
-		@Override
-		public void tick() {
+				public void tick() {
 
 			//Mode 0 - Place Mode
 			//Mode 1 - Interact Mode
@@ -251,7 +251,7 @@ public class BlockInteractor extends BlockScreenBlockEntity<BlockInteractor.TEIn
 									if(bbProg >= 1f) {
 										this.getLevel().destroyBlock(offsetPos, true, fp);
 										this.getLevel().destroyBlockProgress(-1, offsetPos, -1);
-										stack.hurtAndBreak(1, fp, (p_220038_0_) -> {p_220038_0_.broadcastBreakEvent(EquipmentSlot.MAINHAND);});
+										stack.hurtAndBreak(1, fp, (p_220038_0_) -> {p_220038_0_.onEquippedItemBroken(EquipmentSlot.MAINHAND);});
 										bbProg = 0f;
 									}else {
 										this.getLevel().destroyBlockProgress(-1, offsetPos, (int) Math.floor(bbProg * 10f));
@@ -281,7 +281,7 @@ public class BlockInteractor extends BlockScreenBlockEntity<BlockInteractor.TEIn
 											}
 										}
 										le.hurt(level.damageSources().mobAttack(fp), amt);
-										stack.hurtAndBreak(1, fp, (p_220038_0_) -> {p_220038_0_.broadcastBreakEvent(EquipmentSlot.MAINHAND);});
+										stack.hurtAndBreak(1, fp, (p_220038_0_) -> {p_220038_0_.onEquippedItemBroken(EquipmentSlot.MAINHAND);});
 									}
 
 								}
@@ -426,7 +426,7 @@ public class BlockInteractor extends BlockScreenBlockEntity<BlockInteractor.TEIn
 		pd.writeBlockPos("pos", pos);
 		pd.writeString("button", "dir");
 
-		PacketHandler.INSTANCE.sendToServer(pd);
+		PacketDistributor.sendToServer(pd);
 	}
 
 	private static void sendModeChange(BlockPos pos) {
@@ -434,7 +434,7 @@ public class BlockInteractor extends BlockScreenBlockEntity<BlockInteractor.TEIn
 		pd.writeBlockPos("pos", pos);
 		pd.writeString("button", "mode");
 
-		PacketHandler.INSTANCE.sendToServer(pd);
+		PacketDistributor.sendToServer(pd);
 	}
 
 	public static void updateDataFromPacket(PacketData pd, Level world) {

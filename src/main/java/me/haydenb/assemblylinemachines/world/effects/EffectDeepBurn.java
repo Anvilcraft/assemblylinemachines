@@ -11,12 +11,12 @@ public class EffectDeepBurn extends MobEffect {
 	}
 
 	@Override
-	public void applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
+	public boolean applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
 		//pLivingEntity.setSecondsOnFire(30);
 	}
 
 	@Override
-	public boolean isDurationEffectTick(int pDuration, int pAmplifier) {
+	public boolean shouldApplyEffectTickThisTick(int pDuration, int pAmplifier) {
 		return pDuration % 5 == 0;
 	}
 

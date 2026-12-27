@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "igi",
+        "geg",
+        "igi"
+    ],
+    "key": {
+        "i": {
+            "tag": "c:plates/pure_iron"
+        },
+        "g": {
+            "tag": "c:plates/pure_gold"
+        },
+        "e": {
+            "tag": "c:gems/emerald"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:gearbox_upgrade_limiter"
+    }
+}

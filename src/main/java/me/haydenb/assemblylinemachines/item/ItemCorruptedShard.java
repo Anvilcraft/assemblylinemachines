@@ -17,7 +17,7 @@ public class ItemCorruptedShard extends Item implements IGearboxFuel{
 
 	@Override
 	public Component getName(ItemStack stack) {
-		if(stack.hasTag() && stack.getTag().contains("assemblylinemachines:internalitem")) {
+		if(stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && stack.getTag().contains("assemblylinemachines:internalitem")) {
 			ItemStack intStack = ItemStack.of(stack.getTag().getCompound("assemblylinemachines:internalitem"));
 			return intStack.getDisplayName().copy().withStyle(ChatFormatting.OBFUSCATED);
 		}else {

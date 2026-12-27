@@ -1,9 +1,0 @@
-{
-	"type": "assemblylinemachines:world_corruption",
-	"input":{
-		"tag": "forge:stone"
-	},
-	"output":{
-		"item": "assemblylinemachines:corrupt_stone"
-	}
-}

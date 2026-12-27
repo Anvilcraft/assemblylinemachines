@@ -1,0 +1,10 @@
+{
+    "type": "minecraft:stonecutting",
+    "ingredient": {
+        "item": "assemblylinemachines:corrupt_stone_conduit"
+    },
+    "result": {
+        "id": "assemblylinemachines:corrupt_stone_conduit_strikethrough_tile"
+    },
+    "count": 1
+}

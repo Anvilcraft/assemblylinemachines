@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "ere",
+        "rxr",
+        "ere"
+    ],
+    "key": {
+        "r": {
+            "tag": "c:dusts/redstone"
+        },
+        "e": {
+            "tag": "c:plates/energized_gold"
+        },
+        "x": {
+            "item": "assemblylinemachines:energy_harness"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:microprocessor"
+    }
+}

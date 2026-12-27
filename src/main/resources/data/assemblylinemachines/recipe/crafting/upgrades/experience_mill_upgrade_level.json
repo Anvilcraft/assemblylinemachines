@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " s ",
+        "sps",
+        " s "
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "p": {
+            "item": "minecraft:enchanted_book"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:experience_mill_upgrade_level"
+    }
+}

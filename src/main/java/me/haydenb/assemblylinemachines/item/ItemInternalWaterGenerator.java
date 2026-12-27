@@ -39,7 +39,7 @@ public class ItemInternalWaterGenerator extends Item {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack pStack, Level pLevel, List<Component> tooltip,
+	public void appendHoverText(ItemStack pStack, Item.TooltipContext pLevel, List<Component> tooltip,
 			TooltipFlag pIsAdvanced) {
 		tooltip.addAll(1, List.of(Component.literal("Harnesses the power of a 2X2 pond.").withStyle(ChatFormatting.DARK_GRAY), Component.literal("Use on a Tank to make infinite Water.").withStyle(ChatFormatting.DARK_GRAY)));
 	}

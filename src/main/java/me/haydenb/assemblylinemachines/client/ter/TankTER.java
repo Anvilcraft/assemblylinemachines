@@ -14,9 +14,9 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 
 
 @OnlyIn(Dist.CLIENT)
@@ -77,7 +77,7 @@ public class TankTER implements BlockEntityRendererProvider<TEFluidTank> {
 	}
 
 	private static void add(VertexConsumer renderer, PoseStack stack, Vector4f colors, float x, float y, float z, float u, float v) {
-		renderer.vertex(stack.last().pose(), x, y, z).color(colors.x(), colors.y(), colors.z(), colors.w()).uv(u, v).uv2(0, 240).normal(1, 0, 0).endVertex();
+		renderer.vertex(stack.last().pose(), x, y, z).color(colors.x(), colors.y(), colors.z(), colors.w()).setUv(u, v).setLight(0, 240).normal(1, 0, 0);
 	}
 
 

@@ -20,6 +20,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -32,9 +33,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.*;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.ForgeHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.CommonHooks;
 
 public class BlockCrankmill extends BlockScreenBlockEntity<BlockCrankmill.TECrankmill> {
 
@@ -121,7 +122,7 @@ public class BlockCrankmill extends BlockScreenBlockEntity<BlockCrankmill.TECran
 
 		@Override
 		public boolean isAllowedInSlot(int slot, ItemStack stack) {
-			if (ForgeHooks.getBurnTime(stack, RecipeType.SMELTING) != 0) {
+			if (CommonHooks.getBurnTime(stack, RecipeType.SMELTING) != 0) {
 				return true;
 			}
 			return false;
@@ -162,8 +163,7 @@ public class BlockCrankmill extends BlockScreenBlockEntity<BlockCrankmill.TECran
 			return false;
 		}
 
-		@Override
-		public void tick() {
+				public void tick() {
 
 			if(timer++ == 120) {
 				timer = 0;

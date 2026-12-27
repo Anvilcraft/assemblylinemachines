@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " s ",
+        "sps",
+        " s "
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "p": {
+            "item": "assemblylinemachines:steel_tank_component"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:machine_upgrade_gas"
+    }
+}

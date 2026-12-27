@@ -1,0 +1,15 @@
+{
+	"type": "assemblylinemachines:alloying",
+	"part_a":{
+		"tag": "c:ingots/energized_gold",
+		"count": 4
+	},
+	"part_b":{
+		"tag": "c:dusts/netherite"
+	},
+	"output":{
+		"item": "assemblylinemachines:electrified_netherite_blend",
+		"count": 4
+	},
+	"time": 350
+}

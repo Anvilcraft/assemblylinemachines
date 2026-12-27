@@ -1,0 +1,25 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "ada",
+        "ueu",
+        "ada"
+    ],
+    "key": {
+        "a": {
+            "tag": "c:plates/attuned_titanium"
+        },
+        "d": {
+            "tag": "c:dusts/prismatic"
+        },
+        "u": {
+            "item": "assemblylinemachines:enhanced_battery"
+        },
+        "e": {
+            "tag": "c:storage_blocks/energized_gold"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:ultimate_battery"
+    }
+}

@@ -2,18 +2,16 @@ package me.haydenb.assemblylinemachines.crafting;
 
 import java.util.List;
 import java.util.Optional;
-
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Pair;
-
 import me.haydenb.assemblylinemachines.block.helpers.MachineBuilder.MachineBlockEntityBuilder.IMachineDataBridge;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.config.ConfigCondition;
 import me.haydenb.assemblylinemachines.registry.utils.*;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -22,203 +20,208 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.conditions.NotCondition;
-import net.minecraftforge.common.crafting.conditions.TagEmptyCondition;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.crafting.CraftingHelper;
+import net.neoforged.neoforge.common.conditions.NotCondition;
+import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.RegistryAccess;
 
-public class PneumaticCrafting implements Recipe<Container>, IRecipeCategoryBuilder{
+public class PneumaticCrafting implements Recipe<Container>, IRecipeCategoryBuilder {
 
+    public static final RecipeType<PneumaticCrafting> PNEUMATIC_RECIPE = new RecipeType<>() {
 
-	public static final RecipeType<PneumaticCrafting> PNEUMATIC_RECIPE = new RecipeType<>() {
-		@Override
-		public String toString() {
-			return "assemblylinemachines:pneumatic";
-		}
-	};
+        @Override
+        public String toString() {
+            return "assemblylinemachines:pneumatic";
+        }
+    };
 
-	public static final PneumaticSerializer SERIALIZER = new PneumaticSerializer();
+    public static final PneumaticSerializer SERIALIZER = new PneumaticSerializer();
 
-	private final CountIngredient input;
-	private final PredicateLazy<ItemStack> output;
-	public final int time;
-	private final ResourceLocation id;
-	public final Item mold;
+    private final CountIngredient input;
 
-	public PneumaticCrafting(ResourceLocation id, CountIngredient input, PredicateLazy<ItemStack> outputa, int time, Item mold) {
-		this.id = id;
-		this.input = input;
-		this.output = outputa;
-		this.time = time;
-		this.mold = mold;
-	}
+    private final PredicateLazy<ItemStack> output;
 
-	@Override
-	public boolean matches(Container inv, Level worldIn) {
-		if(input.test(inv.getItem(1))) {
-			return !mold.equals(Items.AIR) ? mold.equals(inv.getItem(2).getItem()) : inv.getItem(2).isEmpty();
-		}
-		return false;
-	}
+    public final int time;
 
-	@Override
-	public ItemStack assemble(Container inv, RegistryAccess access) {
-		if(inv instanceof IMachineDataBridge) {
-			inv.getItem(1).shrink(input.getCount());
-			((IMachineDataBridge) inv).setCycles(time);
-		}
-		return output.get().copy();
-	}
+    private final ResourceLocation id;
 
-	@Override
-	public boolean canCraftInDimensions(int width, int height) {
-		return false;
-	}
+    public final Item mold;
 
-	@Override
-	public ItemStack getResultItem(RegistryAccess access) {
-		return output.get();
-	}
+    public PneumaticCrafting(ResourceLocation id, CountIngredient input, PredicateLazy<ItemStack> outputa, int time, Item mold) {
+        this.id = id;
+        this.input = input;
+        this.output = outputa;
+        this.time = time;
+        this.mold = mold;
+    }
 
-	@Override
-	public boolean isSpecial() {
-		return true;
-	}
+    @Override
+    public boolean matches(Container inv, Level worldIn) {
+        if (input.test(inv.getItem(1))) {
+            return !mold.equals(Items.AIR) ? mold.equals(inv.getItem(2).getItem()) : inv.getItem(2).isEmpty();
+        }
+        return false;
+    }
 
-	@Override
-	public List<?> getJEIComponents() {
-		return List.of(!mold.equals(Items.AIR) ? mold.getDefaultInstance() : ItemStack.EMPTY, input, output.get());
-	}
+    @Override
+    public ItemStack assemble(Container inv, HolderLookup.Provider access) {
+        if (inv instanceof IMachineDataBridge) {
+            inv.getItem(1).shrink(input.getCount());
+            ((IMachineDataBridge) inv).setCycles(time);
+        }
+        return output.get().copy();
+    }
 
-	@Override
-	public ResourceLocation getId() {
-		return id;
-	}
+    @Override
+    public boolean canCraftInDimensions(int width, int height) {
+        return false;
+    }
 
-	@Override
-	public RecipeSerializer<?> getSerializer() {
-		return SERIALIZER;
-	}
+    @Override
+    public ItemStack getResultItem(RegistryAccess access) {
+        return output.get();
+    }
 
-	@Override
-	public RecipeType<?> getType() {
-		return PNEUMATIC_RECIPE;
-	}
+    @Override
+    public boolean isSpecial() {
+        return true;
+    }
 
-	public static class PneumaticSerializer implements RecipeSerializer<PneumaticCrafting>{
+    @Override
+    public List<?> getJEIComponents() {
+        return List.of(!mold.equals(Items.AIR) ? mold.getDefaultInstance() : ItemStack.EMPTY, input, output.get());
+    }
 
-		@Override
-		public PneumaticCrafting fromJson(ResourceLocation recipeId, JsonObject json) {
-			try {
-				CountIngredient input = CountIngredient.fromJson(GsonHelper.getAsJsonObject(json, "input"));
-				PredicateLazy<ItemStack> output = Utils.getItemStackWithTag(GsonHelper.getAsJsonObject(json, "output"));
+    @Override
+    public ResourceLocation getId() {
+        return id;
+    }
 
-				int time = GsonHelper.getAsInt(json, "time");
-				Mold mold = GsonHelper.isValidNode(json, "mold") ? Mold.valueOf(GsonHelper.getAsString(json, "mold").toUpperCase()) : Mold.NONE;
-				Item moldItem = GsonHelper.isValidNode(json, "moldItem") ? ForgeRegistries.ITEMS.getValue(new ResourceLocation(GsonHelper.getAsString(json, "moldItem"))) : mold.item.orElse(Items.AIR);
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return SERIALIZER;
+    }
 
-				return new PneumaticCrafting(recipeId, input, output, time, moldItem);
-			}catch(Exception e) {
-				e.printStackTrace();
-				return null;
-			}
+    @Override
+    public RecipeType<?> getType() {
+        return PNEUMATIC_RECIPE;
+    }
 
+    public static class PneumaticSerializer implements RecipeSerializer<PneumaticCrafting> {
 
-		}
+        @Override
+        public PneumaticCrafting fromJson(ResourceLocation recipeId, JsonObject json) {
+            try {
+                CountIngredient input = CountIngredient.fromJson(GsonHelper.getAsJsonObject(json, "input"));
+                PredicateLazy<ItemStack> output = Utils.getItemStackWithTag(GsonHelper.getAsJsonObject(json, "output"));
+                int time = GsonHelper.getAsInt(json, "time");
+                Mold mold = GsonHelper.isValidNode(json, "mold") ? Mold.valueOf(GsonHelper.getAsString(json, "mold").toUpperCase()) : Mold.NONE;
+                Item moldItem = GsonHelper.isValidNode(json, "moldItem") ? BuiltInRegistries.ITEM.get(ResourceLocation.parse(GsonHelper.getAsString(json, "moldItem"))) : mold.item.orElse(Items.AIR);
+                return new PneumaticCrafting(recipeId, input, output, time, moldItem);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return null;
+            }
+        }
 
-		@Override
-		public PneumaticCrafting fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-			CountIngredient input = CountIngredient.fromNetwork(buffer);
-			ItemStack output = buffer.readItem();
-			int time = buffer.readInt();
-			Item mold = ForgeRegistries.ITEMS.getValue(buffer.readResourceLocation());
+        @Override
+        public PneumaticCrafting fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
+            CountIngredient input = CountIngredient.fromNetwork(buffer);
+            ItemStack output = buffer.readItem();
+            int time = buffer.readInt();
+            Item mold = BuiltInRegistries.ITEM.get(buffer.readResourceLocation());
+            return new PneumaticCrafting(recipeId, input, PredicateLazy.of(() -> output), time, mold);
+        }
 
-			return new PneumaticCrafting(recipeId, input, PredicateLazy.of(() -> output), time, mold);
-		}
+        @Override
+        public void toNetwork(FriendlyByteBuf buffer, PneumaticCrafting recipe) {
+            recipe.input.toNetwork(buffer);
+            buffer.writeItem(recipe.output.get());
+            buffer.writeInt(recipe.time);
+            buffer.writeResourceLocation(BuiltInRegistries.ITEM.getKey(recipe.mold));
+        }
+    }
 
-		@Override
-		public void toNetwork(FriendlyByteBuf buffer, PneumaticCrafting recipe) {
-			recipe.input.toNetwork(buffer);
-			buffer.writeItem(recipe.output.get());
-			buffer.writeInt(recipe.time);
-			buffer.writeResourceLocation(ForgeRegistries.ITEMS.getKey(recipe.mold));
-		}
+    public static enum Mold {
 
-	}
+        PLATE(Registry.getItem("plate_mold")), ROD(Registry.getItem("rod_mold")), GEAR(Registry.getItem("gear_mold")), NONE(null);
 
-	public static enum Mold{
-		PLATE(Registry.getItem("plate_mold")), ROD(Registry.getItem("rod_mold")), GEAR(Registry.getItem("gear_mold")), NONE(null);
+        final Optional<Item> item;
 
-		final Optional<Item> item;
+        Mold(Item item) {
+            this.item = Optional.ofNullable(item);
+        }
+    }
 
-		Mold(Item item){
-			this.item = Optional.ofNullable(item);
-		}
-	}
+    public static class PneumaticResult implements RecipeOutput {
 
-	public static class PneumaticResult implements FinishedRecipe{
+        private final ResourceLocation rl;
 
-		private final ResourceLocation rl;
-		private final CountIngredient input;
-		private final Pair<TagKey<Item>, Integer> output;
-		private final int time;
-		private final Mold mold;
-		private ConfigCondition condition = null;
+        private final CountIngredient input;
 
-		public PneumaticResult(ResourceLocation rl, CountIngredient input, TagKey<Item> output, int outputCount, Mold mold, int time) {
-			this.rl = rl;
-			this.input = input;
-			this.output = Pair.of(output, outputCount);
-			this.time = time;
-			this.mold = mold;
-		}
+        private final Pair<TagKey<Item>, Integer> output;
 
-		@Override
-		public void serializeRecipeData(JsonObject json) {
+        private final int time;
 
-			json.add("input", input.toJson());
+        private final Mold mold;
 
-			JsonObject outputJson = new JsonObject();
-			outputJson.addProperty("tag", output.getFirst().location().toString());
-			if(output.getSecond() > 1) outputJson.addProperty("count", output.getSecond());
+        private ConfigCondition condition = null;
 
-			json.add("output", outputJson);
-			json.addProperty("time", time);
-			if(mold != Mold.NONE) json.addProperty("mold", mold.toString().toLowerCase());
+        public PneumaticResult(ResourceLocation rl, CountIngredient input, TagKey<Item> output, int outputCount, Mold mold, int time) {
+            this.rl = rl;
+            this.input = input;
+            this.output = Pair.of(output, outputCount);
+            this.time = time;
+            this.mold = mold;
+        }
 
-			JsonArray conditions = new JsonArray();
-			if(condition != null) conditions.add(CraftingHelper.serialize(condition));
-			if(json.getAsJsonObject("input").has("tag")) conditions.add(CraftingHelper.serialize(new NotCondition(new TagEmptyCondition(json.getAsJsonObject("input").get("tag").getAsString()))));
-			conditions.add(CraftingHelper.serialize(new NotCondition(new TagEmptyCondition(output.getFirst().location()))));
-			json.add("conditions", conditions);
-		}
+        @Override
+        public void serializeRecipeData(JsonObject json) {
+            json.add("input", input.toJson());
+            JsonObject outputJson = new JsonObject();
+            outputJson.addProperty("tag", output.getFirst().location().toString());
+            if (output.getSecond() > 1)
+                outputJson.addProperty("count", output.getSecond());
+            json.add("output", outputJson);
+            json.addProperty("time", time);
+            if (mold != Mold.NONE)
+                json.addProperty("mold", mold.toString().toLowerCase());
+            JsonArray conditions = new JsonArray();
+            if (condition != null)
+                conditions.add(CraftingHelper.serialize(condition));
+            if (json.getAsJsonObject("input").has("tag"))
+                conditions.add(CraftingHelper.serialize(new NotCondition(new TagEmptyCondition(json.getAsJsonObject("input").get("tag").getAsString()))));
+            conditions.add(CraftingHelper.serialize(new NotCondition(new TagEmptyCondition(output.getFirst().location()))));
+            json.add("conditions", conditions);
+        }
 
-		public PneumaticResult addIMCIfTrue(boolean check, String varName) {
-			if(check) {
-				this.condition = new ConfigCondition(varName, true);
-			}
-			return this;
-		}
+        public PneumaticResult addIMCIfTrue(boolean check, String varName) {
+            if (check) {
+                this.condition = new ConfigCondition(varName, true);
+            }
+            return this;
+        }
 
-		@Override
-		public ResourceLocation getId() {
-			return rl;
-		}
+        @Override
+        public ResourceLocation getId() {
+            return rl;
+        }
 
-		@Override
-		public RecipeSerializer<?> getType() {
-			return SERIALIZER;
-		}
+        @Override
+        public RecipeSerializer<?> getType() {
+            return SERIALIZER;
+        }
 
-		@Override
-		public JsonObject serializeAdvancement() {
-			return null;
-		}
+        @Override
+        public JsonObject serializeAdvancement() {
+            return null;
+        }
 
-		@Override
-		public ResourceLocation getAdvancementId() {
-			return null;
-		}
-
-	}
+        @Override
+        public ResourceLocation getAdvancementId() {
+            return null;
+        }
+    }
 }

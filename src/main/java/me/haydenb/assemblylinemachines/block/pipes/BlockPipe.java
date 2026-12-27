@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -25,8 +26,6 @@ import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.*;
-import net.minecraftforge.network.NetworkHooks;
-
 public class BlockPipe extends Block implements EntityBlock {
 
 	private static final ArrayListMultimap<String, VoxelShape> SHAPE_MAP = ArrayListMultimap.create();
@@ -76,7 +75,7 @@ public class BlockPipe extends Block implements EntityBlock {
 				for (Direction d : Direction.values()) {
 					if (world.getBlockState(pos).getValue(PipeProperties.DIRECTION_BOOL.get(d)) == PipeConnOptions.CONNECTOR) {
 						try {
-							NetworkHooks.openScreen((ServerPlayer) player, (PipeConnectorTileEntity) world.getBlockEntity(pos), buf -> buf.writeBlockPos(pos));
+							((ServerPlayer) player).openMenu((PipeConnectorTileEntity) world.getBlockEntity(pos), buf -> buf.writeBlockPos(pos));
 						}catch(NullPointerException e) {}
 						return InteractionResult.CONSUME;
 					}

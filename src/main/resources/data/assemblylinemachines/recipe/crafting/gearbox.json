@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "cgc",
+        "gpg",
+        "cgc"
+    ],
+    "key": {
+        "g": {
+            "tag": "assemblylinemachines:all_gears"
+        },
+        "c": {
+            "tag": "c:plates/pure_iron"
+        },
+        "p": {
+            "item": "assemblylinemachines:empowered_coal"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:gearbox"
+    }
+}

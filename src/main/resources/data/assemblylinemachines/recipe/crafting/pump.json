@@ -1,0 +1,25 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "csc",
+        "sts",
+        "sxs"
+    ],
+    "key": {
+        "t": {
+            "item": "assemblylinemachines:steel_tank_component"
+        },
+        "x": {
+            "item": "assemblylinemachines:pneumatic_device"
+        },
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "c": {
+            "tag": "c:plates/chromium"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:pump"
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "bsb",
+        "sbs",
+        "bsb"
+    ],
+    "key": {
+        "b": {
+            "tag": "minecraft:saplings"
+        },
+        "s": {
+            "tag": "c:plates/pure_steel"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:greenhouse_upgrade_arborists_specialization"
+    }
+}

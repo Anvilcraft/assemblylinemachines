@@ -1,0 +1,29 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "sms",
+        "abc",
+        "sms"
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "a": {
+            "item": "assemblylinemachines:advanced_item_pipe"
+        },
+        "b": {
+            "item": "assemblylinemachines:advanced_fluid_pipe"
+        },
+        "c": {
+            "item": "assemblylinemachines:advanced_energy_pipe"
+        },
+        "m": {
+            "tag": "c:plates/mystium"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:advanced_omnipipe",
+        "count": 4
+    }
+}

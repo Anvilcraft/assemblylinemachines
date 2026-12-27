@@ -1,0 +1,18 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " y ",
+        "yxy"
+    ],
+    "key": {
+        "x": {
+            "tag": "c:ingots/titanium"
+        },
+        "y": {
+            "tag": "c:nuggets/titanium"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:titanium_blade_piece"
+    }
+}

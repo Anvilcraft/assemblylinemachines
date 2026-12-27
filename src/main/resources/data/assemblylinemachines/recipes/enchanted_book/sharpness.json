@@ -1,9 +1,0 @@
-{
-	"type": "assemblylinemachines:enchantment_book",
-	"input":{
-		"tag": "forge:gems/quartz",
-		"count": 2
-	},
-	"enchantment": "minecraft:sharpness",
-	"cost": 75
-}

@@ -1,0 +1,10 @@
+{
+    "type": "minecraft:stonecutting",
+    "ingredient": {
+        "item": "assemblylinemachines:smooth_silt"
+    },
+    "result": {
+        "id": "assemblylinemachines:silt_tile"
+    },
+    "count": 1
+}

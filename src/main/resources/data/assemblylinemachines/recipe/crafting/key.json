@@ -1,0 +1,18 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "xyy",
+        "  y"
+    ],
+    "key": {
+        "x": {
+            "tag": "c:ingots/gold"
+        },
+        "y": {
+            "tag": "c:nuggets/gold"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:key"
+    }
+}

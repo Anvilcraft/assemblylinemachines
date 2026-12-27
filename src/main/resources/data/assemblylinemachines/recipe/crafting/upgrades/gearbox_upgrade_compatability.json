@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "igi",
+        "gdg",
+        "igi"
+    ],
+    "key": {
+        "i": {
+            "tag": "c:plates/pure_iron"
+        },
+        "g": {
+            "tag": "c:plates/pure_gold"
+        },
+        "d": {
+            "tag": "c:gems/diamond"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:gearbox_upgrade_compatability"
+    }
+}

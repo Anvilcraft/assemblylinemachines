@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " s ",
+        "grg",
+        " s "
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/stainless_steel"
+        },
+        "r": {
+            "item": "assemblylinemachines:steel_tank_component"
+        },
+        "g": {
+            "tag": "c:glass_panes"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:stainless_steel_tank_component"
+    }
+}

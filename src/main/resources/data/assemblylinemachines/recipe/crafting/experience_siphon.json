@@ -1,0 +1,25 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "g g",
+        "r r",
+        "sis"
+    ],
+    "key": {
+        "g": {
+            "item": "minecraft:lime_concrete"
+        },
+        "r": {
+            "tag": "c:rods/steel"
+        },
+        "s": {
+            "tag": "c:ingots/steel"
+        },
+        "i": {
+            "item": "minecraft:iron_bars"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:experience_siphon"
+    }
+}

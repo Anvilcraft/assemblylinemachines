@@ -1,0 +1,25 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "rsr",
+        "gwg",
+        "rsr"
+    ],
+    "key": {
+        "r": {
+            "tag": "c:rods/novasteel"
+        },
+        "g": {
+            "tag": "c:glass_panes"
+        },
+        "s": {
+            "tag": "c:plates/novasteel"
+        },
+        "w": {
+            "item": "assemblylinemachines:attuned_titanium_fluid_tank"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:novasteel_fluid_tank"
+    }
+}

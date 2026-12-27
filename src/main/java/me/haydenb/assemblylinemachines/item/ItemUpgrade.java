@@ -8,7 +8,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 
 public class ItemUpgrade extends Item {
 
@@ -43,7 +44,7 @@ public class ItemUpgrade extends Item {
 
 
 	@Override
-	public void appendHoverText(ItemStack stack, Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+	public void appendHoverText(ItemStack stack, Item.TooltipContext worldIn, List<Component> tooltip, TooltipFlag flagIn) {
 		if(stackable) {
 			tooltip.add(CAN_STACK);
 		}
@@ -103,7 +104,7 @@ public class ItemUpgrade extends Item {
 		}
 
 		public static Upgrades match(Item i) {
-			return Arrays.stream(values()).filter((u) -> u.name != null && u.name.equalsIgnoreCase(ForgeRegistries.ITEMS.getKey(i).getPath())).findFirst().orElse(Upgrades.NONE);
+			return Arrays.stream(values()).filter((u) -> u.name != null && u.name.equalsIgnoreCase(BuiltInRegistries.ITEM.getKey(i).getPath())).findFirst().orElse(Upgrades.NONE);
 		}
 	}
 }

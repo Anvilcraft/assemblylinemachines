@@ -1,0 +1,25 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "aca",
+        "bsb",
+        "aca"
+    ],
+    "key": {
+        "a": {
+            "tag": "c:plates/attuned_titanium"
+        },
+        "b": {
+            "item": "assemblylinemachines:enhanced_battery"
+        },
+        "c": {
+            "item": "assemblylinemachines:empowered_conduction_component"
+        },
+        "s": {
+            "item": "assemblylinemachines:electric_purifier"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:mkii_purifier"
+    }
+}

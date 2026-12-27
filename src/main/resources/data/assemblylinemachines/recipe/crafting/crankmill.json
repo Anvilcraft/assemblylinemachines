@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "iqi",
+        "iqi",
+        "iri"
+    ],
+    "key": {
+        "i": {
+            "tag": "c:plates/pure_iron"
+        },
+        "q": {
+            "item": "assemblylinemachines:energy_pipe"
+        },
+        "r": {
+            "item": "assemblylinemachines:crank_shaft"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:crankmill"
+    }
+}

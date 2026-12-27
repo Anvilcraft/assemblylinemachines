@@ -1,0 +1,22 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "l l",
+        "gag",
+        "l l"
+    ],
+    "key": {
+        "g": {
+            "item": "assemblylinemachines:prism_glass"
+        },
+        "l": {
+            "tag": "c:leathers"
+        },
+        "a": {
+            "tag": "c:plates/attuned_titanium"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:chaotic_reduction_goggles"
+    }
+}

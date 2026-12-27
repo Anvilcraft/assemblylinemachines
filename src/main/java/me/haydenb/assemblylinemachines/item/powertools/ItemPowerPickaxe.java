@@ -23,7 +23,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
+import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 
 public class ItemPowerPickaxe extends PickaxeItem implements IToolWithCharge {
 
@@ -69,7 +69,7 @@ public class ItemPowerPickaxe extends PickaxeItem implements IToolWithCharge {
 					world.destroyBlock(posx, false);
 				}
 			}
-			stack.hurtAndBreak(cost, player, (p_220038_0_) -> {p_220038_0_.broadcastBreakEvent(EquipmentSlot.MAINHAND);});
+			stack.hurtAndBreak(cost, player, (p_220038_0_) -> {p_220038_0_.onEquippedItemBroken(EquipmentSlot.MAINHAND);});
 			return true;
 		}
 		return super.mineBlock(stack, world, state, pos, player);
@@ -88,20 +88,20 @@ public class ItemPowerPickaxe extends PickaxeItem implements IToolWithCharge {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack p_41421_, Level p_41422_, List<Component> p_41423_, TooltipFlag p_41424_) {
+	public void appendHoverText(ItemStack p_41421_, Item.TooltipContext p_41422_, List<Component> p_41423_, TooltipFlag p_41424_) {
 		super.appendHoverText(p_41421_, p_41422_, p_41423_, p_41424_);
 		this.addEnergyInfoToHoverText(p_41421_, p_41423_);
 	}
 
 	@Override
 	public boolean isBarVisible(ItemStack stack) {
-		if(!stack.hasTag() || stack.getTag().getInt(ptt.keyName) == 0) return super.isBarVisible(stack);
+		if(!stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) || stack.getTag().getInt(ptt.keyName) == 0) return super.isBarVisible(stack);
 		return stack.getTag().getInt(ptt.keyName) != this.getMaxPower(stack);
 	}
 
 	@Override
 	public int getBarColor(ItemStack stack) {
-		CompoundTag compound = stack.hasTag() ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
 		int dmg = compound.getInt(ptt.keyName);
 		if(dmg == 0) {
 			return super.getBarColor(stack);
@@ -114,7 +114,7 @@ public class ItemPowerPickaxe extends PickaxeItem implements IToolWithCharge {
 
 	@Override
 	public int getBarWidth(ItemStack stack) {
-		CompoundTag compound = stack.hasTag() ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
 		int dmg = compound.getInt(ptt.keyName);
 		return dmg == 0 ? super.getBarWidth(stack) : Math.round(((float)dmg/ (float) getMaxPower(stack)) * 13.0f);
 	}

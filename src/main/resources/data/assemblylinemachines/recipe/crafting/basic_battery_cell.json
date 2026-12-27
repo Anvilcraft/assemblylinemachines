@@ -1,0 +1,31 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "pap",
+        "sbs",
+        "dcd"
+    ],
+    "key": {
+        "a": {
+            "item": "assemblylinemachines:conduction_component"
+        },
+        "c": {
+            "item": "assemblylinemachines:convection_component"
+        },
+        "d": {
+            "tag": "c:gems/diamond"
+        },
+        "b": {
+            "item": "assemblylinemachines:basic_battery"
+        },
+        "p": {
+            "tag": "assemblylinemachines:precious_gears"
+        },
+        "s": {
+            "tag": "c:plates/pure_steel"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:basic_battery_cell"
+    }
+}

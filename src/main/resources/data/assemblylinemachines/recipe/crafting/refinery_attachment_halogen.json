@@ -1,0 +1,28 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "tpm",
+        "tft",
+        "sps"
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "t": {
+            "item": "assemblylinemachines:stainless_steel_tank_component"
+        },
+        "p": {
+            "item": "assemblylinemachines:fluid_pipe"
+        },
+        "f": {
+            "item": "assemblylinemachines:fluid_regulator"
+        },
+        "m": {
+            "item": "assemblylinemachines:mystium_plate"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:refinery_attachment_halogen"
+    }
+}

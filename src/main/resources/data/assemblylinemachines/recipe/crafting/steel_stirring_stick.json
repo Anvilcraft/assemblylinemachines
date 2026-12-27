@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " xx",
+        " xx",
+        "x  "
+    ],
+    "key": {
+        "x": {
+            "tag": "c:ingots/steel"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:steel_stirring_stick"
+    }
+}

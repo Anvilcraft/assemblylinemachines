@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "sss",
+        " g ",
+        "sss"
+    ],
+    "key": {
+        "g": {
+            "tag": "c:ingots/steel"
+        },
+        "s": {
+            "tag": "c:rods/wooden"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:crank_shaft"
+    }
+}

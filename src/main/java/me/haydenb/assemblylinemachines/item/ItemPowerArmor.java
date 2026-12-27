@@ -17,16 +17,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.event.TickEvent.PlayerTickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.capabilities.ICapabilityProvider;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.EventBusSubscriber.Bus;
 
 @EventBusSubscriber(modid = AssemblyLineMachines.MODID)
 public class ItemPowerArmor extends ArmorItem implements IToolWithCharge {
@@ -56,7 +57,7 @@ public class ItemPowerArmor extends ArmorItem implements IToolWithCharge {
 	}
 
 	@Override
-	public void appendHoverText(ItemStack pStack, Level pLevel, List<Component> pTooltipComponents,
+	public void appendHoverText(ItemStack pStack, Item.TooltipContext pLevel, List<Component> pTooltipComponents,
 			TooltipFlag pIsAdvanced) {
 		this.addEnergyInfoToHoverText(pStack, pTooltipComponents);
 		if(ptt == PowerToolType.ENHANCED_MYSTIUM) pTooltipComponents.add(Component.literal("Enables creative flight at the cost of power.").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
@@ -69,13 +70,13 @@ public class ItemPowerArmor extends ArmorItem implements IToolWithCharge {
 
 	@Override
 	public boolean isBarVisible(ItemStack stack) {
-		if(!stack.hasTag() || stack.getTag().getInt(ptt.keyName) == 0) return super.isBarVisible(stack);
+		if(!stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) || stack.getTag().getInt(ptt.keyName) == 0) return super.isBarVisible(stack);
 		return stack.getTag().getInt(ptt.keyName) != this.getMaxPower(stack);
 	}
 
 	@Override
 	public int getBarColor(ItemStack stack) {
-		CompoundTag compound = stack.hasTag() ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
 		int dmg = compound.getInt(ptt.keyName);
 		if(dmg == 0) {
 			return super.getBarColor(stack);
@@ -88,7 +89,7 @@ public class ItemPowerArmor extends ArmorItem implements IToolWithCharge {
 
 	@Override
 	public int getBarWidth(ItemStack stack) {
-		CompoundTag compound = stack.hasTag() ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
 		int dmg = compound.getInt(ptt.keyName);
 		return dmg == 0 ? super.getBarWidth(stack) : Math.round(((float)dmg/ (float) getMaxPower(stack)) * 13.0f);
 	}
@@ -127,7 +128,7 @@ public class ItemPowerArmor extends ArmorItem implements IToolWithCharge {
 		if(!world.isClientSide) {
 			if(stack.getItem().equals(Registry.getItem("enhanced_mystium_chestplate"))) {
 
-				CompoundTag tag = stack.getOrCreateTag();
+				CompoundTag tag = stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
 				if(tag.getInt(ptt.keyName) > 0) {
 					if(!FLYING.contains(player.getUUID())) {
 						FLYING.add(player.getUUID());
@@ -137,7 +138,7 @@ public class ItemPowerArmor extends ArmorItem implements IToolWithCharge {
 					if(player.getAbilities().flying) {
 						int flightTimer = tag.getInt("assemblylinemachines:flight_timer");
 						if(flightTimer <= 0) {
-							stack.hurtAndBreak(1, player, (br) -> br.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+							stack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 							tag.putInt("assemblylinemachines:flight_timer", 5);
 						}else {
 							tag.putInt("assemblylinemachines:flight_timer", flightTimer - 1);
@@ -155,8 +156,8 @@ public class ItemPowerArmor extends ArmorItem implements IToolWithCharge {
 
 	@SubscribeEvent
 	public static void cancelFlight(PlayerTickEvent event) {
-		if(!event.player.getItemBySlot(EquipmentSlot.CHEST).getItem().equals(Registry.getItem("enhanced_mystium_chestplate"))) {
-			FlightManagementEvents.remove(event.player, event.player.level());
+		if(!event.getEntity().getItemBySlot(EquipmentSlot.CHEST).getItem().equals(Registry.getItem("enhanced_mystium_chestplate"))) {
+			FlightManagementEvents.remove(event.getEntity(), event.getEntity().level());
 		}
 	}
 

@@ -1,0 +1,28 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "bsb",
+        "svs",
+        "imi"
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "m": {
+            "item": "assemblylinemachines:steel_axe"
+        },
+        "v": {
+            "item": "assemblylinemachines:conduction_component"
+        },
+        "i": {
+            "tag": "c:ingots/iron"
+        },
+        "b": {
+            "item": "assemblylinemachines:wooden_board"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:lumber_mill"
+    }
+}

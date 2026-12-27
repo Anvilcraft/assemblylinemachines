@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "assemblylinemachines:black_granite"
-  },
-  "result": "assemblylinemachines:stair_black_granite",
-  "count": 1
-}

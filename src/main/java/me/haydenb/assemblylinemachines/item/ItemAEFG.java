@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
+import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 
 public class ItemAEFG extends Item implements IToolWithCharge {
 
@@ -34,7 +34,7 @@ public class ItemAEFG extends Item implements IToolWithCharge {
 
 	@Override
 	public int getBarColor(ItemStack stack) {
-		CompoundTag compound = stack.hasTag() ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
 		int dmg = compound.getInt(this.getPowerToolType().keyName);
 		float v = (float) dmg / (float) getMaxPower(stack);
 		return ARGB32.color(255, Math.round(v * 255f), Math.round(v * 255f), 255);
@@ -42,13 +42,13 @@ public class ItemAEFG extends Item implements IToolWithCharge {
 
 	@Override
 	public int getBarWidth(ItemStack stack) {
-		CompoundTag compound = stack.hasTag() ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
 		int dmg = compound.getInt(this.getPowerToolType().keyName);
 		return Math.round(((float)dmg/ (float) getMaxPower(stack)) * 13.0f);
 	}
 
 	@Override
-	public void appendHoverText(ItemStack pStack, Level pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
+	public void appendHoverText(ItemStack pStack, Item.TooltipContext pLevel, List<Component> pTooltipComponents, TooltipFlag pIsAdvanced) {
 		this.addEnergyInfoToHoverText(pStack, pTooltipComponents);
 
 		pTooltipComponents.add(Component.literal("Anti-Entropy Field Generator").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));

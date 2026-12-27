@@ -1,0 +1,11 @@
+{
+    "type": "assemblylinemachines:grinder",
+    "input": {
+        "tag": "c:gravels"
+    },
+    "output": {
+        "item": "minecraft:sand"
+    },
+    "grinds": 4,
+    "bladetype": "TITANIUM"
+}

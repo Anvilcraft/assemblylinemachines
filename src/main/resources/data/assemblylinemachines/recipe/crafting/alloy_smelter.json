@@ -1,0 +1,28 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        "sss",
+        "gmg",
+        "ftf"
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_steel"
+        },
+        "f": {
+            "item": "minecraft:blast_furnace"
+        },
+        "t": {
+            "item": "assemblylinemachines:temperature_regulator"
+        },
+        "g": {
+            "tag": "assemblylinemachines:industrial_gears"
+        },
+        "m": {
+            "item": "assemblylinemachines:conduction_component"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:alloy_smelter"
+    }
+}

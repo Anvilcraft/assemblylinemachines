@@ -4,16 +4,16 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.apache.logging.log4j.Level;
 
 import me.haydenb.assemblylinemachines.AssemblyLineMachines;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.ForgeConfigSpec.*;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.config.ModConfig.Type;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec.*;
+import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.fml.config.ModConfig.Type;
 
 public class ALMConfig {
 
-	private static final Pair<Client, ForgeConfigSpec> CLIENT = new ForgeConfigSpec.Builder().configure(Client::new);
-	private static final Pair<Common, ForgeConfigSpec> COMMON = new ForgeConfigSpec.Builder().configure(Common::new);
-	private static final Pair<Server, ForgeConfigSpec> SERVER = new ForgeConfigSpec.Builder().configure(Server::new);
+	private static final Pair<Client, ModConfigSpec> CLIENT = new ModConfigSpec.Builder().configure(Client::new);
+	private static final Pair<Common, ModConfigSpec> COMMON = new ModConfigSpec.Builder().configure(Common::new);
+	private static final Pair<Server, ModConfigSpec> SERVER = new ModConfigSpec.Builder().configure(Server::new);
 
 	public static Client getClientConfig() {
 		return CLIENT.getKey();

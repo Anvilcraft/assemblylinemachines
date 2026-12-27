@@ -1,0 +1,9 @@
+{
+    "type": "assemblylinemachines:world_corruption",
+    "input": {
+        "tag": "c:stones"
+    },
+    "output": {
+        "item": "assemblylinemachines:corrupt_stone"
+    }
+}

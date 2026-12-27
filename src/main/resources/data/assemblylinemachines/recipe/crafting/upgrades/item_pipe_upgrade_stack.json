@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "pattern": [
+        " s ",
+        "sxs",
+        " s "
+    ],
+    "key": {
+        "s": {
+            "tag": "c:plates/pure_titanium"
+        },
+        "x": {
+            "tag": "c:chests"
+        }
+    },
+    "result": {
+        "id": "assemblylinemachines:item_pipe_upgrade_stack"
+    }
+}

@@ -9,7 +9,7 @@ import me.haydenb.assemblylinemachines.item.ItemUpgrade.Upgrades;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -17,7 +17,8 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.util.Lazy;
+import net.neoforged.neoforge.common.util.Lazy;
+import net.minecraft.core.RegistryAccess;
 
 public class LumberCrafting implements Recipe<Container>, IRecipeCategoryBuilder{
 
@@ -53,7 +54,7 @@ public class LumberCrafting implements Recipe<Container>, IRecipeCategoryBuilder
 	}
 
 	@Override
-	public ItemStack assemble(Container inv, RegistryAccess access) {
+	public ItemStack assemble(Container inv, HolderLookup.Provider access) {
 		if(inv instanceof IMachineDataBridge data) {
 			inv.getItem(2).shrink(1);
 			if(!this.outputb.isEmpty()) {
