@@ -150,7 +150,15 @@ public class RecipeCategoryBuilder {
                 if (slots != null && role != null && recipe.getJEIComponents() != null) {
                     int i = 0;
                     for (Object obj : recipe.getJEIComponents()) {
-                        IRecipeSlotBuilder sb = builder.addSlot(role.apply(i), slots.get(i).getFirst(), slots.get(i).getSecond()).addTooltipCallback(cb).setFluidRenderer(ftCapacity.getFirst(), ftCapacity.getSecond(), 16, 16);
+                        IRecipeSlotBuilder sb = builder.addSlot(role.apply(i), slots.get(i).getFirst(), slots.get(i).getSecond())
+                            .addTooltipCallback(cb);
+
+                        boolean isFluid = obj instanceof FluidStack
+                            || (obj instanceof List<?> list && !list.isEmpty()
+                                && list.stream().allMatch(e -> e instanceof FluidStack));
+                        if (isFluid) {
+                            sb.setFluidRenderer(ftCapacity.getFirst(), ftCapacity.getSecond(), 16, 16);
+                        } 
                         if (obj instanceof CountIngredient cIng) {
                             sb.addItemStacks(cIng.getCountModifiedItemStacks());
                         } else if (obj instanceof Ingredient ing) {
