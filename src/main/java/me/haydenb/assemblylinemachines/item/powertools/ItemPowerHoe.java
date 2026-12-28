@@ -83,7 +83,6 @@ public class ItemPowerHoe extends HoeItem implements IToolWithCharge {
 
 	@SubscribeEvent
 	public static void hoeBlockChange(BlockToolModificationEvent event) {
-		System.out.println("test");
 		if(event.getItemAbility() == ItemAbilities.HOE_TILL && event.getPlayer() != null) {
 			ItemStack stack = event.getHeldItemStack();
 			if(stack.getItem() instanceof ItemPowerHoe tool) {
