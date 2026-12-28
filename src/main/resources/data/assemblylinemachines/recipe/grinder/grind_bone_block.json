@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:grinder",
-	"input":{
+	"input": {
 		"item": "minecraft:bone_block"
 	},
-	"output":{
-		"item": "minecraft:bone_meal",
+	"output": {
+		"id": "minecraft:bone_meal",
 		"count": 9
 	},
 	"grinds": 27,

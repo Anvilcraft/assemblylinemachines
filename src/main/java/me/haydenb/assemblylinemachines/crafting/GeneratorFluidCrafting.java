@@ -1,16 +1,19 @@
 package me.haydenb.assemblylinemachines.crafting;
 
 import java.util.*;
-import com.google.gson.JsonObject;
+import java.util.stream.Stream;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.haydenb.assemblylinemachines.block.energy.BlockFluidGenerator.FluidGeneratorTypes;
 import me.haydenb.assemblylinemachines.block.energy.BlockFluidGenerator.TEFluidGenerator;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
+import me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
@@ -19,9 +22,8 @@ import net.neoforged.neoforge.common.util.Lazy;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.core.RegistryAccess;
 
-public class GeneratorFluidCrafting implements Recipe<Container>, IRecipeCategoryBuilder {
+public class GeneratorFluidCrafting implements Recipe<ContainerRecipeInput>, IRecipeCategoryBuilder {
 
     public static final RecipeType<GeneratorFluidCrafting> GENFLUID_RECIPE = new RecipeType<>() {
 
@@ -52,14 +54,14 @@ public class GeneratorFluidCrafting implements Recipe<Container>, IRecipeCategor
     }
 
     @Override
-    public boolean matches(Container inv, Level level) {
+    public boolean matches(ContainerRecipeInput inv, Level level) {
         if (inv != null && fluidType != GeneratorFluidTypes.COOLANT && inv instanceof TEFluidGenerator generator)
             return this.fluidType.equivalentGenerator.equals(generator.type.get());
         return false;
     }
 
     @Override
-    public ItemStack assemble(Container p_44001_, HolderLookup.Provider access) {
+    public ItemStack assemble(ContainerRecipeInput inv, HolderLookup.Provider access) {
         return ItemStack.EMPTY;
     }
 
@@ -69,11 +71,9 @@ public class GeneratorFluidCrafting implements Recipe<Container>, IRecipeCategor
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess access) {
+    public ItemStack getResultItem(HolderLookup.Provider access) {
         return ItemStack.EMPTY;
     }
-
-    @Override
     public ResourceLocation getId() {
         return id;
     }
@@ -100,32 +100,40 @@ public class GeneratorFluidCrafting implements Recipe<Container>, IRecipeCategor
 
     public static class GeneratorFluidSerializer implements RecipeSerializer<GeneratorFluidCrafting> {
 
+        private static final MapCodec<GeneratorFluidCrafting> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            BuiltInRegistries.FLUID.byNameCodec().fieldOf("fluid").forGetter(r -> r.fluid),
+            com.mojang.serialization.Codec.STRING.fieldOf("generator").xmap(GeneratorFluidTypes::valueOf, GeneratorFluidTypes::name).forGetter(r -> r.fluidType),
+            com.mojang.serialization.Codec.INT.optionalFieldOf("fe", 0).forGetter(r -> r.powerPerUnit),
+            com.mojang.serialization.Codec.FLOAT.optionalFieldOf("coolantstrength", 0f).forGetter(r -> r.coolantStrength)
+        ).apply(instance, (f, type, fe, cs) -> new GeneratorFluidCrafting(null, type, f, fe, cs)));
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, GeneratorFluidCrafting> STREAM_CODEC = new StreamCodec<>() {
+            @Override
+            public GeneratorFluidCrafting decode(RegistryFriendlyByteBuf buf) {
+                Fluid f = BuiltInRegistries.FLUID.get(buf.readResourceLocation());
+                GeneratorFluidTypes type = buf.readEnum(GeneratorFluidTypes.class);
+                int powerPerUnit = buf.readInt();
+                float coolantStrength = buf.readFloat();
+                return new GeneratorFluidCrafting(null, type, f, powerPerUnit, coolantStrength);
+            }
+
+            @Override
+            public void encode(RegistryFriendlyByteBuf buf, GeneratorFluidCrafting recipe) {
+                buf.writeResourceLocation(BuiltInRegistries.FLUID.getKey(recipe.fluid));
+                buf.writeEnum(recipe.fluidType);
+                buf.writeInt(recipe.powerPerUnit);
+                buf.writeFloat(recipe.coolantStrength);
+            }
+        };
+
         @Override
-        public GeneratorFluidCrafting fromJson(ResourceLocation recipeId, JsonObject json) {
-            Fluid f = BuiltInRegistries.FLUID.get(ResourceLocation.parse(GsonHelper.getAsString(json, "fluid")));
-            if (f == null)
-                throw new IllegalArgumentException("Could not find this fluid.");
-            GeneratorFluidTypes type = GeneratorFluidTypes.valueOf(GsonHelper.getAsString(json, "generator"));
-            int powerPerUnit = type != GeneratorFluidTypes.COOLANT ? GsonHelper.getAsInt(json, "fe") : 0;
-            float coolantStrength = type == GeneratorFluidTypes.COOLANT ? GsonHelper.getAsFloat(json, "coolantstrength") : 0f;
-            return new GeneratorFluidCrafting(recipeId, type, f, powerPerUnit, coolantStrength);
+        public MapCodec<GeneratorFluidCrafting> codec() {
+            return CODEC;
         }
 
         @Override
-        public GeneratorFluidCrafting fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-            Fluid f = BuiltInRegistries.FLUID.get(buffer.readResourceLocation());
-            GeneratorFluidTypes type = buffer.readEnum(GeneratorFluidTypes.class);
-            int powerPerUnit = buffer.readInt();
-            float coolantStrength = buffer.readFloat();
-            return new GeneratorFluidCrafting(recipeId, type, f, powerPerUnit, coolantStrength);
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf buffer, GeneratorFluidCrafting recipe) {
-            buffer.writeResourceLocation(BuiltInRegistries.FLUID.getKey(recipe.fluid));
-            buffer.writeEnum(recipe.fluidType);
-            buffer.writeInt(recipe.powerPerUnit);
-            buffer.writeFloat(recipe.coolantStrength);
+        public StreamCodec<RegistryFriendlyByteBuf, GeneratorFluidCrafting> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 

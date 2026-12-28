@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"item": "assemblylinemachines:enhanced_fertilizer"
 	},
-	"input_b":{
+	"input_b": {
 		"item": "assemblylinemachines:warped_sawdust"
 	},
-	"output":{
-		"item": "assemblylinemachines:ultimate_fertilizer"
+	"output": {
+		"id": "assemblylinemachines:ultimate_fertilizer"
 	},
 	"stirs": 10,
 	"fluid": "assemblylinemachines:condensed_void",

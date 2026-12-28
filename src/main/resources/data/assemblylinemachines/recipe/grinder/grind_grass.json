@@ -1,11 +1,11 @@
 {
-    "type": "assemblylinemachines:grinder",
-    "input": {
-        "item": "minecraft:short_grass"
-    },
-    "output": {
-        "item": "assemblylinemachines:grass_seeds"
-    },
-    "grinds": 6,
-    "bladetype": "TITANIUM"
+	"type": "assemblylinemachines:grinder",
+	"input": {
+		"item": "minecraft:short_grass"
+	},
+	"output": {
+		"id": "assemblylinemachines:grass_seeds"
+	},
+	"grinds": 6,
+	"bladetype": "TITANIUM"
 }

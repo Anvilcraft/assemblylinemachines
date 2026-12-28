@@ -1,12 +1,12 @@
 {
-  "type": "assemblylinemachines:pneumatic",
-  "input": {
-    "tag": "c:ingots/pure_steel",
-    "count": 2
-  },
-  "output": {
-    "item": "assemblylinemachines:rod_mold"
-  },
-  "moldItem": "assemblylinemachines:steel_rod",
-  "time": 15
+	"type": "assemblylinemachines:pneumatic",
+	"input": {
+		"tag": "c:ingots/pure_steel",
+		"count": 2
+	},
+	"output": {
+		"id": "assemblylinemachines:rod_mold"
+	},
+	"moldItem": "assemblylinemachines:steel_rod",
+	"time": 15
 }

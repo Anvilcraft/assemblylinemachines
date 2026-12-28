@@ -1,11 +1,8 @@
 package me.haydenb.assemblylinemachines.item;
 
 import java.util.List;
-import java.util.UUID;
 
 import com.google.common.cache.*;
-import com.google.common.collect.ArrayListMultimap;
-import com.google.common.collect.Multimap;
 
 import me.haydenb.assemblylinemachines.block.pipes.BlockPipe;
 import me.haydenb.assemblylinemachines.registry.Registry;
@@ -14,30 +11,28 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ItemWrenchOMatic extends Item {
 
-	private static final UUID KNOCKBACK_UUID = UUID.fromString("8D9D86FB-0503-4094-A07A-8F8D39D3C434");
-
-	private static final LoadingCache<Integer, Multimap<Attribute, AttributeModifier>> WRATH_MODE_ATTRIBUTE_CACHE = CacheBuilder.newBuilder().build(CacheLoader.from((i) -> {
-		Multimap<Attribute, AttributeModifier> attributes = ArrayListMultimap.create();
-
-		attributes.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Damage", ALMConfig.getServerConfig().engineersFuryMultiplier().get(), Operation.ADDITION));
-		attributes.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Attack Speed", -0.8d, Operation.ADDITION));
-		attributes.put(Attributes.ATTACK_KNOCKBACK, new AttributeModifier(KNOCKBACK_UUID, "Knockback", Math.min(5d, 0.5d + (i * ALMConfig.getServerConfig().engineersFuryMultiplier().get())), Operation.ADDITION));
-		return attributes;
+	private static final LoadingCache<Integer, ItemAttributeModifiers> WRATH_MODE_ATTRIBUTE_CACHE = CacheBuilder.newBuilder().build(CacheLoader.from((i) -> {
+		return ItemAttributeModifiers.builder()
+			.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(ResourceLocation.fromNamespaceAndPath("assemblylinemachines", "wrench_attack_damage"), ALMConfig.getServerConfig().engineersFuryMultiplier().get(), Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+			.add(Attributes.ATTACK_SPEED, new AttributeModifier(ResourceLocation.fromNamespaceAndPath("assemblylinemachines", "wrench_attack_speed"), -0.8d, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+			.add(Attributes.ATTACK_KNOCKBACK, new AttributeModifier(ResourceLocation.fromNamespaceAndPath("assemblylinemachines", "wrench_knockback"), Math.min(5d, 0.5d + (i * ALMConfig.getServerConfig().engineersFuryMultiplier().get())), Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+			.build();
 	}));
 
 	public ItemWrenchOMatic() {
@@ -106,11 +101,11 @@ public class ItemWrenchOMatic extends Item {
 	}
 
 	@Override
-	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
-		if(slot == EquipmentSlot.MAINHAND && stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getInt("assemblylinemachines:wrenchmode") == 2) {
-			return WRATH_MODE_ATTRIBUTE_CACHE.getUnchecked(stack.getEnchantmentLevel(Registry.ENGINEERS_FURY.get()));
+	public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack) {
+		if(stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getInt("assemblylinemachines:wrenchmode") == 2) {
+			return WRATH_MODE_ATTRIBUTE_CACHE.getUnchecked(stack.getEnchantmentLevel(Registry.ENGINEERS_FURY));
 		}
-		return super.getAttributeModifiers(slot, stack);
+		return super.getDefaultAttributeModifiers(stack);
 	}
 
 	@Override
@@ -123,30 +118,4 @@ public class ItemWrenchOMatic extends Item {
 		return 30;
 	}
 
-	public static class EnchantmentEngineersFury extends Enchantment{
-
-		public EnchantmentEngineersFury() {
-			super(Rarity.COMMON, WRENCH_O_MATIC, new EquipmentSlot[] {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND});
-		}
-
-		@Override
-		public int getMaxLevel() {
-			return 10;
-		}
-
-		@Override
-		public int getMinCost(int level) {
-			return 10 + (level - 1) * 10;
-		}
-
-		@Override
-		public int getMaxCost(int level) {
-			return getMinCost(level) + 100;
-		}
-
-		@Override
-		public float getDamageBonus(int pLevel, MobType pCreatureType) {
-			return 1.0f + Math.max(0, pLevel - 1) * 0.25f;
-		}
-	}
 }

@@ -2,20 +2,23 @@ package me.haydenb.assemblylinemachines.registry.config;
 
 import java.lang.reflect.Field;
 import java.util.Optional;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.haydenb.assemblylinemachines.AssemblyLineMachines;
 import me.haydenb.assemblylinemachines.registry.config.ALMConfig.Common;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
 import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.common.conditions.IConditionSerializer;
 import net.neoforged.neoforge.common.util.Lazy;
-import net.neoforged.fml.util.ObfuscationReflectionHelper;
 
 public class ConfigCondition implements ICondition {
 
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "config");
+    public static final MapCodec<ConfigCondition> CODEC = RecordCodecBuilder.mapCodec(instance ->
+        instance.group(
+            Codec.STRING.fieldOf("config_option").forGetter(c -> c.configOption),
+            Codec.BOOL.optionalFieldOf("enabled_on", true).forGetter(c -> c.enableOn)
+        ).apply(instance, ConfigCondition::new)
+    );
 
     private final String configOption;
 
@@ -28,7 +31,8 @@ public class ConfigCondition implements ICondition {
         this.enableOn = enableOn;
         this.fieldResult = Lazy.of(() -> {
             try {
-                Field field = ObfuscationReflectionHelper.findField(Common.class, configOption);
+                Field field = Common.class.getDeclaredField(configOption);
+                field.setAccessible(true);
                 Object obj = field.get(ALMConfig.getCommonConfig());
                 return Optional.of(((BooleanValue) obj).get());
             } catch (Exception e) {
@@ -39,35 +43,12 @@ public class ConfigCondition implements ICondition {
     }
 
     @Override
-    public ResourceLocation getID() {
-        return ID;
+    public MapCodec<? extends ICondition> codec() {
+        return CODEC;
     }
 
     @Override
     public boolean test(IContext context) {
-        return fieldResult.get().get() == enableOn;
-    }
-
-    public static class ConfigConditionSerializer implements IConditionSerializer<ConfigCondition> {
-
-        public static final ConfigConditionSerializer INSTANCE = new ConfigConditionSerializer();
-
-        @Override
-        public void write(JsonObject json, ConfigCondition value) {
-            json.addProperty("config_option", value.configOption);
-            if (!value.enableOn)
-                json.addProperty("enabled_on", value.enableOn);
-        }
-
-        @Override
-        public ConfigCondition read(JsonObject json) {
-            boolean enableOn = GsonHelper.getAsBoolean(json, "enabled_on", true);
-            return new ConfigCondition(GsonHelper.getAsString(json, "config_option"), enableOn);
-        }
-
-        @Override
-        public ResourceLocation getID() {
-            return ID;
-        }
+        return fieldResult.get().map(v -> v == enableOn).orElse(false);
     }
 }

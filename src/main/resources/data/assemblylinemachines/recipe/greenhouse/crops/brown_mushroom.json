@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:brown_mushroom"
 	},
-	"output":{
-		"item": "minecraft:brown_mushroom",
+	"output": {
+		"id": "minecraft:brown_mushroom",
 		"count": 1
 	},
 	"waterPerUnit": 25,

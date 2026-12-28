@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:oxeye_daisy"
 	},
-	"output":{
-		"item": "minecraft:oxeye_daisy",
+	"output": {
+		"id": "minecraft:oxeye_daisy",
 		"count": 1
 	},
 	"waterPerUnit": 85,

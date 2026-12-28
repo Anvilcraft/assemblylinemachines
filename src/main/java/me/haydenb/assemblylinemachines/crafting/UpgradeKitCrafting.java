@@ -7,9 +7,9 @@ import me.haydenb.assemblylinemachines.registry.Registry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
+import me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.Item;
@@ -25,7 +25,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.RegistryAccess;
 
-public class UpgradeKitCrafting implements Recipe<Container> {
+public class UpgradeKitCrafting implements Recipe<ContainerRecipeInput> {
 
     public static final RecipeType<UpgradeKitCrafting> UPGRADING_RECIPE = new RecipeType<>() {
 
@@ -56,12 +56,12 @@ public class UpgradeKitCrafting implements Recipe<Container> {
     }
 
     @Override
-    public boolean matches(Container p_44002_, Level p_44003_) {
+    public boolean matches(ContainerRecipeInput p_44002_, Level p_44003_) {
         return true;
     }
 
     @Override
-    public ItemStack assemble(Container p_44001_, HolderLookup.Provider access) {
+    public ItemStack assemble(ContainerRecipeInput p_44001_, HolderLookup.Provider access) {
         return ItemStack.EMPTY;
     }
 
@@ -71,11 +71,9 @@ public class UpgradeKitCrafting implements Recipe<Container> {
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess access) {
+    public ItemStack getResultItem(HolderLookup.Provider access) {
         return ItemStack.EMPTY;
     }
-
-    @Override
     public ResourceLocation getId() {
         return this.id;
     }
@@ -98,7 +96,7 @@ public class UpgradeKitCrafting implements Recipe<Container> {
     public static boolean tryUpgrade(BlockPos upgradeBlock, Level level, ItemStack upgradeKit) {
         if (level.isClientSide)
             throw new IllegalArgumentException("Upgrade attempted from the client side.");
-        List<UpgradeKitCrafting> list = level.getRecipeManager().getAllRecipesFor(UPGRADING_RECIPE);
+        List<UpgradeKitCrafting> list = level.getRecipeManager().getAllRecipesFor(UPGRADING_RECIPE).stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList();
         for (UpgradeKitCrafting recipe : list) {
             if (recipe.inputBlock.get().test(level.getBlockState(upgradeBlock).getBlock().asItem().getDefaultInstance()) && upgradeKit.is(recipe.inputUpgradeKit.item)) {
                 HashMap<Integer, ItemStack> copyItems = new HashMap<>();
@@ -136,36 +134,68 @@ public class UpgradeKitCrafting implements Recipe<Container> {
 
     public static class UpgradeKitSerializer implements RecipeSerializer<UpgradeKitCrafting> {
 
-        @Override
-        public UpgradeKitCrafting fromJson(ResourceLocation recipeId, JsonObject json) {
-            Lazy<Ingredient> inputBlock = Lazy.of(() -> Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "input_block")));
-            UpgradeKit upgradeKit = UpgradeKit.valueOf(GsonHelper.getAsString(json, "upgrade_kit"));
-            Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(GsonHelper.getAsString(json, "output_block")));
-            Map<Integer, Integer> slotCopy = new HashMap<>();
-            if (GsonHelper.isObjectNode(json, "slot_copy")) {
-                JsonObject slotJson = GsonHelper.getAsJsonObject(json, "slot_copy");
-                slotJson.entrySet().forEach((entry) -> {
-                    slotCopy.put(Integer.parseInt(entry.getKey()), entry.getValue().getAsInt());
-                });
+        private static final com.mojang.serialization.MapCodec<UpgradeKitCrafting> CODEC = new com.mojang.serialization.MapCodec<>() {
+            @Override
+            public <T> java.util.stream.Stream<T> keys(com.mojang.serialization.DynamicOps<T> ops) {
+                return java.util.stream.Stream.of("input_block", "upgrade_kit", "output_block", "slot_copy").map(ops::createString);
             }
-            return new UpgradeKitCrafting(recipeId, inputBlock, upgradeKit, block, slotCopy);
+
+            @Override
+            public <T> com.mojang.serialization.DataResult<UpgradeKitCrafting> decode(com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.MapLike<T> input) {
+                try {
+                    JsonObject json = new JsonObject();
+                    input.entries().forEach(e -> {
+                        String key = ops.getStringValue(e.getFirst()).result().orElse("");
+                        if (!key.isEmpty()) json.add(key, ops.convertTo(com.mojang.serialization.JsonOps.INSTANCE, e.getSecond()));
+                    });
+                    Lazy<Ingredient> inputBlock = Lazy.of(() -> Ingredient.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, GsonHelper.getAsJsonObject(json, "input_block")).getOrThrow());
+                    UpgradeKit upgradeKit = UpgradeKit.valueOf(GsonHelper.getAsString(json, "upgrade_kit"));
+                    Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(GsonHelper.getAsString(json, "output_block")));
+                    Map<Integer, Integer> slotCopy = new HashMap<>();
+                    if (GsonHelper.isObjectNode(json, "slot_copy")) {
+                        JsonObject slotJson = GsonHelper.getAsJsonObject(json, "slot_copy");
+                        slotJson.entrySet().forEach((entry) -> slotCopy.put(Integer.parseInt(entry.getKey()), entry.getValue().getAsInt()));
+                    }
+                    return com.mojang.serialization.DataResult.success(new UpgradeKitCrafting(null, inputBlock, upgradeKit, block, slotCopy));
+                } catch (Exception e) {
+                    return com.mojang.serialization.DataResult.error(e::getMessage);
+                }
+            }
+
+            @Override
+            public <T> com.mojang.serialization.RecordBuilder<T> encode(UpgradeKitCrafting recipe, com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.RecordBuilder<T> prefix) {
+                prefix.add("upgrade_kit", ops.createString(recipe.inputUpgradeKit.name()));
+                return prefix;
+            }
+        };
+
+        private static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, UpgradeKitCrafting> STREAM_CODEC = new net.minecraft.network.codec.StreamCodec<>() {
+            @Override
+            public UpgradeKitCrafting decode(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
+                Ingredient inputBlock = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
+                UpgradeKit upgradeKit = buffer.readEnum(UpgradeKit.class);
+                Block block = BuiltInRegistries.BLOCK.get(buffer.readResourceLocation());
+                Map<Integer, Integer> slotCopy = buffer.readMap((buf) -> buf.readInt(), (buf) -> buf.readInt());
+                return new UpgradeKitCrafting(null, Lazy.of(() -> inputBlock), upgradeKit, block, slotCopy);
+            }
+
+            @Override
+            public void encode(net.minecraft.network.RegistryFriendlyByteBuf buffer, UpgradeKitCrafting recipe) {
+                Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.inputBlock.get());
+                buffer.writeEnum(recipe.inputUpgradeKit);
+                buffer.writeResourceLocation(BuiltInRegistries.BLOCK.getKey(recipe.outputBlock));
+                buffer.writeMap(recipe.slotCopying, (bufferkey, key) -> bufferkey.writeInt(key), (buffervalue, value) -> buffervalue.writeInt(value));
+            }
+        };
+
+        @Override
+        public com.mojang.serialization.MapCodec<UpgradeKitCrafting> codec() {
+            return CODEC;
         }
 
         @Override
-        public UpgradeKitCrafting fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-            Ingredient inputBlock = Ingredient.fromNetwork(buffer);
-            UpgradeKit upgradeKit = buffer.readEnum(UpgradeKit.class);
-            Block block = BuiltInRegistries.BLOCK.get(buffer.readResourceLocation());
-            Map<Integer, Integer> slotCopy = buffer.readMap((buf) -> buf.readInt(), (buf) -> buf.readInt());
-            return new UpgradeKitCrafting(recipeId, Lazy.of(() -> inputBlock), upgradeKit, block, slotCopy);
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf buffer, UpgradeKitCrafting recipe) {
-            recipe.inputBlock.get().toNetwork(buffer);
-            buffer.writeEnum(recipe.inputUpgradeKit);
-            buffer.writeResourceLocation(BuiltInRegistries.BLOCK.getKey(recipe.outputBlock));
-            buffer.writeMap(recipe.slotCopying, (bufferkey, key) -> bufferkey.writeInt(key), (buffervalue, value) -> buffervalue.writeInt(value));
+        public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, UpgradeKitCrafting> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 

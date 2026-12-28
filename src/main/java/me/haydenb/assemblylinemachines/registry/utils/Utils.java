@@ -25,7 +25,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -40,10 +41,13 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.neoforged.neoforge.registries.ForgeRegistries.Keys;
-import net.neoforged.neoforge.registries.tags.ITag;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeInput;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 
 public class Utils {
 
@@ -93,27 +97,36 @@ public class Utils {
         return stack;
     }
 
-    public static <T extends Recipe<Container>> BiFunction<BlockEntity, Container, Optional<Recipe<Container>>> recipeFunction(RecipeType<T> recipeType) {
-        return new BiFunction<>() {
-
+    public static <T extends Recipe<ContainerRecipeInput>> BiFunction<BlockEntity, ContainerRecipeInput, Optional<RecipeHolder<?>>> recipeFunction(RecipeType<T> recipeType) {
+        return (entity, container) -> {
             @SuppressWarnings("unchecked")
-            @Override
-            public Optional<Recipe<Container>> apply(BlockEntity entity, Container container) {
-                return (Optional<Recipe<Container>>) entity.getLevel().getRecipeManager().getRecipeFor(recipeType, container, entity.getLevel());
-            }
+            Optional<RecipeHolder<?>> result = (Optional<RecipeHolder<?>>) (Optional<?>) entity.getLevel().getRecipeManager().getRecipeFor(recipeType, container, entity.getLevel());
+            return result;
+        };
+    }
+
+    public static <T extends Recipe<SingleRecipeInput>> BiFunction<BlockEntity, ContainerRecipeInput, Optional<RecipeHolder<?>>> singleItemRecipeFunction(RecipeType<T> recipeType) {
+        return (entity, container) -> {
+            @SuppressWarnings("unchecked")
+            Optional<RecipeHolder<?>> result = (Optional<RecipeHolder<?>>) (Optional<?>) entity.getLevel().getRecipeManager().getRecipeFor(recipeType, new SingleRecipeInput(container.getItem(0)), entity.getLevel());
+            return result;
         };
     }
 
     public static PredicateLazy<ItemStack> getItemStackWithTag(JsonObject json) {
         return PredicateLazy.of(() -> {
-            if (GsonHelper.isValidNode(json, "item")) {
-                return ShapedRecipe.itemStackFromJson(json);
-            } else if (GsonHelper.isValidNode(json, "tag")) {
-                ITag<Item> tag = BuiltInRegistries.ITEM.tags().getTag(TagKey.create(Keys.ITEMS, ResourceLocation.parse(GsonHelper.getAsString(json, "tag"))));
+            if (GsonHelper.isValidNode(json, "id") || GsonHelper.isValidNode(json, "item")) {
+                ResourceLocation itemId = ResourceLocation.parse(GsonHelper.getAsString(json, GsonHelper.isValidNode(json, "id") ? "id" : "item"));
+                Item item = BuiltInRegistries.ITEM.getOptional(itemId).orElseThrow(() -> new IllegalArgumentException("Unknown item: " + itemId));
                 int count = GsonHelper.isValidNode(json, "count") ? GsonHelper.getAsInt(json, "count") : 1;
-                if (tag.isEmpty())
+                return new ItemStack(item, count);
+            } else if (GsonHelper.isValidNode(json, "tag")) {
+                TagKey<Item> itemTagKey = TagKey.create(Registries.ITEM, ResourceLocation.parse(GsonHelper.getAsString(json, "tag")));
+                Optional<HolderSet.Named<Item>> optTag = BuiltInRegistries.ITEM.getTag(itemTagKey);
+                int count = GsonHelper.isValidNode(json, "count") ? GsonHelper.getAsInt(json, "count") : 1;
+                if (!optTag.isPresent() || optTag.get().size() == 0)
                     return ItemStack.EMPTY;
-                List<Item> values = new ArrayList<>(tag.stream().toList());
+                List<Item> values = new ArrayList<>(optTag.get().stream().map(Holder::value).toList());
                 String preferredModid = ALMConfig.getCommonConfig().preferredModid().get();
                 if (!preferredModid.isBlank() && ModList.get().isLoaded(preferredModid)) {
                     Optional<Item> optionalItem = values.stream().filter((item) -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equalsIgnoreCase(preferredModid)).sorted((a, b) -> BuiltInRegistries.ITEM.getKey(a).toString().compareToIgnoreCase(BuiltInRegistries.ITEM.getKey(b).toString())).findFirst();
@@ -199,5 +212,26 @@ public class Utils {
     public static interface Consumer4<A, B, C, D> {
 
         void accept(A a, B b, C c, D d);
+    }
+
+    public static interface TriPredicate<A, B, C> {
+
+        boolean test(A a, B b, C c);
+    }
+
+    public static interface ContainerRecipeInput extends Container, RecipeInput {
+
+        @Override
+        default int size() {
+            return getContainerSize();
+        }
+
+        @Override
+        default boolean isEmpty() {
+            for (int i = 0; i < getContainerSize(); i++) {
+                if (!getItem(i).isEmpty()) return false;
+            }
+            return true;
+        }
     }
 }

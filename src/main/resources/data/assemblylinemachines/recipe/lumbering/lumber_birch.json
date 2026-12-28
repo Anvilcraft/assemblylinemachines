@@ -1,15 +1,15 @@
 {
 	"type": "assemblylinemachines:lumber",
-	"input":{
+	"input": {
 		"tag": "minecraft:birch_logs"
 	},
-	"output":{
-		"item": "minecraft:birch_planks",
+	"output": {
+		"id": "minecraft:birch_planks",
 		"count": 6
 	},
-	"secondaryoutput":{
-		"item": "assemblylinemachines:sawdust"
+	"secondaryoutput": {
+		"id": "assemblylinemachines:sawdust"
 	},
-	"opbchance": 0.40,
+	"opbchance": 0.4,
 	"time": 6
 }

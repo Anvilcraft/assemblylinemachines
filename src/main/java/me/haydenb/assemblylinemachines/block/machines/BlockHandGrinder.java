@@ -12,9 +12,9 @@ import me.haydenb.assemblylinemachines.registry.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -83,10 +83,9 @@ public class BlockHandGrinder extends Block implements EntityBlock {
 		}
 	}
 	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player,
-			InteractionHand handIn, BlockHitResult hit) {
+	public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
 		if(!world.isClientSide) {
-			if(handIn.equals(InteractionHand.MAIN_HAND)) {
+			{
 
 				if(world.getBlockEntity(pos) instanceof TEHandGrinder) {
 					TEHandGrinder entity = (TEHandGrinder) world.getBlockEntity(pos);
@@ -140,7 +139,7 @@ public class BlockHandGrinder extends Block implements EntityBlock {
 
 								}
 							}else {
-								GrinderCrafting recipe = world.getRecipeManager().getRecipeFor(GrinderCrafting.GRINDER_RECIPE, player.getInventory(), world).orElse(null);
+								GrinderCrafting recipe = world.getRecipeManager().getRecipeFor(GrinderCrafting.GRINDER_RECIPE, (me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput)(Object)player.getInventory(), world).map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
 								if(recipe != null) {
 									Blade blade = Blade.getBladeFromItem(entity.blade.getItem());
 									if(blade != null) {
@@ -199,24 +198,22 @@ public class BlockHandGrinder extends Block implements EntityBlock {
 		}
 
 		@Override
-		public void load(CompoundTag compound) {
-			super.load(compound);
+		public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+			super.loadAdditional(compound, pProvider);
 
 			if(compound.contains("assemblylinemachines:blade")) {
-				blade = ItemStack.of(compound.getCompound("assemblylinemachines:blade"));
+				blade = ItemStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:blade"));
 			}
 		}
 
 		@Override
-		public void saveAdditional(CompoundTag compound) {
+		public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
 
 			if(blade != null) {
-				CompoundTag sub = new CompoundTag();
-				blade.save(sub);
-				compound.put("assemblylinemachines:blade", sub);
+				compound.put("assemblylinemachines:blade", blade.save(pProvider));
 			}
 
-			super.saveAdditional(compound);
+			super.saveAdditional(compound, pProvider);
 		}
 
 

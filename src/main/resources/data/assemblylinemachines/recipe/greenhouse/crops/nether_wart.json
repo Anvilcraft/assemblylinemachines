@@ -1,15 +1,15 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:nether_wart"
 	},
-	"output":{
-		"item": "minecraft:nether_wart",
+	"output": {
+		"id": "minecraft:nether_wart",
 		"count": 1
 	},
 	"waterPerUnit": 0,
-	"baseAdditionalChance": 0.10,
-	"upgradeAdditionalChance": 0.20,
+	"baseAdditionalChance": 0.1,
+	"upgradeAdditionalChance": 0.2,
 	"maxAdditional": 3,
 	"additionalScaling": "upgrade",
 	"time": 4,

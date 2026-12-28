@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:alloying",
-	"part_a":{
+	"part_a": {
 		"item": "minecraft:netherite_scrap"
 	},
-	"part_b":{
+	"part_b": {
 		"item": "assemblylinemachines:polished_rock"
 	},
-	"output":{
-		"item": "assemblylinemachines:mob_crystal"
+	"output": {
+		"id": "assemblylinemachines:mob_crystal"
 	},
 	"time": 350
 }

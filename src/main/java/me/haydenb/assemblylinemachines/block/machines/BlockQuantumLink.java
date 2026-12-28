@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -219,25 +220,23 @@ public class BlockQuantumLink extends BlockScreenBlockEntity<BlockQuantumLink.TE
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             compound.putBoolean("assemblylinemachines:configured", configured);
             compound.putIntArray("assemblylinemachines:pfi", pfi);
             compound.putInt("assemblylinemachines:networkid", id);
             if (password != null) {
                 compound.putInt("assemblylinemachines:networkpassword", password);
             }
-            CompoundTag sub = new CompoundTag();
-            tank.writeToNBT(sub);
-            compound.put("assemblylinemachines:tank", sub);
+            compound.put("assemblylinemachines:tank", tank.saveOptional(pProvider));
             compound.putString("assemblylinemachines:status", status);
             compound.putBoolean("assemblylinemachines:connected", connected);
             compound.putBoolean("assemblylinemachines:passwordconnection", passwordEnabled);
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
             configured = compound.getBoolean("assemblylinemachines:configured");
             if (compound.contains("assemblylinemachines:pfi")) {
                 pfi = compound.getIntArray("assemblylinemachines:pfi");
@@ -248,7 +247,7 @@ public class BlockQuantumLink extends BlockScreenBlockEntity<BlockQuantumLink.TE
             }
             status = compound.getString("assemblylinemachines:status");
             if (compound.contains("assemblylinemachines:tank")) {
-                tank = FluidStack.loadFluidStackFromNBT(compound.getCompound("assemblylinemachines:tank"));
+                tank = FluidStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:tank"));
             }
             connected = compound.getBoolean("assemblylinemachines:connected");
             passwordEnabled = compound.getBoolean("assemblylinemachines:passwordconnection");

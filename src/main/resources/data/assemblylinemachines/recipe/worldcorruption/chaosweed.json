@@ -1,29 +1,29 @@
 {
-    "type": "assemblylinemachines:world_corruption",
-    "input": {
-        "item": "minecraft:short_grass"
-    },
-    "output": {
-        "item": "assemblylinemachines:chaosweed"
-    },
-    "additionalOutputs": [
-        {
-            "output": {
-                "item": "assemblylinemachines:blooming_chaosweed"
-            },
-            "chance": 0.15
-        },
-        {
-            "output": {
-                "item": "assemblylinemachines:tall_chaosweed"
-            },
-            "chance": 0.15
-        },
-        {
-            "output": {
-                "item": "assemblylinemachines:tall_blooming_chaosweed"
-            },
-            "chance": 0.05
-        }
-    ]
+	"type": "assemblylinemachines:world_corruption",
+	"input": {
+		"item": "minecraft:short_grass"
+	},
+	"output": {
+		"id": "assemblylinemachines:chaosweed"
+	},
+	"additionalOutputs": [
+		{
+			"output": {
+				"id": "assemblylinemachines:blooming_chaosweed"
+			},
+			"chance": 0.15
+		},
+		{
+			"output": {
+				"id": "assemblylinemachines:tall_chaosweed"
+			},
+			"chance": 0.15
+		},
+		{
+			"output": {
+				"id": "assemblylinemachines:tall_blooming_chaosweed"
+			},
+			"chance": 0.05
+		}
+	]
 }

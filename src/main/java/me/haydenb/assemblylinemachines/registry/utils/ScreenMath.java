@@ -36,7 +36,7 @@ public class ScreenMath {
 
 		mx.translate(0.0D, 0.0D, 200D);
 		mx.scale(scale, scale, scale);
-		BufferSource irendertypebuffer$impl = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
+		BufferSource irendertypebuffer$impl = MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.ByteBufferBuilder(1536));
 		fr.drawInBatch(text, xpos + 19 - 2 - fr.width(text), ypos + 6 + 3, 16777215, true, mx.last().pose(),
 				irendertypebuffer$impl, DisplayMode.NORMAL, 0, 15728880);
 
@@ -52,7 +52,7 @@ public class ScreenMath {
 
 		mx.translate(0.0D, 0.0D, 200D);
 		mx.scale(scale, scale, scale);
-		BufferSource irendertypebuffer$impl = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
+		BufferSource irendertypebuffer$impl = MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.ByteBufferBuilder(1536));
 		fr.drawInBatch(text, xpos, ypos, color, dropShadow, mx.last().pose(),
 				irendertypebuffer$impl, DisplayMode.NORMAL, 0, 15728880);
 		irendertypebuffer$impl.endBatch();
@@ -89,7 +89,7 @@ public class ScreenMath {
 	}
 
 	public static boolean canFit(ItemStack slotStack, ItemStack newStack) {
-		return slotStack.isEmpty() || (ItemHandlerHelper.canItemStacksStack(slotStack, newStack) && slotStack.getCount() + newStack.getCount() <= slotStack.getMaxStackSize());
+		return slotStack.isEmpty() || (ItemStack.isSameItemSameComponents(slotStack, newStack) && slotStack.getCount() + newStack.getCount() <= slotStack.getMaxStackSize());
 	}
 
 	public static boolean doFit(ItemStack slotStack, ItemStack newStack, Consumer<ItemStack> replace, Consumer<Integer> grow) {

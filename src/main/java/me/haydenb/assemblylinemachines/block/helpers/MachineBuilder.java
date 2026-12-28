@@ -36,8 +36,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.data.models.blockstates.PropertyDispatch.QuadFunction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
@@ -48,6 +49,7 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
@@ -62,14 +64,17 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import com.modporter.generated.assemblylinemachines.compat.Capability;
+import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilities;
+import com.modporter.generated.assemblylinemachines.compat.LegacyBlockEntityCapabilityQueries;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.network.PacketDistributor;
+import me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput;
+import me.haydenb.assemblylinemachines.registry.utils.Utils.TriPredicate;
 
 public class MachineBuilder {
 
@@ -210,7 +215,7 @@ public class MachineBuilder {
 
         private int upgradeSlotNumber, primaryOutputSlot, capacity, crankThreshold = 0;
 
-        private BiFunction<BlockEntity, Container, Optional<Recipe<Container>>> recipeProcessor = null;
+        private BiFunction<BlockEntity, ContainerRecipeInput, Optional<RecipeHolder<?>>> recipeProcessor = null;
 
         private float cycleCountModifier = 1f;
 
@@ -224,7 +229,7 @@ public class MachineBuilder {
 
         private boolean hasInternalTank = true;
 
-        private BiConsumer<Container, Recipe<Container>> executeOnRecipeCompletion = null;
+        private BiConsumer<Container, Recipe<?>> executeOnRecipeCompletion = null;
 
         private Function<Integer, Integer> slotIDTransformer = null;
 
@@ -232,7 +237,7 @@ public class MachineBuilder {
 
         private Predicate<Integer> isExtractableSlot = null;
 
-        private BiFunction<Recipe<Container>, BlockState, BlockState> specialStateModifier = null;
+        private BiFunction<Recipe<?>, BlockState, BlockState> specialStateModifier = null;
 
         private Function<Integer, List<Integer>> mustBeFullBefore = null;
 
@@ -270,7 +275,7 @@ public class MachineBuilder {
             return this;
         }
 
-        public MachineBlockEntityBuilder recipeProcessor(BiFunction<BlockEntity, Container, Optional<Recipe<Container>>> recipeProcessor) {
+        public MachineBlockEntityBuilder recipeProcessor(BiFunction<BlockEntity, ContainerRecipeInput, Optional<RecipeHolder<?>>> recipeProcessor) {
             this.recipeProcessor = recipeProcessor;
             return this;
         }
@@ -281,7 +286,7 @@ public class MachineBuilder {
             return this;
         }
 
-        public MachineBlockEntityBuilder executeOnRecipeCompletion(BiConsumer<Container, Recipe<Container>> execute) {
+        public MachineBlockEntityBuilder executeOnRecipeCompletion(BiConsumer<Container, Recipe<?>> execute) {
             this.executeOnRecipeCompletion = execute;
             return this;
         }
@@ -291,7 +296,7 @@ public class MachineBuilder {
             return this;
         }
 
-        public MachineBlockEntityBuilder specialStateModifier(BiFunction<Recipe<Container>, BlockState, BlockState> specialStateModifier) {
+        public MachineBlockEntityBuilder specialStateModifier(BiFunction<Recipe<?>, BlockState, BlockState> specialStateModifier) {
             this.specialStateModifier = specialStateModifier;
             return this;
         }
@@ -386,9 +391,9 @@ public class MachineBuilder {
 
                 private ItemStack dualProcessorOutput = ItemStack.EMPTY;
 
-                private Container processorContainer = null;
+                private ContainerRecipeInput processorContainer = null;
 
-                private Container dualFunctionProcessorContainer = null;
+                private ContainerRecipeInput dualFunctionProcessorContainer = null;
 
                 private LazyOptional<IFluidHandler> internalLazy = null;
 
@@ -415,7 +420,7 @@ public class MachineBuilder {
 
                 @Override
                 public AbstractContainerMenu createMenu(int id, Inventory player) {
-                    FriendlyByteBuf fbb = new FriendlyByteBuf(Unpooled.buffer());
+                    RegistryFriendlyByteBuf fbb = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess());
                     fbb.writeBlockPos(this.getBlockPos());
                     return Registry.getContainerType(blockName).create(id, player, fbb);
                 }
@@ -437,17 +442,19 @@ public class MachineBuilder {
                                     processorContainer = slotIDTransformer == null ? this : new SlotTransformer(slotIDTransformer);
                                 if (dualFunctionProcessorContainer == null && dualFunctionIDTransformer != null)
                                     dualFunctionProcessorContainer = new SlotTransformer(dualFunctionIDTransformer);
-                                List<Triple<Optional<Recipe<Container>>, Consumer<ItemStack>, Supplier<Container>>> recipes = new ArrayList<>();
+                                List<Triple<Optional<RecipeHolder<?>>, Consumer<ItemStack>, Supplier<ContainerRecipeInput>>> recipes = new ArrayList<>();
                                 recipes.add(Triple.of(recipeProcessor.apply(this, processorContainer), (stack) -> output = stack, () -> processorContainer));
                                 if (dualFunctionProcessorContainer != null)
                                     recipes.add(Triple.of(recipeProcessor.apply(this, dualFunctionProcessorContainer), (stack) -> dualProcessorOutput = stack, () -> dualFunctionProcessorContainer));
-                                for (Triple<Optional<Recipe<Container>>, Consumer<ItemStack>, Supplier<Container>> optRecipePair : recipes) {
+                                for (Triple<Optional<RecipeHolder<?>>, Consumer<ItemStack>, Supplier<ContainerRecipeInput>> optRecipePair : recipes) {
                                     if (optRecipePair.getLeft().isPresent()) {
-                                        Recipe<Container> recipe = optRecipePair.getLeft().get();
+                                        RecipeHolder<?> holder = optRecipePair.getLeft().get();
+                                        @SuppressWarnings("unchecked")
+                                        Recipe<ContainerRecipeInput> recipe = (Recipe<ContainerRecipeInput>) holder.value();
                                         ItemStack result = recipe.assemble(optRecipePair.getRight().get(), level.registryAccess());
                                         if (!result.isEmpty()) {
                                             optRecipePair.getMiddle().accept(result);
-                                            this.recipeRl = recipe.getId();
+                                            this.recipeRl = holder.id();
                                             if (executeOnRecipeCompletion != null)
                                                 executeOnRecipeCompletion.accept(optRecipePair.getRight().get(), recipe);
                                             if (specialStateModifier != null || updateEveryDataSave)
@@ -484,7 +491,7 @@ public class MachineBuilder {
                                                 } else {
                                                     ItemStack curStack = contents.get(outputVals.getLeft().get());
                                                     ItemStack targStack = outputVals.getMiddle().get();
-                                                    if (curStack.isEmpty() || (ItemHandlerHelper.canItemStacksStack(curStack, targStack) && curStack.getCount() + targStack.getCount() <= curStack.getMaxStackSize())) {
+                                                    if (curStack.isEmpty() || (ItemStack.isSameItemSameComponents(curStack, targStack) && curStack.getCount() + targStack.getCount() <= curStack.getMaxStackSize())) {
                                                         if (curStack.isEmpty()) {
                                                             contents.set(outputVals.getLeft().get(), targStack);
                                                         } else {
@@ -608,15 +615,15 @@ public class MachineBuilder {
                 }
 
                 @Override
-                public void load(CompoundTag compound) {
-                    super.load(compound);
-                    output = ItemStack.of(compound.getCompound("assemblylinemachines:output"));
-                    secondaryOutput = ItemStack.of(compound.getCompound("assemblylinemachines:secondaryoutput"));
-                    dualProcessorOutput = ItemStack.of(compound.getCompound("assemblylinemachines:dualprocessoroutput"));
+                public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+                    super.loadAdditional(compound, pProvider);
+                    output = ItemStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:output"));
+                    secondaryOutput = ItemStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:secondaryoutput"));
+                    dualProcessorOutput = ItemStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:dualprocessoroutput"));
                     nTimer = compound.getInt("assemblylinemachines:ntimer");
                     cycles = compound.getFloat("assemblylinemachines:cycles");
                     progress = compound.getFloat("assemblylinemachines:progress");
-                    internalTank = FluidStack.loadFluidStackFromNBT(compound.getCompound("assemblylinemachines:fluid"));
+                    internalTank = FluidStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:fluid"));
                     useInternalTank = compound.getBoolean("assemblylinemachines:useinternaltank");
                     cranks = compound.getInt("assemblylinemachines:cranks");
                     allowCranks = compound.getBoolean("assemblylinemachines:allowcranks");
@@ -625,20 +632,20 @@ public class MachineBuilder {
                 }
 
                 @Override
-                public void saveAdditional(CompoundTag compound) {
+                public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
                     compound.putInt("assemblylinemachines:ntimer", nTimer);
                     if (cycles != 0)
                         compound.putFloat("assemblylinemachines:cycles", cycles);
                     if (progress != 0)
                         compound.putFloat("assemblylinemachines:progress", progress);
                     if (!output.isEmpty())
-                        compound.put("assemblylinemachines:output", output.save(new CompoundTag()));
+                        compound.put("assemblylinemachines:output", output.save(pProvider));
                     if (!secondaryOutput.isEmpty())
-                        compound.put("assemblylinemachines:secondaryoutput", secondaryOutput.save(new CompoundTag()));
+                        compound.put("assemblylinemachines:secondaryoutput", secondaryOutput.save(pProvider));
                     if (!dualProcessorOutput.isEmpty())
-                        compound.put("assemblylinemachines:dualprocessoroutput", dualProcessorOutput.save(new CompoundTag()));
+                        compound.put("assemblylinemachines:dualprocessoroutput", dualProcessorOutput.save(pProvider));
                     if (!internalTank.isEmpty())
-                        compound.put("assemblylinemachines:fluid", internalTank.writeToNBT(new CompoundTag()));
+                        compound.put("assemblylinemachines:fluid", internalTank.saveOptional(pProvider));
                     if (useInternalTank)
                         compound.putBoolean("assemblylinemachines:useinternaltank", useInternalTank);
                     if (cranks != 0)
@@ -649,14 +656,14 @@ public class MachineBuilder {
                         compound.putInt("assemblylinemachines:mkiipneumaticmold", mkiiPneumaticCompressorMold);
                     if (recipeRl != null)
                         compound.putString("assemblylinemachines:recipe", recipeRl.toString());
-                    super.saveAdditional(compound);
+                    super.saveAdditional(compound, pProvider);
                 }
 
                 @Override
                 public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-                    if (!usesFE && cap == Capabilities.ENERGY)
+                    if (!usesFE && cap == LegacyCapabilities.ENERGY)
                         return LazyOptional.empty();
-                    if (processesFluids && hasInternalTank && useInternalTank && cap == Capabilities.FluidHandler.BLOCK)
+                    if (processesFluids && hasInternalTank && useInternalTank && cap == LegacyCapabilities.FLUID_HANDLER)
                         return LazyOptional.of(() -> getCraftingFluidHandler(Optional.of(true))).cast();
                     return super.getCapability(cap, side);
                 }
@@ -711,7 +718,7 @@ public class MachineBuilder {
                     } else if (!useInternal && hasExternalTank) {
                         if (externalLazy == null) {
                             if (this.getLevel().getBlockEntity(this.getBlockPos().below()) != null) {
-                                externalLazy = this.getLevel().getBlockEntity(this.getBlockPos().below()).getCapability(Capabilities.FluidHandler.BLOCK, Direction.UP);
+                                externalLazy = LegacyBlockEntityCapabilityQueries.get(this.getLevel().getBlockEntity(this.getBlockPos().below()), LegacyCapabilities.FLUID_HANDLER, Direction.UP);
                                 if (!externalLazy.isPresent()) {
                                     externalLazy = null;
                                     return null;
@@ -765,10 +772,10 @@ public class MachineBuilder {
                     Direction toRight = this.blockState().getValue(HorizontalDirectionalBlock.FACING).getCounterClockWise();
                     BlockEntity be = this.getLevel().getBlockEntity(this.getBlockPos().relative(toRight));
                     if (be != null) {
-                        LazyOptional<?> handler = be.getCapability(Capabilities.ItemHandler.BLOCK, toRight.getOpposite());
+                        LazyOptional<?> handler = LegacyBlockEntityCapabilityQueries.get(be, LegacyCapabilities.ITEM_HANDLER, toRight.getOpposite());
                         if (handler.isPresent()) {
                             this.rightOutput = handler.cast();
-                            this.rightOutput.addListener(new NonNullConsumer<LazyOptional<IItemHandler>>() {
+                            this.rightOutput.addListener(new Consumer<LazyOptional<IItemHandler>>() {
 
                                 @Override
                                 public void accept(LazyOptional<IItemHandler> t) {
@@ -783,13 +790,13 @@ public class MachineBuilder {
 
                 @Override
                 public Recipe<?> getCurrentRecipe() {
-                    if ((this.recipe == null || !this.recipe.getId().equals(this.recipeRl)) && this.getLevel() != null) {
-                        this.recipe = this.getLevel().getRecipeManager().byKey(this.recipeRl).orElse(null);
+                    if (this.recipe == null && this.recipeRl != null && this.getLevel() != null) {
+                        this.recipe = this.getLevel().getRecipeManager().byKey(this.recipeRl).map(RecipeHolder::value).orElse(null);
                     }
                     return this.recipe;
                 }
 
-                class SlotTransformer implements Container, IMachineDataBridge {
+                class SlotTransformer implements ContainerRecipeInput, IMachineDataBridge {
 
                     private final Function<Integer, Integer> transformer;
 
@@ -977,7 +984,7 @@ public class MachineBuilder {
         public MenuType<?> build(String blockName) {
             class MachineContainer extends ContainerALMBase<RandomizableContainerBlockEntity> {
 
-                public MachineContainer(int windowId, Inventory playerInventory, FriendlyByteBuf data) {
+                public MachineContainer(int windowId, Inventory playerInventory, RegistryFriendlyByteBuf data) {
                     this(windowId, playerInventory, Utils.getBlockEntity(playerInventory, data));
                 }
 
@@ -1244,13 +1251,19 @@ public class MachineBuilder {
                     }
                 }
             }
-            MenuScreens.register((MenuType<ContainerALMBase<RandomizableContainerBlockEntity>>) Registry.getContainerType(blockName), new ScreenConstructor<ContainerALMBase<RandomizableContainerBlockEntity>, AbstractContainerScreen<ContainerALMBase<RandomizableContainerBlockEntity>>>() {
+            try {
+                java.lang.reflect.Method registerMethod = MenuScreens.class.getDeclaredMethod("register", MenuType.class, ScreenConstructor.class);
+                registerMethod.setAccessible(true);
+                registerMethod.invoke(null, (MenuType<ContainerALMBase<RandomizableContainerBlockEntity>>) Registry.getContainerType(blockName), new ScreenConstructor<ContainerALMBase<RandomizableContainerBlockEntity>, AbstractContainerScreen<ContainerALMBase<RandomizableContainerBlockEntity>>>() {
 
-                @Override
-                public AbstractContainerScreen<ContainerALMBase<RandomizableContainerBlockEntity>> create(ContainerALMBase<RandomizableContainerBlockEntity> container, Inventory pInv, Component component) {
-                    return new MachineScreen(container, pInv, component);
-                }
-            });
+                    @Override
+                    public AbstractContainerScreen<ContainerALMBase<RandomizableContainerBlockEntity>> create(ContainerALMBase<RandomizableContainerBlockEntity> container, Inventory pInv, Component component) {
+                        return new MachineScreen(container, pInv, component);
+                    }
+                });
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to register menu screen for " + blockName, e);
+            }
         }
 
         class ProgressBarInstance {

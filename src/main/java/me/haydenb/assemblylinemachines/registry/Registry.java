@@ -1,18 +1,19 @@
 package me.haydenb.assemblylinemachines.registry;
 
 import java.io.PrintWriter;
-import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import me.haydenb.assemblylinemachines.AssemblyLineMachines;
 import me.haydenb.assemblylinemachines.block.energy.*;
 import me.haydenb.assemblylinemachines.block.energy.BlockBatteryCell.*;
@@ -67,11 +68,9 @@ import me.haydenb.assemblylinemachines.crafting.*;
 import me.haydenb.assemblylinemachines.item.*;
 import me.haydenb.assemblylinemachines.item.IGearboxFuel.ItemGearboxFuel;
 import me.haydenb.assemblylinemachines.item.ItemStirringStick.TemperatureResistance;
-import me.haydenb.assemblylinemachines.item.ItemWrenchOMatic.EnchantmentEngineersFury;
 import me.haydenb.assemblylinemachines.item.powertools.*;
-import me.haydenb.assemblylinemachines.item.powertools.IToolWithCharge.EnchantmentOverclock;
 import me.haydenb.assemblylinemachines.item.powertools.IToolWithCharge.PowerToolType;
-import me.haydenb.assemblylinemachines.registry.config.ConfigCondition.ConfigConditionSerializer;
+import me.haydenb.assemblylinemachines.registry.config.ConfigCondition;
 import me.haydenb.assemblylinemachines.registry.config.ConfigMatchTest;
 import me.haydenb.assemblylinemachines.registry.datagen.*;
 import me.haydenb.assemblylinemachines.registry.datagen.TagMaster.DataProviderContainer;
@@ -125,28 +124,30 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.common.*;
-import net.neoforged.neoforge.common.crafting.CraftingHelper;
+import com.mojang.serialization.MapCodec;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
-import net.neoforged.neoforge.data.event.GatherDataEvent.DataGeneratorConfig;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.EventBusSubscriber.Bus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.network.IContainerFactory;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.*;
-import net.neoforged.neoforge.registries.ForgeRegistries.Keys;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.minecraft.core.registries.BuiltInRegistries;
 
+@EventBusSubscriber(modid = AssemblyLineMachines.MODID, bus = Bus.MOD)
 public class Registry {
 
     //MAP REGISTRIES
@@ -167,13 +168,11 @@ public class Registry {
     private static final ConcurrentHashMap<String, FluidType> FLUID_TYPES = new ConcurrentHashMap<>();
 
     //DEFERRED REGISTRIES
-    private static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Keys.MOB_EFFECTS, AssemblyLineMachines.MODID);
+    private static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, AssemblyLineMachines.MODID);
 
-    private static final DeferredRegister<Enchantment> ENCHANTMENTS = DeferredRegister.create(Keys.ENCHANTMENTS, AssemblyLineMachines.MODID);
+    private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, AssemblyLineMachines.MODID);
 
-    private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Keys.SOUND_EVENTS, AssemblyLineMachines.MODID);
-
-    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Keys.ENTITY_TYPES, AssemblyLineMachines.MODID);
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, AssemblyLineMachines.MODID);
 
     private static final DeferredRegister<ArgumentTypeInfo<?, ?>> ARGUMENT_TYPES = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, AssemblyLineMachines.MODID);
 
@@ -181,9 +180,15 @@ public class Registry {
 
     private static final DeferredRegister<PlacementModifierType<?>> PLACEMENT_MODIFIERS = DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, AssemblyLineMachines.MODID);
 
-    private static final DeferredRegister<Codec<? extends BiomeModifier>> BIOME_MODIFIERS = DeferredRegister.create(Keys.BIOME_MODIFIER_SERIALIZERS, AssemblyLineMachines.MODID);
+    private static final DeferredRegister<MapCodec<? extends BiomeModifier>> BIOME_MODIFIERS = DeferredRegister.create(NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS, AssemblyLineMachines.MODID);
 
     private static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, AssemblyLineMachines.MODID);
+
+    private static final DeferredRegister<MapCodec<? extends ICondition>> CONDITION_CODECS = DeferredRegister.create(NeoForgeRegistries.Keys.CONDITION_CODECS, AssemblyLineMachines.MODID);
+
+    static {
+        CONDITION_CODECS.register("config", () -> ConfigCondition.CODEC);
+    }
 
     //EFFECTS
     public static final DeferredHolder<MobEffect, MobEffect> ENTROPY_POISONING = EFFECTS.register("entropy_poisoning", () -> new EffectEntropyPoisoning());
@@ -192,10 +197,10 @@ public class Registry {
 
     public static final DeferredHolder<MobEffect, MobEffect> DARK_EXPULSION = EFFECTS.register("dark_expulsion", () -> new EffectDarkExpulsion());
 
-    //ENCHANTMENTS
-    public static final DeferredHolder<Enchantment, Enchantment> OVERCLOCK = ENCHANTMENTS.register("overclock", () -> new EnchantmentOverclock());
+    //ENCHANTMENTS (data-driven in 1.21.1 - referenced via DeferredHolder, defined in JSON data files)
+    public static final DeferredHolder<Enchantment, Enchantment> OVERCLOCK = DeferredHolder.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "overclock"));
 
-    public static final DeferredHolder<Enchantment, Enchantment> ENGINEERS_FURY = ENCHANTMENTS.register("engineers_fury", () -> new EnchantmentEngineersFury());
+    public static final DeferredHolder<Enchantment, Enchantment> ENGINEERS_FURY = DeferredHolder.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "engineers_fury"));
 
     //SOUND EVENTS
     public static final DeferredHolder<SoundEvent, SoundEvent> CORRUPT_SHELL_AMBIENT = SOUNDS.register("corrupt_shell_ambient", () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "corrupt_shell_ambient")));
@@ -211,13 +216,13 @@ public class Registry {
     //MISC
     public static final DeferredHolder<EntityType<?>, EntityType<EntityCorruptShell>> CORRUPT_SHELL = ENTITIES.register("corrupt_shell", () -> EntityType.Builder.of(EntityCorruptShell::new, MobCategory.MONSTER).build(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "corrupt_shell").toString()));
 
-    public static final DeferredHolder<SingletonArgumentInfo<FluidArgument>, SingletonArgumentInfo<FluidArgument>> FLUID_ARGUMENT = ARGUMENT_TYPES.register("fluid", () -> ArgumentTypeInfos.registerByClass(FluidArgument.class, SingletonArgumentInfo.contextFree(() -> new FluidArgument())));
+    public static final DeferredHolder<ArgumentTypeInfo<?, ?>, SingletonArgumentInfo<FluidArgument>> FLUID_ARGUMENT = ARGUMENT_TYPES.register("fluid", () -> ArgumentTypeInfos.registerByClass(FluidArgument.class, SingletonArgumentInfo.contextFree(() -> new FluidArgument())));
 
-    public static final DeferredHolder<RuleTestType<ConfigMatchTest>, RuleTestType<ConfigMatchTest>> CONFIG_RULE_TEST = RULE_TESTS.register("config", () -> () -> ConfigMatchTest.CODEC);
+    public static final DeferredHolder<RuleTestType<?>, RuleTestType<ConfigMatchTest>> CONFIG_RULE_TEST = RULE_TESTS.register("config", () -> () -> ConfigMatchTest.CODEC);
 
-    public static final DeferredHolder<PlacementModifierType<WhitelistBiomeFilter>, PlacementModifierType<WhitelistBiomeFilter>> WHITELIST_BIOME_FILTER = PLACEMENT_MODIFIERS.register("whitelist_biome", () -> () -> WhitelistBiomeFilter.CODEC);
+    public static final DeferredHolder<PlacementModifierType<?>, PlacementModifierType<WhitelistBiomeFilter>> WHITELIST_BIOME_FILTER = PLACEMENT_MODIFIERS.register("whitelist_biome", () -> () -> WhitelistBiomeFilter.CODEC);
 
-    public static final DeferredHolder<Codec<? extends BiomeModifier>, Codec<? extends BiomeModifier>> RAW_FEATURE_MODIFIER = BIOME_MODIFIERS.register("raw_features", () -> RawFeatureDeserializer.CODEC);
+    public static final DeferredHolder<MapCodec<? extends BiomeModifier>, MapCodec<? extends BiomeModifier>> RAW_FEATURE_MODIFIER = BIOME_MODIFIERS.register("raw_features", () -> RawFeatureDeserializer.CODEC);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB = CREATIVE_TABS.register("creative_tab", () -> CreativeModeTab.builder().title(Component.translatable("item_group." + AssemblyLineMachines.MODID + ".creative_tab")).icon(() -> new ItemStack(Registry.getItem("pure_steel_gear"))).displayItems((params, output) -> {
         ArrayList<Item> items = new ArrayList<>(getAllItems());
@@ -237,13 +242,13 @@ public class Registry {
         for (Item i : items) {
             output.accept(i);
         }
-    }).withBackgroundLocation(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "textures/gui/creative/page.png")).withTabsImage(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "textures/gui/creative/tabs.png")).build());
+    }).backgroundTexture(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "textures/gui/creative/page.png")).build());
 
     //REGISTER DEFERRED REGISTRIES
-    public static void registerDeferredRegistries() {
+    public static void registerDeferredRegistries(IEventBus modEventBus) {
         Stream.of(Registry.class.getDeclaredFields()).filter((f) -> f.getType().equals(DeferredRegister.class)).forEach((f) -> {
             try {
-                ((DeferredRegister<?>) f.get(null)).register(FMLJavaModLoadingContext.get().getModEventBus());
+                ((DeferredRegister<?>) f.get(null)).register(modEventBus);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -251,12 +256,397 @@ public class Registry {
     }
 
 
+    @SubscribeEvent
+    public static void register(RegisterEvent event) {
+
+        //ITEMS
+        event.register(Registries.ITEM, (h) -> {
+            createItem("titanium_ingot", "titanium_nugget", "raw_titanium");
+            createItem("titanium_blade_piece", "pure_gold_blade_piece", "steel_blade_piece");
+            createItem("titanium_blade", new Item.Properties().durability(Blade.TITANIUM.uses));
+            createItem("pure_gold_blade", new Item.Properties().durability(Blade.PUREGOLD.uses));
+            createItem("steel_blade", new Item.Properties().durability(Blade.STEEL.uses));
+            createItem("ground_iron", "ground_gold", "ground_titanium", "ground_coal", "ground_charcoal", "ground_copper", "ground_lapis_lazuli");
+            createItem("sludge");
+            createItem("steel_ingot", "steel_nugget", "steel_rod");
+            createItem("pure_iron_ingot", "pure_gold_ingot", "pure_titanium_ingot", "pure_steel_ingot", "pure_copper_ingot");
+            createItem("pure_steel_plate", "wooden_board", "pure_iron_plate", "pure_gold_plate", "pure_titanium_plate", "pure_copper_plate", "mystium_plate");
+            createItem("pure_gold_gear", "pure_steel_gear", "pure_iron_gear", "pure_titanium_gear", "pure_copper_gear");
+            createItem("empowered_coal", new ItemGearboxFuel(3200));
+            createItem("empowered_fuel", new ItemGearboxFuel(6400));
+            createItem("gearbox_upgrade_limiter", new ItemUpgrade(false, "Gearbox will only run while needed."));
+            createItem("gearbox_upgrade_efficiency", new ItemUpgrade(false, "Gearbox will use less fuel.", "Gearbox will run slower."));
+            createItem("gearbox_upgrade_compatability", new ItemUpgrade(false, "Gearbox can use any fuel."));
+            createItem("item_pipe_upgrade_stack", new ItemUpgrade(true, "Item Pipe can take larger stacks."));
+            createItem("item_pipe_upgrade_filter", new ItemUpgrade(true, "Item Pipe's filter space will grow."));
+            createItem("item_pipe_upgrade_redstone", new ItemUpgrade(false, "Item Pipe will gain Redstone control."));
+            createItem("upgrade_speed", new ItemUpgrade(true, "Device will operate much quicker.", "Device may use more fuel, power, or resources."));
+            createItem("autocrafting_upgrade_sustained", new ItemUpgrade(false, new String[] {"Autocrafting Table can run without power."}, new String[] {"No other upgrades are accepted.", "Autocrafting Table will run slower."}));
+            createItem("autocrafting_upgrade_recipes", new ItemUpgrade(true, "Autocrafting Table will gain more recipes."));
+            createItem("machine_upgrade_conservation", new ItemUpgrade(true, "Machines may have a chance to not use input."));
+            createItem("machine_upgrade_extra", new ItemUpgrade(true, "Machines may have a chance to provide additional output."));
+            createItem("machine_upgrade_gas", new ItemUpgrade(false, "Some machines gain the ability to process gas.", "Greatly increases power consumption."));
+            createItem("experience_mill_upgrade_level", new ItemUpgrade(true, "Experience Mill will perform a higher level enchantment."));
+            createItem("wooden_stirring_stick", new ItemStirringStick(TemperatureResistance.COLD, true, 1100));
+            createItem("pure_iron_stirring_stick", new ItemStirringStick(TemperatureResistance.HOT, false, 2200));
+            createItem("steel_stirring_stick", new ItemStirringStick(TemperatureResistance.HOT, false, 4900));
+            createItem("mystium_dowsing_rod", new ItemDowsingRod());
+            createItem("mystium_blend", "mystium_ingot");
+            createItem("corrupted_shard", new ItemCorruptedShard());
+            createItem("titanium_sword", new SwordItem(ItemTiers.TITANIUM.getItemTier(), new Item.Properties().attributes(SwordItem.createAttributes(ItemTiers.TITANIUM.getItemTier(), 2, -1.5f))));
+            createItem("titanium_axe", new AxeItem(ItemTiers.TITANIUM.getItemTier(), new Item.Properties().attributes(AxeItem.createAttributes(ItemTiers.TITANIUM.getItemTier(), 3, -3.5f))));
+            createItem("titanium_pickaxe", new PickaxeItem(ItemTiers.TITANIUM.getItemTier(), new Item.Properties().attributes(PickaxeItem.createAttributes(ItemTiers.TITANIUM.getItemTier(), 0, -1.5f))));
+            createItem("titanium_shovel", new ShovelItem(ItemTiers.TITANIUM.getItemTier(), new Item.Properties().attributes(ShovelItem.createAttributes(ItemTiers.TITANIUM.getItemTier(), 0, -1.3f))));
+            createItem("titanium_hoe", new HoeItem(ItemTiers.TITANIUM.getItemTier(), new Item.Properties().attributes(HoeItem.createAttributes(ItemTiers.TITANIUM.getItemTier(), 0, -0.5f))));
+            createItem("titanium_hammer", new ItemHammer(ItemTiers.TITANIUM.getItemTier(), 8, -3.2f, new Item.Properties()));
+            createItem("crank_sword", new ItemPowerSword(ItemTiers.CRANK, new Item.Properties()));
+            createItem("crank_axe", new ItemPowerAxe(ItemTiers.CRANK, new Item.Properties()));
+            createItem("crank_pickaxe", new ItemPowerPickaxe(ItemTiers.CRANK, new Item.Properties()));
+            createItem("crank_shovel", new ItemPowerShovel(ItemTiers.CRANK, new Item.Properties()));
+            createItem("crank_hoe", new ItemPowerHoe(ItemTiers.CRANK, new Item.Properties()));
+            createItem("crank_hammer", new ItemPowerHammer(ItemTiers.CRANK, new Item.Properties()));
+            createItem("mystium_sword", new ItemPowerSword(ItemTiers.MYSTIUM, new Item.Properties()));
+            createItem("mystium_axe", new ItemPowerAxe(ItemTiers.MYSTIUM, new Item.Properties()));
+            createItem("mystium_pickaxe", new ItemPowerPickaxe(ItemTiers.MYSTIUM, new Item.Properties()));
+            createItem("mystium_shovel", new ItemPowerShovel(ItemTiers.MYSTIUM, new Item.Properties()));
+            createItem("mystium_hoe", new ItemPowerHoe(ItemTiers.MYSTIUM, new Item.Properties()));
+            createItem("mystium_hammer", new ItemPowerHammer(ItemTiers.MYSTIUM, new Item.Properties()));
+            createItem("novasteel_sword", new ItemPowerSword(ItemTiers.NOVASTEEL, new Item.Properties()));
+            createItem("novasteel_axe", new ItemPowerAxe(ItemTiers.NOVASTEEL, new Item.Properties()));
+            createItem("novasteel_pickaxe", new ItemPowerPickaxe(ItemTiers.NOVASTEEL, new Item.Properties()));
+            createItem("novasteel_shovel", new ItemPowerShovel(ItemTiers.NOVASTEEL, new Item.Properties()));
+            createItem("novasteel_hoe", new ItemPowerHoe(ItemTiers.NOVASTEEL, new Item.Properties()));
+            createItem("novasteel_hammer", new ItemPowerHammer(ItemTiers.NOVASTEEL, new Item.Properties()));
+            createItem("steel_sword", new SwordItem(ItemTiers.STEEL.getItemTier(), new Item.Properties().attributes(SwordItem.createAttributes(ItemTiers.STEEL.getItemTier(), 2, -1.5f))));
+            createItem("steel_axe", new AxeItem(ItemTiers.STEEL.getItemTier(), new Item.Properties().attributes(AxeItem.createAttributes(ItemTiers.STEEL.getItemTier(), 3, -3.5f))));
+            createItem("steel_pickaxe", new PickaxeItem(ItemTiers.STEEL.getItemTier(), new Item.Properties().attributes(PickaxeItem.createAttributes(ItemTiers.STEEL.getItemTier(), 0, -1.5f))));
+            createItem("steel_shovel", new ShovelItem(ItemTiers.STEEL.getItemTier(), new Item.Properties().attributes(ShovelItem.createAttributes(ItemTiers.STEEL.getItemTier(), 0, -1.3f))));
+            createItem("steel_hoe", new HoeItem(ItemTiers.STEEL.getItemTier(), new Item.Properties().attributes(HoeItem.createAttributes(ItemTiers.STEEL.getItemTier(), 0, -0.5f))));
+            createItem("steel_hammer", new ItemHammer(ItemTiers.STEEL.getItemTier(), 8, -3.2f, new Item.Properties()));
+            createItem("steel_helmet", new ArmorItem(ItemTiers.STEEL.getArmorTier(), ArmorItem.Type.HELMET, new Item.Properties()));
+            createItem("steel_chestplate", new ArmorItem(ItemTiers.STEEL.getArmorTier(), ArmorItem.Type.CHESTPLATE, new Item.Properties()));
+            createItem("steel_leggings", new ArmorItem(ItemTiers.STEEL.getArmorTier(), ArmorItem.Type.LEGGINGS, new Item.Properties()));
+            createItem("steel_boots", new ArmorItem(ItemTiers.STEEL.getArmorTier(), ArmorItem.Type.BOOTS, new Item.Properties()));
+            createItem("titanium_helmet", new ArmorItem(ItemTiers.TITANIUM.getArmorTier(), ArmorItem.Type.HELMET, new Item.Properties()));
+            createItem("titanium_chestplate", new ArmorItem(ItemTiers.TITANIUM.getArmorTier(), ArmorItem.Type.CHESTPLATE, new Item.Properties()));
+            createItem("titanium_leggings", new ArmorItem(ItemTiers.TITANIUM.getArmorTier(), ArmorItem.Type.LEGGINGS, new Item.Properties()));
+            createItem("titanium_boots", new ArmorItem(ItemTiers.TITANIUM.getArmorTier(), ArmorItem.Type.BOOTS, new Item.Properties()));
+            createItem("crank_shaft", "convection_component", "conduction_component", "empowered_conduction_component", "empowered_convection_component", "basic_battery",
+                    "temperature_regulator", "fluid_regulator", "stainless_steel_tank_component", "steel_tank_component", "pneumatic_device", "basic_pneumatic_device");
+            createItem("chromium_ingot", "chromium_nugget", "chromium_plate", "raw_chromium", "stainless_steel_plate", "ground_chromium");
+            createItem("energized_gold_ingot", "energized_gold_plate");
+            createItem("plastic_sheet", "rubber_sheet", "plastic_ball", "rubber_ball");
+            createItem("lock_remover", new ItemLockRemover());
+            createItem("key", new ItemKey());
+            createItem("generator_upgrade_coolant", new ItemUpgrade(false, "Generators will give more power per unit of fuel.", "Requires a secondary coolant supply."));
+            createItem("polished_rock");
+            createItem("mob_crystal", new ItemMobCrystal());
+            createItem("sawdust", "warped_sawdust", "crimson_sawdust", "miniature_black_hole", "singularity");
+            createItem("fertilizer", new ItemFertilizer(1));
+            createItem("enhanced_fertilizer", new ItemFertilizer(3));
+            createItem("ultimate_fertilizer", new ItemFertilizer(5));
+            createItem("enhanced_battery", "microprocessor", "energy_harness", "attuned_titanium_ingot", "attuned_titanium_plate", "nether_star_shard");
+            createItem("purifier_upgrade_enhanced", new ItemUpgrade(false, "Purifier can process more recipes.", "Increases power consumption."));
+            createItem("entropy_reactor_upgrade_capacity", new ItemUpgrade(true, "Entropy Reactor has a higher capacity."));
+            createItem("entropy_reactor_upgrade_cycle_delayer", new ItemUpgrade(true, "Entropy Reactor waits longer to clear capacity."));
+            createItem("entropy_reactor_upgrade_variety", new ItemUpgrade(false, "Higher Variety has greater performance.", "Lower Variety has worsened performance."));
+            createItem("entropy_reactor_upgrade_entropic_harnesser", new ItemUpgrade(false, new String[] {"Most Entropy effects are prevented."}, new String[] {"Frequency & range for Entropy effects is greater.", "Entropy is generated instead of FE."}));
+            createItem("semi_dense_neutron_matter", new ItemReactorOutput(Component.literal("Low-Quality").withStyle(ChatFormatting.GRAY)));
+            createItem("quark_matter", new ItemReactorOutput(Component.literal("Medium-Quality").withStyle(ChatFormatting.BLUE)));
+            createItem("strange_matter", new ItemReactorOutput(Component.literal("High-Quality").withStyle(ChatFormatting.GREEN)));
+            createItem("corrupt_shell_spawn_egg", new DeferredSpawnEggItem(() -> CORRUPT_SHELL.get(), 0x005f85, 0x22a1d4, new Item.Properties()));
+            createItem("reality_crystal");
+            createItem("galactic_flesh", new ItemGalacticFlesh());
+            createItem("energizing_blend", "energizing_compound", "balanced_blend");
+            createItem("electrified_netherite_blend", "ground_netherite");
+            createItem("chaotic_sawdust", "graphene_rod", "prismatic_dust");
+            createItem("chaotic_fertilizer", new ItemFertilizer(10));
+            createItem("flerovium_gear", "flerovium_ingot", "flerovium_plate", "ground_flerovium", "raw_flerovium", "flerovium_nugget");
+            createItem("ground_diamond", "ground_emerald");
+            createItem("nova_blend", "novasteel_ingot", "novasteel_plate", "raw_novasteel_compound", "ultimate_battery");
+            createItem("aefg", new ItemAEFG());
+            createItem("chaotic_reduction_goggles", new ItemChaoticReductionGoggles());
+            createItem("overclocked_convection_component", "overclocked_conduction_component");
+            createItem("music_disc_assembly_required", new Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+            createItem("mkii_upgrade_kit", new ItemUpgradeKit());
+            createItem("electric_upgrade_kit", new ItemUpgradeKit());
+            createItem("wrench_o_matic", new ItemWrenchOMatic());
+            createItem("mystium_helmet", new ItemPowerArmor(ItemTiers.MYSTIUM.getArmorTier(), ArmorItem.Type.HELMET, new Item.Properties()));
+            createItem("mystium_chestplate", new ItemPowerArmor(ItemTiers.MYSTIUM.getArmorTier(), ArmorItem.Type.CHESTPLATE, new Item.Properties()));
+            createItem("mystium_leggings", new ItemPowerArmor(ItemTiers.MYSTIUM.getArmorTier(), ArmorItem.Type.LEGGINGS, new Item.Properties()));
+            createItem("mystium_boots", new ItemPowerArmor(ItemTiers.MYSTIUM.getArmorTier(), ArmorItem.Type.BOOTS, new Item.Properties()));
+            createItem("enhanced_mystium_chestplate", new ItemPowerArmor(PowerToolType.ENHANCED_MYSTIUM, ItemTiers.MYSTIUM.getArmorTier(), ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC)));
+            createItem("mystium_armor_plating", "mystium_crystal", "mystium_flight_harness");
+            createItem("greenhouse_upgrade_arborists_specialization", new ItemUpgrade(false, "Greenhouse can support Saplings."));
+            createItem("greenhouse_upgrade_florists_specialization", new ItemUpgrade(false, "Greenhouse can support Flowers."));
+            createItem("greenhouse_upgrade_interdimensional_specialization", new ItemUpgrade(false, "Greenhouse can support otherworldly crops."));
+            createItem("greenhouse_upgrade_internal_lamp", new ItemUpgrade(false, new String[]{"Allows sunlight crops to grow in dark environments.", "Increases speed of operation."}, new String[] {"Increases power consumption.", "Becomes too bright to sustain darkness crops."}));
+            createItem("greenhouse_upgrade_blackout_glass", new ItemUpgrade(false, new String[]{"Allows darkness crops to grow in light environments.", "Increases speed of operation."}, new String[]{"Increases power consumption.", "Won't allow sunlight crops to get enough sun."}));
+            createItem("spores", new ItemSpores(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "spores_plantable")), Blocks.MYCELIUM));
+            createItem("forest_fungus", new ItemSpores(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "forest_fungus_plantable")), Blocks.PODZOL));
+            createItem("grass_seeds", new ItemSpores(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "grass_seeds_plantable")), Blocks.GRASS_BLOCK));
+            createItem("gear_mold", new Item.Properties().stacksTo(1));
+            createItem("plate_mold", new Item.Properties().stacksTo(1));
+            createItem("rod_mold", new Item.Properties().stacksTo(1));
+            createItem("chromium_rod", "copper_rod", "gold_rod", "iron_rod", "mystium_gear", "ground_steel", "mystium_rod", "novasteel_gear", "novasteel_rod", "titanium_rod", "ground_amethyst",
+                    "graphene_gear", "graphene_ingot", "graphene_plate", "attuned_titanium_rod", "attuned_titanium_gear");
+            createItem("quantum_fuel", new ItemGearboxFuel(12800, Rarity.RARE));
+            createItem("glacier_sauce", new Item.Properties().rarity(Rarity.UNCOMMON).food(new FoodProperties.Builder().effect(() -> new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 3600), 1f).nutrition(1).fast().saturationModifier(2.4f).alwaysEdible().build()));
+            createItem("internal_water_generator", new ItemInternalWaterGenerator());
+            createItem("creative_upgrade_kit", new ItemCreativeUpgradeKit());
+            ITEMS.forEach((k, v) -> h.register(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, k), v));
+        });
+
+        //BLOCKS
+        event.register(Registries.BLOCK, (h) -> {
+            TransmissionType.getPipeRegistryValues().forEach((pipeData) -> createBlock(pipeData.getLeft(), new BlockPipe(pipeData.getRight(), pipeData.getMiddle()), true));
+            BlockCorruptOres.createCorruptOres();
+            Utils.getAllMethods(BlockMachines.class, Block.class, null).forEach((name, block) -> createBlock(name, block, true));
+            createBlock("titanium_ore", Material.STONE, 3f, 15f, SoundType.STONE, true, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL, true);
+            createBlock("deepslate_titanium_ore", Material.STONE, 4f, 20f, SoundType.DEEPSLATE, true, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL, true);
+            createBlock("titanium_block", Material.METAL, 5f, 20f, SoundType.METAL, false, true);
+            createBlock("hand_grinder", new BlockHandGrinder(), true);
+            createBlock("fluid_bath", new BlockFluidBath(), true);
+            createBlock("crank", new BlockCrank(), true);
+            createBlock("gearbox", new BlockGearbox(), true);
+            createBlock("simple_crank_charger", new BlockSimpleCrankCharger(), true);
+            createBlock("steel_fluid_tank", new BlockFluidTank(20000, TemperatureResistance.HOT, 0xff545454), true);
+            createBlock("wooden_fluid_tank", new BlockFluidTank(6000, TemperatureResistance.COLD, 0xff826a4a), true);
+            createBlock("silt", Material.CLAY, 1f, 2f, SoundType.GRAVEL, false, true);
+            createBlock("silt_brick", Material.STONE, 4f, 12f, SoundType.STONE, false, true);
+            createBlock("large_silt_brick", Material.STONE, 4f, 12f, SoundType.STONE, false, true);
+            createBlock("painted_silt", Material.STONE, 4f, 12f, SoundType.STONE, false, true);
+            createBlock("silt_tile", Material.STONE, 4f, 12f, SoundType.STONE, false, true);
+            createBlock("smooth_silt", Material.STONE, 4f, 12f, SoundType.STONE, false, true);
+            createBlock("silt_pillar", new BlockFancyPillar(Material.STONE, 4f, 12f, SoundType.STONE), true);
+            createBlock("slab_silt_brick", new SlabBlock(Material.STONE.createBlockProperties().strength(4f, 12f).sound(SoundType.STONE)), true);
+            createBlock("stair_silt_brick", new StairBlock(Registry.getBlock("silt_brick").defaultBlockState(), Material.STONE.createBlockProperties().strength(4f, 12f).sound(SoundType.STONE)), true);
+            createBlock("steel_block", Material.METAL, 7f, 30f, SoundType.METAL, false, true);
+            createBlock("black_granite", new BlockBlackGranite(), true);
+            createBlock("smooth_black_granite", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
+            createBlock("brick_black_granite", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
+            createBlock("runed_black_granite", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
+            createBlock("arcane_black_granite", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
+            createBlock("circuit_black_granite", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
+            createBlock("tile_black_granite", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
+            createBlock("etched_black_granite", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
+            createBlock("large_brick_black_granite", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
+            createBlock("pillar_black_granite", new BlockFancyPillar(Material.STONE, 3f, 9f, SoundType.STONE), true);
+            createBlock("slab_black_granite", new SlabBlock(Material.STONE.createBlockProperties().strength(3f, 9f).sound(SoundType.STONE)), true);
+            createBlock("stair_black_granite", new StairBlock(Registry.getBlock("smooth_black_granite").defaultBlockState(), Material.STONE.createBlockProperties().strength(3f, 9f).sound(SoundType.STONE)), true);
+            createBlock("silt_iron", Material.CLAY, 1f, 2f, SoundType.GRAVEL, false, true);
+            createBlock("silt_gold", Material.CLAY, 1f, 2f, SoundType.GRAVEL, false, true);
+            createBlock("silt_titanium", Material.CLAY, 1f, 2f, SoundType.GRAVEL, false, true);
+            createBlock("silt_copper", Material.CLAY, 1f, 2f, SoundType.GRAVEL, false, true);
+            createBlock("basic_battery_cell", new BlockBatteryCell(BatteryCellStats.BASIC), true);
+            createBlock("advanced_battery_cell", new BlockBatteryCell(BatteryCellStats.ADVANCED), true);
+            createBlock("coal_generator", new BlockCoalGenerator(), true);
+            createBlock("crankmill", new BlockCrankmill(), true);
+            createBlock("chromium_ore", Material.STONE, 3f, 15f, SoundType.STONE, true, BlockTags.MINEABLE_WITH_PICKAXE, TagMaster.NEEDS_NETHERITE_TOOL, true);
+            createBlock("chromium_block", Material.METAL, 5f, 20f, SoundType.METAL, false, true);
+            createBlock("autocrafting_table", new BlockAutocraftingTable(), true);
+            createBlock("naphtha_fire", new BlockNaphthaFire(), false);
+            createBlock("pump", new BlockPump(), true);
+            createBlock("pumpshaft", new BlockPumpshaft(), true);
+            createBlock("mystium_block", Material.METAL, 11f, 80f, SoundType.METAL, false, true);
+            createBlock("mystium_fluid_tank", new BlockFluidTank(250000, TemperatureResistance.HOT, 0xff1616b8), true);
+            createBlock("tool_charger", new BlockToolCharger(), true);
+            createBlock("smoldering_stone", Material.STONE, 30f, 300f, SoundType.STONE, false, true);
+            createBlock("naphtha_turbine", new BlockNaphthaTurbine(), true);
+            createBlock("compressed_crafting_table", Material.WOOD, 2f, 10f, SoundType.WOOD, false, true);
+            createBlock("refinery", new BlockRefinery(), true);
+            createBlock("refinery_attachment_separation", RefineryAddon.SEPARATION.construct(), true);
+            createBlock("refinery_attachment_addition", RefineryAddon.ADDITION.construct(), true);
+            createBlock("refinery_attachment_halogen", RefineryAddon.HALOGEN.construct(), true);
+            createBlock("refinery_attachment_cracking", RefineryAddon.CRACKING.construct(), true);
+            createBlock("fluid_router", new BlockFluidRouter(), true);
+            createBlock("interactor", new BlockInteractor(), true);
+            createBlock("vacuum_hopper", new BlockVacuumHopper(), true);
+            createBlock("bottomless_storage_unit", new BlockBottomlessStorageUnit(), true);
+            createBlock("combustion_generator", new BlockFluidGenerator(FluidGeneratorTypes.COMBUSTION), true);
+            createBlock("geothermal_generator", new BlockFluidGenerator(FluidGeneratorTypes.GEOTHERMAL), true);
+            createBlock("experience_hopper", new BlockExperienceHopper(), true);
+            createBlock("powered_spawner", new BlockPoweredSpawner(), true);
+            createBlock("experience_mill", BlockExperienceMill.experienceMill(), true);
+            createBlock("quarry", new BlockQuarry(), true);
+            createBlock("quarry_speed_addon", new BlockQuarryAddon(QuarryAddonShapes.SPEED), true);
+            createBlock("quarry_fortune_addon", new BlockQuarryAddon(QuarryAddonShapes.FORTUNE), true);
+            createBlock("quarry_void_addon", new BlockQuarryAddon(QuarryAddonShapes.VOID), true);
+            createBlock("mystium_farmland", new BlockMystiumFarmland(true), false);
+            createBlock("quantum_link", new BlockQuantumLink(), true);
+            createBlock("entropy_reactor_block", new BlockEntropyReactor(), true);
+            createBlock("entropy_reactor_core", new BlockEntropyReactorCore(), true);
+            createBlock("corrupting_basin", new BlockCorruptingBasin(), true);
+            createBlock("corrupt_dirt", new CorruptBlock(Material.DIRT.createBlockProperties().sound(SoundType.GRAVEL).strength(3f, 9f), BlockTags.MINEABLE_WITH_SHOVEL, BlockTags.NEEDS_DIAMOND_TOOL), true);
+            createBlock("corrupt_grass", new CorruptBlock(Material.DIRT.createBlockProperties().sound(SoundType.GRAVEL).strength(3f, 9f), BlockTags.MINEABLE_WITH_SHOVEL, BlockTags.NEEDS_DIAMOND_TOOL, true, true), true);
+            createBlock("corrupt_sand", new CorruptFallingBlock(0x4287f5, Material.SAND.createBlockProperties().strength(3f, 9f).sound(SoundType.SAND)), true);
+            createBlock("corrupt_stone", new CorruptBlock(Material.STONE.createBlockProperties().sound(SoundType.STONE).strength(3f, 9f), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL), true);
+            createBlock("corrupt_gravel", new CorruptFallingBlock(0x4287f5, Material.SAND.createBlockProperties().sound(SoundType.GRAVEL).strength(3f, 9f)), true);
+            createBlock("corrupt_bedrock", new CorruptBlock(Material.STONE.createBlockProperties().sound(SoundType.STONE).strength(-1f, 3600000f).noLootTable().isValidSpawn((s, r, p, e) -> false), null, null), true);
+            createBlock("corrupt_sandstone", new CorruptBlock(Material.STONE.createBlockProperties().sound(SoundType.STONE).strength(3f, 9f), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL), true);
+            createBlock("corrupt_basalt", new CorruptBlockWithAxis(Material.STONE.createBlockProperties().sound(SoundType.STONE).strength(5f, 15f), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL, false, true), true);
+            createBlock("flerovium_ore", new CorruptBlock(Material.STONE.createBlockProperties().sound(SoundType.STONE).strength(3f, 9f).requiresCorrectToolForDrops(), BlockTags.MINEABLE_WITH_PICKAXE, TagMaster.NEEDS_MYSTIUM_TOOL), true);
+            createBlock("corrupt_basalt_empowered_coal_ore", new CorruptBlockWithAxis(Material.STONE.createBlockProperties().sound(SoundType.STONE).strength(5f, 15f).requiresCorrectToolForDrops(), BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL, false, true), true);
+            createBlock("chaosbark_log", new CorruptBlockWithAxis(Material.WOOD.createBlockProperties().sound(SoundType.WOOD).strength(3f, 9f), BlockTags.MINEABLE_WITH_AXE, BlockTags.NEEDS_DIAMOND_TOOL, false, false), true);
+            createBlock("stripped_chaosbark_log", new CorruptBlockWithAxis(Material.WOOD.createBlockProperties().sound(SoundType.WOOD).strength(3f, 9f), BlockTags.MINEABLE_WITH_AXE, BlockTags.NEEDS_DIAMOND_TOOL, false, false), true);
+            createBlock("chaosbark_leaves", new CorruptLeavesBlock(Material.LEAVES.createBlockProperties().sound(SoundType.GRASS).randomTicks().noOcclusion().isSuffocating((s, r, p) -> false).isViewBlocking((s, r, p) -> false).strength(3f, 9f)), true);
+            createBlock("chaosbark_planks", Material.WOOD, 2f, 6f, SoundType.WOOD, false, true);
+            createBlock("chaosbark_stairs", new StairBlock(Registry.getBlock("chaosbark_planks").defaultBlockState(), Material.WOOD.createBlockProperties().strength(2f, 6f).sound(SoundType.WOOD)), true);
+            createBlock("chaosbark_slab", new SlabBlock(Material.WOOD.createBlockProperties().strength(2f, 6f).sound(SoundType.WOOD)), true);
+            createBlock("chaosbark_door", new DoorBlock(BlockSetType.OAK, Material.WOOD.createBlockProperties().strength(2f, 6f).sound(SoundType.WOOD).noOcclusion()), true);
+            createBlock("chaosbark_trapdoor", new TrapDoorBlock(BlockSetType.OAK, Material.WOOD.createBlockProperties().strength(2f, 6f).sound(SoundType.WOOD).noOcclusion()), true);
+            createBlock("chaosbark_fence", new ChaosbarkFenceBlock(Material.WOOD.createBlockProperties().sound(SoundType.WOOD).noOcclusion().strength(2f, 6f)), true);
+            createBlock("chaosbark_fence_gate", new FenceGateBlock(Material.WOOD.createBlockProperties().strength(2f, 6f).sound(SoundType.WOOD).noOcclusion(), SoundEvents.FENCE_GATE_CLOSE, SoundEvents.FENCE_GATE_OPEN), true);
+            createBlock("smooth_corrupt_stone", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
+            createBlock("large_corrupt_stone_bricks", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
+            createBlock("corrupt_stone_conduit_node", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
+            createBlock("corrupt_stone_conduit", new RotatedPillarBlock(Material.STONE.createBlockProperties().strength(3f, 9f).sound(SoundType.STONE)), true);
+            createBlock("corrupt_stone_conduit_strikethrough_tile", new RotatedPillarBlock(Material.STONE.createBlockProperties().strength(3f, 9f).sound(SoundType.STONE)), true);
+            createBlock("corrupt_stone_jewelled_strikethrough_tile", new RotatedPillarBlock(Material.STONE.createBlockProperties().strength(3f, 9f).sound(SoundType.STONE)), true);
+            createBlock("corrupt_stone_panel", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
+            createBlock("corrupt_stone_tile", Material.STONE, 3f, 9f, SoundType.STONE, false, true);
+            createBlock("corrupt_stone_pillar", new BlockFancyPillar(Material.STONE, 3f, 9f, SoundType.STONE), true);
+            createBlock("chaosbark_sapling", new BlockModdedSapling(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "chaosbark/chaosbark_random")), true);
+            createBlock("chaosweed", new CorruptTallGrassBlock(), true);
+            createBlock("blooming_chaosweed", new CorruptTallGrassBlock(), true);
+            createBlock("tall_chaosweed", new CorruptDoubleTallGrassBlock(), true);
+            createBlock("tall_blooming_chaosweed", new CorruptDoubleTallGrassBlock(), true);
+            createBlock("mandelbloom", new CorruptFlowerBlock(MobEffects.CONFUSION, 15, 0), true);
+            createBlock("prism_rose", new CorruptFlowerBlock(MobEffects.GLOWING, 30, 7), true);
+            createBlock("bright_prism_rose", new CorruptFlowerBlock(MobEffects.GLOWING, 240, 15), true);
+            createBlock("brain_cactus", new BrainCactusBlock(Material.CACTUS.createBlockProperties().strength(3f, 9f).randomTicks().sound(SoundType.WOOL)), true);
+            createBlock("flerovium_block", Material.METAL, 5f, 20f, SoundType.METAL, false, true);
+            createBlock("energized_gold_block", Material.METAL, 5f, 20f, SoundType.METAL, false, true);
+            createBlock("attuned_titanium_block", Material.METAL, 5f, 20f, SoundType.METAL, false, true);
+            createBlock("novasteel_block", Material.METAL, 5f, 20f, SoundType.METAL, false, true);
+            createBlock("nova_farmland", new BlockMystiumFarmland(false), false);
+            createBlock("ultimate_battery_cell", new BlockBatteryCell(BatteryCellStats.ULTIMATE), true);
+            createBlock("attuned_titanium_fluid_tank", new BlockFluidTank(5000000, TemperatureResistance.HOT, 0xffe69ee6), true);
+            createBlock("novasteel_fluid_tank", new BlockFluidTank(50000000, TemperatureResistance.HOT, 0xff111d63), true);
+            createBlock("prism_glass", new Block(Material.GLASS.createBlockProperties().sound(SoundType.GLASS).lightLevel((state) -> 15).noOcclusion()), true);
+            createBlock("raw_chromium_block", Material.STONE, 5f, 6f, SoundType.STONE, true, BlockTags.MINEABLE_WITH_PICKAXE, TagMaster.NEEDS_NETHERITE_TOOL, true);
+            createBlock("raw_titanium_block", Material.STONE, 5f, 6f, SoundType.STONE, true, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_DIAMOND_TOOL, true);
+            createBlock("raw_flerovium_block", Material.STONE, 5f, 6f, SoundType.STONE, true, BlockTags.MINEABLE_WITH_PICKAXE, TagMaster.NEEDS_MYSTIUM_TOOL, true);
+            createBlock("experience_siphon", new BlockExperienceSiphon(), true);
+            createBlock("omnivoid", new BlockOmnivoid(), true);
+            createBlock("greenhouse", new BlockGreenhouse(), true);
+            createBlock("cocoa_sapling", new BlockModdedSapling(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "cocoa_tree")), true);
+            createBlock("cocoa_leaves", new LeavesBlock(Material.LEAVES.createBlockProperties().sound(SoundType.GRASS).randomTicks().noOcclusion().isSuffocating((s, r, p) -> false).isViewBlocking((s, r, p) -> false)), true);
+            BLOCKS.forEach((k, v) -> h.register(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, k), v));
+        });
+
+        event.register(Registries.FLUID, (h) -> {
+            createFluid("oil", (b) -> new SplitFluid(b, 5, basicFFFProperties("oil").levelDecreasePerBlock(2).tickRate(25)), Either.left(() -> SplitFluid.effectLiquidBlock("oil", () -> java.util.List.of(new MobEffectInstance(MobEffects.BLINDNESS, 60), new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3)))), true, FluidType.Properties.create().canSwim(false).temperature(400), (f) -> f.color(0, 0, 0).fog(6f));
+            createFluid("naphtha", FluidNaphtha::new, Either.left(() -> SplitFluid.effectLiquidBlock("naphtha", () -> java.util.List.of(new MobEffectInstance(DEEP_BURN, 300, 0)), Material.LAVA.createBlockProperties().lightLevel((state) -> 11).noLootTable())), true, FluidType.Properties.create().temperature(2200).canDrown(false), (f) -> f.color(222, 79, 22).fog(11f));
+            createFluid("condensed_void", FluidCondensedVoid::new, Either.left(() -> new FluidCondensedVoidBlock()), true, FluidType.Properties.create().temperature(-200).canSwim(false).canPushEntity(false).canDrown(false).viscosity(9000).motionScale(0.0005).fallDistanceModifier(0.25f), (f) -> f.color(0, 0, 0).fog(1f));
+            createFluid("gasoline", (b) -> new FluidGasLike(b, basicFFFProperties("gasoline")), Either.left(() -> SplitFluid.effectLiquidBlock("gasoline", () -> java.util.List.of(new MobEffectInstance(MobEffects.POISON, 60, 2), new MobEffectInstance(MobEffects.HUNGER, 60, 3)))), true, FluidType.Properties.create().canSwim(false).temperature(350).viscosity(2500), (f) -> f.color(122, 104, 0).fog(18f));
+            createFluid("diesel", (b) -> new FluidGasLike(b, basicFFFProperties("diesel")), Either.left(() -> SplitFluid.effectLiquidBlock("diesel", () -> java.util.List.of(new MobEffectInstance(MobEffects.POISON, 60, 2), new MobEffectInstance(MobEffects.HUNGER, 60, 3)))), true, FluidType.Properties.create().canSwim(false).temperature(350).viscosity(2500), (f) -> f.color(82, 69, 0).fog(15f));
+            createFluid("liquid_carbon", (b) -> new FluidGasLike(b, basicFFFProperties("liquid_carbon")), Either.left(() -> SplitFluid.effectLiquidBlock("liquid_carbon", () -> java.util.List.of(new MobEffectInstance(MobEffects.POISON, 60, 2), new MobEffectInstance(MobEffects.HUNGER, 60, 3)))), true, FluidType.Properties.create().canSwim(false).temperature(350).viscosity(2500), (f) -> f.color(110, 110, 110).fog(8f));
+            createFluid("dark_energy", (b) -> new SplitFluid(b, basicFFFProperties("dark_energy").tickRate(3)), Either.left(() -> SplitFluid.effectLiquidBlock("dark_energy", () -> java.util.List.of(new MobEffectInstance(DARK_EXPULSION, 129, 0, false, false, true)))), true, FluidType.Properties.create().temperature(-100).canSwim(false).canDrown(false).canPushEntity(false), (f) -> f.color(0, 0, 0).fog(() -> ItemChaoticReductionGoggles.modifyFogColor()));
+            createFluid("liquid_experience", (b) -> new SplitFluid(b, basicFFFProperties("liquid_experience")), Either.right(true), true, FluidType.Properties.create().temperature(35), (f) -> f.color(0, 184, 18).fog(24f));
+            createFluid("glacier_water", FluidGlacierWater::new, Either.right(true), true, FluidType.Properties.create().temperature(-100).motionScale(0.00025).canSwim(false).canPushEntity(false), (f) -> f.color(114, 154, 219).fog(11.5f));
+            createFluid("propane", java.util.Optional.of(new GasFluid("propane")), java.util.Optional.empty(), Either.right(false), false, FluidType.Properties.create().temperature(0).density(-100), (f) -> f.color(95, 15, 28));
+            createFluid("propylene", java.util.Optional.of(new GasFluid("propylene")), java.util.Optional.empty(), Either.right(false), false, FluidType.Properties.create().temperature(0).density(-100), (f) -> f.color(40, 13, 85));
+            createFluid("ethane", java.util.Optional.of(new GasFluid("ethane")), java.util.Optional.empty(), Either.right(false), false, FluidType.Properties.create().temperature(0).density(-100), (f) -> f.color(19, 95, 15));
+            createFluid("ethylene", java.util.Optional.of(new GasFluid("ethylene")), java.util.Optional.empty(), Either.right(false), false, FluidType.Properties.create().temperature(0).density(-100), (f) -> f.color(179, 170, 195));
+            FLUIDS.forEach((k, v) -> h.register(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, k), v));
+        });
+
+        //BLOCK ENTITIES
+        event.register(Registries.BLOCK_ENTITY_TYPE, (h) -> {
+            Utils.getAllMethods(BlockMachines.class, BlockEntityType.class, "Entity").forEach(Registry::createBlockEntity);
+            createBlockEntity("pipe_connector", PipeConnectorTileEntity.class, Lists.transform(TransmissionType.getPipeRegistryValues(), (t) -> BLOCKS.get(t.getLeft())));
+            createBlockEntity("hand_grinder", TEHandGrinder.class);
+            createBlockEntity("fluid_bath", TEFluidBath.class);
+            createBlockEntity("simple_crank_charger", TESimpleCrankCharger.class);
+            createBlockEntity("gearbox", TEGearbox.class);
+            createBlockEntity("fluid_tank", TEFluidTank.class, getBlock("wooden_fluid_tank"), getBlock("steel_fluid_tank"), getBlock("mystium_fluid_tank"), getBlock("attuned_titanium_fluid_tank"), getBlock("novasteel_fluid_tank"));
+            createBlockEntity("battery_cell", TEBatteryCell.class, getBlock("basic_battery_cell"), getBlock("advanced_battery_cell"), getBlock("ultimate_battery_cell"));
+            createBlockEntity("coal_generator", TECoalGenerator.class);
+            createBlockEntity("crankmill", TECrankmill.class);
+            createBlockEntity("autocrafting_table", TEAutocraftingTable.class);
+            createBlockEntity("pump", TEPump.class);
+            createBlockEntity("tool_charger", TEToolCharger.class);
+            createBlockEntity("refinery", TERefinery.class);
+            createBlockEntity("fluid_router", TEFluidRouter.class);
+            createBlockEntity("interactor", TEInteractor.class);
+            createBlockEntity("vacuum_hopper", TEVacuumHopper.class);
+            createBlockEntity("bottomless_storage_unit", TEBottomlessStorageUnit.class);
+            createBlockEntity("fluid_generator", TEFluidGenerator.class, getBlock("geothermal_generator"), getBlock("combustion_generator"));
+            createBlockEntity("experience_hopper", TEExperienceHopper.class);
+            createBlockEntity("powered_spawner", TEPoweredSpawner.class);
+            createBlockEntity("experience_mill", TEExperienceMill.class);
+            createBlockEntity("quarry", TEQuarry.class);
+            createBlockEntity("quantum_link", TEQuantumLink.class);
+            createBlockEntity("entropy_reactor", TEEntropyReactor.class, getBlock("entropy_reactor_block"));
+            createBlockEntity("entropy_reactor_slave", TEEntropyReactorSlave.class, getBlock("entropy_reactor_block"));
+            createBlockEntity("corrupting_basin", TECorruptingBasin.class);
+            createBlockEntity("experience_siphon", TEExperienceSiphon.class);
+            createBlockEntity("omnivoid", TEOmnivoid.class);
+            createBlockEntity("greenhouse", TEGreenhouse.class);
+            BLOCK_ENTITIES.forEach((k, v) -> h.register(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, k), v));
+        });
+
+        //CONTAINERS
+        event.register(Registries.MENU, (h) -> {
+            Utils.getAllMethods(BlockMachines.class, MenuType.class, "Container").forEach(Registry::createContainer);
+            createContainer("gearbox", ContainerGearbox.class);
+            createContainer("pipe_connector", PipeConnectorContainer.class);
+            createContainer("coal_generator", ContainerCoalGenerator.class);
+            createContainer("crankmill", ContainerCrankmill.class);
+            createContainer("battery_cell", ContainerBatteryCell.class);
+            createContainer("autocrafting_table", ContainerAutocraftingTable.class);
+            createContainer("refinery", ContainerRefinery.class);
+            createContainer("fluid_router", ContainerFluidRouter.class);
+            createContainer("interactor", ContainerInteractor.class);
+            createContainer("bottomless_storage_unit", ContainerBottomlessStorageUnit.class);
+            createContainer("fluid_generator", ContainerFluidGenerator.class);
+            createContainer("powered_spawner", ContainerPoweredSpawner.class);
+            createContainer("experience_mill", ContainerExperienceMill.class);
+            createContainer("quarry", ContainerQuarry.class);
+            createContainer("quantum_link", ContainerQuantumLink.class);
+            createContainer("entropy_reactor", ContainerEntropyReactor.class);
+            createContainer("corrupting_basin", ContainerCorruptingBasin.class);
+            createContainer("omnivoid", ContainerOmnivoid.class);
+            createContainer("greenhouse", ContainerGreenhouse.class);
+            CONTAINERS.forEach((k, v) -> h.register(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, k), v.getFirst()));
+        });
+
+        //CRAFTING
+        event.register(Registries.RECIPE_TYPE, (h) -> {
+            createRecipe(GrinderCrafting.GRINDER_RECIPE, GrinderCrafting.SERIALIZER);
+            createRecipe(BathCrafting.BATH_RECIPE, BathCrafting.SERIALIZER);
+            createRecipe(PurifierCrafting.PURIFIER_RECIPE, PurifierCrafting.SERIALIZER);
+            createRecipe(AlloyingCrafting.ALLOYING_RECIPE, AlloyingCrafting.SERIALIZER);
+            createRecipe(FluidInGroundRecipe.FIG_RECIPE, FluidInGroundRecipe.SERIALIZER);
+            createRecipe(RefiningCrafting.REFINING_RECIPE, RefiningCrafting.SERIALIZER);
+            createRecipe(EnchantmentBookCrafting.ENCHANTMENT_BOOK_RECIPE, EnchantmentBookCrafting.SERIALIZER);
+            createRecipe(LumberCrafting.LUMBER_RECIPE, LumberCrafting.SERIALIZER);
+            createRecipe(PneumaticCrafting.PNEUMATIC_RECIPE, PneumaticCrafting.SERIALIZER);
+            createRecipe(EntropyReactorCrafting.ERO_RECIPE, EntropyReactorCrafting.SERIALIZER);
+            createRecipe(WorldCorruptionCrafting.WORLD_CORRUPTION_RECIPE, WorldCorruptionCrafting.SERIALIZER);
+            createRecipe(GeneratorFluidCrafting.GENFLUID_RECIPE, GeneratorFluidCrafting.SERIALIZER);
+            createRecipe(UpgradeKitCrafting.UPGRADING_RECIPE, UpgradeKitCrafting.SERIALIZER);
+            createRecipe(GreenhouseCrafting.GREENHOUSE_RECIPE, GreenhouseCrafting.SERIALIZER);
+            createRecipe(GreenhouseFertilizerCrafting.FERTILIZER_RECIPE, GreenhouseFertilizerCrafting.SERIALIZER);
+            RECIPE_TYPES.forEach((k, v) -> h.register(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, k), v));
+        });
+
+        event.register(Registries.RECIPE_SERIALIZER, (h) -> {
+            RECIPE_SERIALIZERS.forEach((k, v) -> h.register(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, k), v));
+        });
+
+        event.register(NeoForgeRegistries.Keys.FLUID_TYPES, (h) -> FLUID_TYPES.forEach((k, v) -> h.register(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, k), v)));
+        event.register(Registries.CARVER, (h) -> h.register(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "chaos_plane_carver"), new ChaosPlaneCarver()));
+    }
+
     //ENTITIES
     @SubscribeEvent
     public static void registerEntAttributes(EntityAttributeCreationEvent event) {
         event.put(CORRUPT_SHELL.get(), EntityCorruptShell.registerAttributeMap().build());
     }
 
+    @SubscribeEvent
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
         event.register(CORRUPT_SHELL.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMobSpawnRules, Operation.AND);
     }
@@ -271,7 +661,7 @@ public class Registry {
 
     //CRAFTING CONDITIONS
     private static void craftingConditions() {
-        CraftingHelper.register(ConfigConditionSerializer.INSTANCE);
+        // ConfigCondition is registered via DeferredRegister CONDITION_CODECS
     }
 
     //CLIENT SETUP
@@ -284,25 +674,6 @@ public class Registry {
         BlockEntityRenderers.register((BlockEntityType<TEPoweredSpawner>) getBlockEntity("powered_spawner"), new PoweredSpawnerTER());
         BlockEntityRenderers.register((BlockEntityType<TEQuantumLink>) getBlockEntity("quantum_link"), new QuantumLinkTER());
         Utils.invokeAllMethods(BlockMachines.class, Void.TYPE);
-        registerScreen("gearbox", ContainerGearbox.class, ScreenGearbox.class);
-        registerScreen("pipe_connector", PipeConnectorContainer.class, PipeConnectorScreen.class);
-        registerScreen("coal_generator", ContainerCoalGenerator.class, ScreenCoalGenerator.class);
-        registerScreen("crankmill", ContainerCrankmill.class, ScreenCrankmill.class);
-        registerScreen("battery_cell", ContainerBatteryCell.class, ScreenBatteryCell.class);
-        registerScreen("autocrafting_table", ContainerAutocraftingTable.class, ScreenAutocraftingTable.class);
-        registerScreen("refinery", ContainerRefinery.class, ScreenRefinery.class);
-        registerScreen("fluid_router", ContainerFluidRouter.class, ScreenFluidRouter.class);
-        registerScreen("interactor", ContainerInteractor.class, ScreenInteractor.class);
-        registerScreen("bottomless_storage_unit", ContainerBottomlessStorageUnit.class, ScreenBottomlessStorageUnit.class);
-        registerScreen("fluid_generator", ContainerFluidGenerator.class, ScreenFluidGenerator.class);
-        registerScreen("experience_mill", ContainerExperienceMill.class, ScreenExperienceMill.class);
-        registerScreen("powered_spawner", ContainerPoweredSpawner.class, ScreenPoweredSpawner.class);
-        registerScreen("quarry", ContainerQuarry.class, ScreenQuarry.class);
-        registerScreen("quantum_link", ContainerQuantumLink.class, ScreenQuantumLink.class);
-        registerScreen("entropy_reactor", ContainerEntropyReactor.class, ScreenEntropyReactor.class);
-        registerScreen("corrupting_basin", ContainerCorruptingBasin.class, ScreenCorruptingBasin.class);
-        registerScreen("omnivoid", ContainerOmnivoid.class, ScreenOmnivoid.class);
-        registerScreen("greenhouse", ContainerGreenhouse.class, ScreenGreenhouse.class);
         ItemProperties.registerGeneric(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "active"), (stack, level, entity, seed) -> stack.getItem() instanceof IToolWithCharge charge ? charge.getActivePropertyState(stack, entity) : 0f);
         ItemProperties.register(getItem("wrench_o_matic"), ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "wrenchmode"), (stack, level, entity, seed) -> stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getInt("assemblylinemachines:wrenchmode") / 2f);
     }
@@ -346,7 +717,7 @@ public class Registry {
     public static void registerItemColorHandlers(RegisterColorHandlersEvent.Item event) {
         event.register((stack, index) -> {
             if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)) {
-                EntityType<?> entity = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(stack.getTag().getString("assemblylinemachines:mob")));
+                EntityType<?> entity = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag().getString("assemblylinemachines:mob")));
                 if (entity != null)
                     return ItemMobCrystal.MOB_COLORS.getUnchecked(entity);
             }
@@ -365,9 +736,7 @@ public class Registry {
     @SubscribeEvent
     public static void gatherData(GatherDataEvent event) throws Exception {
         craftingConditions();
-        Field f = ObfuscationReflectionHelper.findField(GatherDataEvent.class, "config");
-        f.trySetAccessible();
-        Collection<Path> inputs = ((DataGeneratorConfig) f.get(event)).getInputs();
+        Collection<Path> inputs = event.getInputs();
         PrintWriter pw = new PrintWriter("logs/almdatagen.log", "UTF-8");
         pw.println("[DATAGEN SYSTEM - INFO]: Commencing ALM data generation...");
         if (event.includeServer()) {
@@ -376,10 +745,9 @@ public class Registry {
             new LootTableGenerator(event, pw);
         }
         if (event.includeClient()) {
-            new ItemModelGenerator(event, pw, inputs);
+            new ItemModelGenerator(event, pw);
         }
-        event.getGenerator().run();
-        pw.close();
+        pw.flush();
     }
 
     //===============================================
@@ -486,19 +854,19 @@ public class Registry {
         return new BaseFlowingFluid.Properties(() -> Registry.FLUID_TYPES.get(name), () -> Registry.FLUIDS.get(name), () -> Registry.FLUIDS.get(name + "_flowing")).block(() -> (LiquidBlock) BLOCKS.get(name + "_block")).bucket(() -> ITEMS.get(name + "_bucket"));
     }
 
-    public static void createFluid(String name, Function<Boolean, Fluid> fluidFunction, Either<LiquidBlock, Boolean> block, boolean bucket, FluidType.Properties typeProperties) {
+    public static void createFluid(String name, Function<Boolean, Fluid> fluidFunction, Either<Supplier<LiquidBlock>, Boolean> block, boolean bucket, FluidType.Properties typeProperties) {
         createFluid(name, Optional.of(fluidFunction.apply(true)), Optional.of(fluidFunction.apply(false)), block, bucket, typeProperties);
     }
 
-    public static void createFluid(String name, Optional<Fluid> still, Optional<Fluid> flowing, Either<LiquidBlock, Boolean> block, boolean bucket, FluidType.Properties typeProperties) {
+    public static void createFluid(String name, Optional<Fluid> still, Optional<Fluid> flowing, Either<Supplier<LiquidBlock>, Boolean> block, boolean bucket, FluidType.Properties typeProperties) {
         createFluid(name, still, flowing, block, bucket, typeProperties, null);
     }
 
-    public static void createFluid(String name, Function<Boolean, Fluid> fluidFunction, Either<LiquidBlock, Boolean> block, boolean bucket, FluidType.Properties typeProperties, Function<SpecialRenderFluidType, SpecialRenderFluidType> typeModifier) {
+    public static void createFluid(String name, Function<Boolean, Fluid> fluidFunction, Either<Supplier<LiquidBlock>, Boolean> block, boolean bucket, FluidType.Properties typeProperties, Function<SpecialRenderFluidType, SpecialRenderFluidType> typeModifier) {
         createFluid(name, Optional.of(fluidFunction.apply(true)), Optional.of(fluidFunction.apply(false)), block, bucket, typeProperties, typeModifier);
     }
 
-    public static void createFluid(String name, Optional<Fluid> still, Optional<Fluid> flowing, Either<LiquidBlock, Boolean> block, boolean bucket, FluidType.Properties typeProperties, Function<SpecialRenderFluidType, SpecialRenderFluidType> typeModifier) {
+    public static void createFluid(String name, Optional<Fluid> still, Optional<Fluid> flowing, Either<Supplier<LiquidBlock>, Boolean> block, boolean bucket, FluidType.Properties typeProperties, Function<SpecialRenderFluidType, SpecialRenderFluidType> typeModifier) {
         SpecialRenderFluidType srft = new SpecialRenderFluidType(typeProperties.sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY).sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL).sound(SoundActions.FLUID_VAPORIZE, SoundEvents.LAVA_EXTINGUISH), name, flowing.isPresent());
         if (typeModifier != null)
             srft = typeModifier.apply(srft);
@@ -508,11 +876,11 @@ public class Registry {
         if (flowing.isPresent())
             FLUIDS.put(name + "_flowing", flowing.get());
         if (block.left().isPresent() || block.right().get() == true) {
-            LiquidBlock regBlock = block.left().isPresent() ? block.left().get() : new LiquidBlock(() -> (FlowingFluid) FLUIDS.get(name), Material.WATER.createBlockProperties().noLootTable());
+            LiquidBlock regBlock = block.left().isPresent() ? block.left().get().get() : new LiquidBlock((FlowingFluid) FLUIDS.get(name), Material.WATER.createBlockProperties().noLootTable());
             BLOCKS.put(name + "_block", regBlock);
         }
         if (bucket)
-            ITEMS.put(name + "_bucket", new BucketItem(() -> FLUIDS.get(name), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+            ITEMS.put(name + "_bucket", new BucketItem(FLUIDS.get(name), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
     }
 
     //TILE ENTITIES
@@ -558,7 +926,7 @@ public class Registry {
         MenuType<?> mt = IMenuTypeExtension.create(new IContainerFactory<T>() {
 
             @Override
-            public T create(int windowId, Inventory inv, FriendlyByteBuf data) {
+            public T create(int windowId, Inventory inv, net.minecraft.network.RegistryFriendlyByteBuf data) {
                 try {
                     return clazz.getConstructor(int.class, Inventory.class, FriendlyByteBuf.class).newInstance(windowId, inv, data);
                 } catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException | NoSuchMethodException | SecurityException e) {
@@ -575,22 +943,44 @@ public class Registry {
         CONTAINERS.put(name, Pair.of(menu, id));
     }
 
+    @OnlyIn(Dist.CLIENT)
+    @SubscribeEvent
+    @SuppressWarnings("unchecked")
+    public static void registerAllScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+        registerScreen(event, "gearbox", ContainerGearbox.class, ScreenGearbox.class);
+        registerScreen(event, "pipe_connector", PipeConnectorContainer.class, PipeConnectorScreen.class);
+        registerScreen(event, "coal_generator", ContainerCoalGenerator.class, ScreenCoalGenerator.class);
+        registerScreen(event, "crankmill", ContainerCrankmill.class, ScreenCrankmill.class);
+        registerScreen(event, "battery_cell", ContainerBatteryCell.class, ScreenBatteryCell.class);
+        registerScreen(event, "autocrafting_table", ContainerAutocraftingTable.class, ScreenAutocraftingTable.class);
+        registerScreen(event, "refinery", ContainerRefinery.class, ScreenRefinery.class);
+        registerScreen(event, "fluid_router", ContainerFluidRouter.class, ScreenFluidRouter.class);
+        registerScreen(event, "interactor", ContainerInteractor.class, ScreenInteractor.class);
+        registerScreen(event, "bottomless_storage_unit", ContainerBottomlessStorageUnit.class, ScreenBottomlessStorageUnit.class);
+        registerScreen(event, "fluid_generator", ContainerFluidGenerator.class, ScreenFluidGenerator.class);
+        registerScreen(event, "experience_mill", ContainerExperienceMill.class, ScreenExperienceMill.class);
+        registerScreen(event, "powered_spawner", ContainerPoweredSpawner.class, ScreenPoweredSpawner.class);
+        registerScreen(event, "quarry", ContainerQuarry.class, ScreenQuarry.class);
+        registerScreen(event, "quantum_link", ContainerQuantumLink.class, ScreenQuantumLink.class);
+        registerScreen(event, "entropy_reactor", ContainerEntropyReactor.class, ScreenEntropyReactor.class);
+        registerScreen(event, "corrupting_basin", ContainerCorruptingBasin.class, ScreenCorruptingBasin.class);
+        registerScreen(event, "omnivoid", ContainerOmnivoid.class, ScreenOmnivoid.class);
+        registerScreen(event, "greenhouse", ContainerGreenhouse.class, ScreenGreenhouse.class);
+    }
+
     @SuppressWarnings("unchecked")
     @OnlyIn(Dist.CLIENT)
-    public static <//Use carefully! Unchecked
-    T extends AbstractContainerMenu, X extends Screen & MenuAccess<T>> void registerScreen(String name, Class<T> ctc, Class<X> scc) {
-        MenuScreens.register((MenuType<T>) getContainerType(name), new MenuScreens.ScreenConstructor<T, X>() {
-
-            @Override
-            public X create(T p_create_1_, Inventory p_create_2_, Component p_create_3_) {
-                try {
-                    return scc.getConstructor(ctc, Inventory.class, Component.class).newInstance(p_create_1_, p_create_2_, p_create_3_);
-                } catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException | NoSuchMethodException | SecurityException e) {
-                    e.printStackTrace();
-                    return null;
-                }
+    private static <T extends AbstractContainerMenu, X extends Screen & MenuAccess<T>> void registerScreen(
+            net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event, String name, Class<T> ctc, Class<X> scc) {
+        net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<T, X> constructor = (menu, inv, title) -> {
+            try {
+                return scc.getConstructor(ctc, Inventory.class, Component.class).newInstance(menu, inv, title);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return null;
             }
-        });
+        };
+        event.register((MenuType<T>) getContainerType(name), constructor);
     }
 
     //CRAFTING

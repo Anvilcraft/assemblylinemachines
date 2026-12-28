@@ -1,15 +1,15 @@
 {
-    "type": "assemblylinemachines:bath",
-    "input_a": {
-        "tag": "c:netherrack"
-    },
-    "input_b": {
-        "item": "minecraft:magma_cream"
-    },
-    "output": {
-        "item": "minecraft:magma_block"
-    },
-    "stirs": 9,
-    "fluid": "minecraft:lava",
-    "drain_percent": "QUARTER"
+	"type": "assemblylinemachines:bath",
+	"input_a": {
+		"tag": "c:netherrack"
+	},
+	"input_b": {
+		"item": "minecraft:magma_cream"
+	},
+	"output": {
+		"id": "minecraft:magma_block"
+	},
+	"stirs": 9,
+	"fluid": "minecraft:lava",
+	"drain_percent": "QUARTER"
 }

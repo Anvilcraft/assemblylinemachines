@@ -8,6 +8,8 @@ import me.haydenb.assemblylinemachines.AssemblyLineMachines;
 import me.haydenb.assemblylinemachines.item.ItemTiers;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -21,20 +23,18 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
-import net.neoforged.neoforge.registries.ForgeRegistries.Keys;
 
 public class ItemPowerAxe extends AxeItem implements IToolWithCharge {
 
     private final IToolWithCharge.PowerToolType ptt;
 
     public ItemPowerAxe(ItemTiers tier, Properties properties) {
-        super(tier.getItemTier(), 3f, -3.5f, properties);
+        super(tier.getItemTier(), properties.attributes(DiggerItem.createAttributes(tier.getItemTier(), 3f, -3.5f)));
         this.ptt = tier.getPowerToolType();
     }
 
     @Override
-    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
+    public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<Item> onBroken) {
         ItemStack resStack = damageItem(stack, amount);
         return resStack == null ? super.damageItem(stack, amount, entity, onBroken) : super.damageItem(resStack, 0, entity, onBroken);
     }
@@ -43,20 +43,13 @@ public class ItemPowerAxe extends AxeItem implements IToolWithCharge {
     public boolean mineBlock(ItemStack stack, Level world, BlockState state, BlockPos pos, LivingEntity player) {
         if (canUseSecondaryAbilities(stack)) {
             BlockState bs = world.getBlockState(pos);
-            if (bs.is(TagKey.create(Keys.BLOCKS, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "mystium_axe_mineable")))) {
+            if (bs.is(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "mystium_axe_mineable")))) {
                 int cost = 2 * Utils.breakConnected(world, Either.right(bs), pos, Optional.of(player));
-                stack.hurtAndBreak(cost, player, (p_220038_0_) -> {
-                    p_220038_0_.onEquippedItemBroken(EquipmentSlot.MAINHAND);
-                });
+                stack.hurtAndBreak(cost, player, EquipmentSlot.MAINHAND);
             }
             return true;
         }
         return super.mineBlock(stack, world, state, pos, player);
-    }
-
-    @Override
-    public ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag nbt) {
-        return this.defaultInitCapabilities(stack, nbt);
     }
 
     @Override
@@ -73,14 +66,14 @@ public class ItemPowerAxe extends AxeItem implements IToolWithCharge {
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        if (!stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) || stack.getTag().getInt(ptt.keyName) == 0)
+        if (!stack.has(DataComponents.CUSTOM_DATA) || stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt(ptt.keyName) == 0)
             return super.isBarVisible(stack);
-        return stack.getTag().getInt(ptt.keyName) != this.getMaxPower(stack);
+        return stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt(ptt.keyName) != this.getMaxPower(stack);
     }
 
     @Override
     public int getBarColor(ItemStack stack) {
-        CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
+        CompoundTag compound = stack.has(DataComponents.CUSTOM_DATA) ? stack.get(DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
         int dmg = compound.getInt(ptt.keyName);
         if (dmg == 0) {
             return super.getBarColor(stack);
@@ -92,7 +85,7 @@ public class ItemPowerAxe extends AxeItem implements IToolWithCharge {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
+        CompoundTag compound = stack.has(DataComponents.CUSTOM_DATA) ? stack.get(DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
         int dmg = compound.getInt(ptt.keyName);
         return dmg == 0 ? super.getBarWidth(stack) : Math.round(((float) dmg / (float) getMaxPower(stack)) * 13.0f);
     }

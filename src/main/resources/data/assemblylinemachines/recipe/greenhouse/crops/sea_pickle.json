@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:sea_pickle"
 	},
-	"output":{
-		"item": "minecraft:sea_pickle",
+	"output": {
+		"id": "minecraft:sea_pickle",
 		"count": 1
 	},
 	"waterPerUnit": 1000,

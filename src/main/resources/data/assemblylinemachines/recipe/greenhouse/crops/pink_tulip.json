@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:pink_tulip"
 	},
-	"output":{
-		"item": "minecraft:pink_tulip",
+	"output": {
+		"id": "minecraft:pink_tulip",
 		"count": 1
 	},
 	"waterPerUnit": 85,

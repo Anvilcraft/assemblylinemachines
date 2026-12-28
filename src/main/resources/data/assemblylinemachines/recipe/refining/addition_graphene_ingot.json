@@ -1,15 +1,15 @@
 {
 	"type": "assemblylinemachines:refining",
 	"attachment": "assemblylinemachines:refinery_attachment_addition",
-	"input_fluid":{
+	"input_fluid": {
 		"fluid": "assemblylinemachines:liquid_carbon",
 		"amount": 4000
 	},
-	"input_item":{
+	"input_item": {
 		"tag": "c:dusts/diamond"
 	},
 	"proc_time": 10,
-	"output_item":{
-		"item": "assemblylinemachines:graphene_ingot"
+	"output_item": {
+		"id": "assemblylinemachines:graphene_ingot"
 	}
 }

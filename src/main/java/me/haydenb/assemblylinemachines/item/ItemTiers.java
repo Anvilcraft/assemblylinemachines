@@ -2,6 +2,7 @@ package me.haydenb.assemblylinemachines.item;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
@@ -9,8 +10,10 @@ import me.haydenb.assemblylinemachines.AssemblyLineMachines;
 import me.haydenb.assemblylinemachines.item.ItemTiers.ToolDefaults.Stats;
 import me.haydenb.assemblylinemachines.item.powertools.IToolWithCharge.PowerToolType;
 import me.haydenb.assemblylinemachines.registry.Registry;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -18,31 +21,29 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.ArmorItem.Type;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.TierSortingRegistry;
-import net.neoforged.neoforge.registries.ForgeRegistries.Keys;
 
 public enum ItemTiers {
 
-    TITANIUM(ToolDefaults.TITANIUM, "titanium", List.of(Tiers.DIAMOND), List.of(Tiers.NETHERITE), false, () -> {
+    TITANIUM(ToolDefaults.TITANIUM, "titanium", () -> {
         return Ingredient.of(Registry.getItem("titanium_ingot"));
     }),
-    STEEL(ToolDefaults.STEEL, "steel", List.of(Tiers.IRON), List.of(Tiers.DIAMOND), false, () -> {
+    STEEL(ToolDefaults.STEEL, "steel", () -> {
         return Ingredient.of(Registry.getItem("steel_ingot"));
     }),
-    CRANK(ToolDefaults.CRANK, null, List.of(Tiers.DIAMOND), List.of(Tiers.NETHERITE), false, () -> {
-        return Ingredient.of(TagKey.create(Keys.ITEMS, ResourceLocation.fromNamespaceAndPath("assemblylinemachines", "precious_gears")));
+    CRANK(ToolDefaults.CRANK, null, () -> {
+        return Ingredient.of(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("assemblylinemachines", "precious_gears")));
     }),
-    MYSTIUM(ToolDefaults.MYSTIUM, "mystium", List.of(Tiers.NETHERITE), List.of(), true, () -> {
+    MYSTIUM(ToolDefaults.MYSTIUM, "mystium", () -> {
         return Ingredient.of(Registry.getItem("mystium_ingot"));
     }),
-    NOVASTEEL(ToolDefaults.NOVASTEEL, null, List.of(ItemTiers.MYSTIUM.getItemTier()), List.of(), true, () -> {
+    NOVASTEEL(ToolDefaults.NOVASTEEL, null, () -> {
         return Ingredient.of(Registry.getItem("novasteel_ingot"));
     }),
-    CRG(ToolDefaults.CRG, "crg", null, null, false, () -> Ingredient.EMPTY);
+    CRG(ToolDefaults.CRG, "crg", () -> Ingredient.EMPTY);
 
     private final Tier itemTier;
 
-    private final ArmorMaterial armorTier;
+    private final Holder<ArmorMaterial> armorTier;
 
     private PowerToolType powerToolType = null;
 
@@ -50,15 +51,13 @@ public enum ItemTiers {
 
     private final Cache<Stats, Number> statCache = CacheBuilder.newBuilder().build();
 
-    ItemTiers(ToolDefaults toolDefaults, String armorSetName, List<Object> tiersAfter, List<Object> tiersBefore, boolean hasTag, Supplier<Ingredient> ingredient) {
+    ItemTiers(ToolDefaults toolDefaults, String armorSetName, Supplier<Ingredient> ingredient) {
         class ItemTier implements Tier {
 
             private final TagKey<Block> blockTag;
 
             public ItemTier() {
-                this.blockTag = hasTag ? TagKey.create(Keys.BLOCKS, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "needs_" + ItemTiers.this.toString().toLowerCase() + "_tool")) : null;
-                if (tiersAfter != null && tiersBefore != null)
-                    TierSortingRegistry.registerTier(this, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, ItemTiers.this.toString().toLowerCase()), tiersAfter, tiersBefore);
+                this.blockTag = tagForTier(toolDefaults);
             }
 
             @Override
@@ -77,11 +76,6 @@ public enum ItemTiers {
             }
 
             @Override
-            public int getLevel() {
-                return 0;
-            }
-
-            @Override
             public int getEnchantmentValue() {
                 return getStat(Stats.ENCHANT).intValue();
             }
@@ -92,88 +86,58 @@ public enum ItemTiers {
             }
 
             @Override
-            public TagKey<Block> getTag() {
-                return blockTag;
+            public TagKey<Block> getIncorrectBlocksForDrops() {
+                return blockTag != null ? blockTag
+                    : TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "incorrect_for_" + ItemTiers.this.name().toLowerCase() + "_tool"));
             }
         }
-        class ArmorTier implements ArmorMaterial {
 
-            @Override
-            public int getDurabilityForType(Type pSlot) {
-                return Math.round(getStat(Stats.DURABILITY).intValue() / switch(pSlot) {
-                    case HELMET ->
-                        3f;
-                    case CHESTPLATE ->
-                        2f;
-                    case LEGGINGS ->
-                        2.5f;
-                    case BOOTS ->
-                        3.25f;
-                    default ->
-                        throw new UnsupportedOperationException("Unsupported case value: " + pSlot.toString());
-                });
-            }
-
-            @Override
-            public int getDefenseForType(Type pSlot) {
-                return Math.round(getStat(Stats.D_REDUCTION).intValue() * switch(pSlot) {
-                    case HELMET ->
-                        1f;
-                    case CHESTPLATE ->
-                        1.5f;
-                    case LEGGINGS ->
-                        1.25f;
-                    case BOOTS ->
-                        0.8f;
-                    default ->
-                        throw new UnsupportedOperationException("Unsupported case value: " + pSlot.toString());
-                });
-            }
-
-            @Override
-            public int getEnchantmentValue() {
-                return getStat(Stats.ENCHANT).intValue();
-            }
-
-            @Override
-            public SoundEvent getEquipSound() {
-                return SoundEvents.ARMOR_EQUIP_DIAMOND;
-            }
-
-            @Override
-            public Ingredient getRepairIngredient() {
-                return ingredient.get();
-            }
-
-            @Override
-            public String getName() {
-                return AssemblyLineMachines.MODID + ":" + armorSetName;
-            }
-
-            @Override
-            public float getToughness() {
-                return getStat(Stats.TOUGH).floatValue();
-            }
-
-            @Override
-            public float getKnockbackResistance() {
-                return getStat(Stats.KB_RES).floatValue();
-            }
-        }
         this.toolDefaults = toolDefaults;
-        this.armorTier = new ArmorTier();
         this.itemTier = new ItemTier();
+
+        if (armorSetName != null) {
+            int dRed = toolDefaults.getOrDefault(Stats.D_REDUCTION, 0).intValue();
+            int enchant = toolDefaults.getOrDefault(Stats.ENCHANT, 0).intValue();
+            float tough = toolDefaults.getOrDefault(Stats.TOUGH, 0).floatValue();
+            float kbRes = toolDefaults.getOrDefault(Stats.KB_RES, 0).floatValue();
+
+            Map<Type, Integer> defenseMap = Map.of(
+                Type.HELMET, Math.round(dRed * 1.0f),
+                Type.CHESTPLATE, Math.round(dRed * 1.5f),
+                Type.LEGGINGS, Math.round(dRed * 1.25f),
+                Type.BOOTS, Math.round(dRed * 0.8f)
+            );
+
+            String finalName = armorSetName;
+            ArmorMaterial mat = new ArmorMaterial(
+                defenseMap,
+                enchant,
+                SoundEvents.ARMOR_EQUIP_DIAMOND,
+                ingredient,
+                List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, finalName))),
+                tough,
+                kbRes
+            );
+            this.armorTier = Holder.direct(mat);
+        } else {
+            this.armorTier = null;
+        }
+
         try {
             this.powerToolType = PowerToolType.valueOf(this.toString());
         } catch (IllegalArgumentException e) {
         }
     }
 
+    private static TagKey<Block> tagForTier(ToolDefaults toolDefaults) {
+        return null;
+    }
+
     public Tier getItemTier() {
         return itemTier;
     }
 
-    public ArmorMaterial getArmorTier() {
+    public Holder<ArmorMaterial> getArmorTier() {
         return armorTier;
     }
 
@@ -190,9 +154,9 @@ public enum ItemTiers {
         return null;
     }
 
-    public static ItemTiers getTier(ArmorMaterial tier) {
+    public static ItemTiers getTier(Holder<ArmorMaterial> tier) {
         for (ItemTiers vals : ItemTiers.values()) {
-            if (vals.getArmorTier().equals(tier)) {
+            if (vals.armorTier != null && vals.armorTier.equals(tier)) {
                 return vals;
             }
         }
@@ -227,6 +191,10 @@ public enum ItemTiers {
 
         public Number get(Stats stat) {
             return stats.get(stat);
+        }
+
+        public Number getOrDefault(Stats stat, Number def) {
+            return stats.getOrDefault(stat, def);
         }
 
         public static enum Stats {

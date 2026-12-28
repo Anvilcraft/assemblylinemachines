@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:grinder",
-	"input":{
+	"input": {
 		"item": "minecraft:brain_coral"
 	},
-	"output":{
-		"item": "minecraft:brain_coral_fan",
+	"output": {
+		"id": "minecraft:brain_coral_fan",
 		"count": 2
 	},
 	"grinds": 7,

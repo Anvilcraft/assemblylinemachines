@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"tag": "c:dusts/energized_gold"
 	},
-	"input_b":{
+	"input_b": {
 		"tag": "c:dusts/prismatic"
 	},
-	"output":{
-		"item": "assemblylinemachines:energizing_compound",
+	"output": {
+		"id": "assemblylinemachines:energizing_compound",
 		"count": 2
 	},
 	"stirs": 12,

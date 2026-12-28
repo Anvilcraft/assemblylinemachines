@@ -23,14 +23,13 @@ import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.neoforged.neoforge.registries.ForgeRegistries.Keys;
 
 public class TagMaster {
 
     //Below is all in reference to Mining Level and Tool Type, referenced by the block data generator.
-    public static final TagKey<Block> NEEDS_NETHERITE_TOOL = TagKey.create(Keys.BLOCKS, ResourceLocation.fromNamespaceAndPath("forge", "needs_netherite_tool"));
+    public static final TagKey<Block> NEEDS_NETHERITE_TOOL = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "needs_netherite_tool"));
 
-    public static final TagKey<Block> NEEDS_MYSTIUM_TOOL = TagKey.create(Keys.BLOCKS, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "needs_mystium_tool"));
+    public static final TagKey<Block> NEEDS_MYSTIUM_TOOL = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "needs_mystium_tool"));
 
     private static final HashMap<MapColor, Optional<TagKey<Block>>> MATERIAL_TOOL = new HashMap<>();
 
@@ -57,15 +56,15 @@ public class TagMaster {
     static {
         //New tags
         TAG_GROUP_MASTER.putAll(wrap(TagType.ITEM, "all_gears"), List.of(Pair.of("assemblylinemachines", "industrial_gears"), Pair.of("assemblylinemachines", "precious_gears")));
-        TAG_GROUP_MASTER.putAll(wrap(TagType.ITEM, "industrial_gears"), List.of(Pair.of("forge", "gears/pure_copper"), Pair.of("forge", "gears/pure_iron"), Pair.of("forge", "gears/pure_steel"), Pair.of("forge", "gears/graphene"), Pair.of("forge", "gears/novasteel")));
-        TAG_GROUP_MASTER.putAll(wrap(TagType.ITEM, "precious_gears"), List.of(Pair.of("forge", "gears/pure_gold"), Pair.of("forge", "gears/pure_titanium"), Pair.of("forge", "gears/flerovium"), Pair.of("forge", "gears/attuned_titanium"), Pair.of("forge", "gears/mystium")));
+        TAG_GROUP_MASTER.putAll(wrap(TagType.ITEM, "industrial_gears"), List.of(Pair.of("c", "gears/pure_copper"), Pair.of("c", "gears/pure_iron"), Pair.of("c", "gears/pure_steel"), Pair.of("c", "gears/graphene"), Pair.of("c", "gears/novasteel")));
+        TAG_GROUP_MASTER.putAll(wrap(TagType.ITEM, "precious_gears"), List.of(Pair.of("c", "gears/pure_gold"), Pair.of("c", "gears/pure_titanium"), Pair.of("c", "gears/flerovium"), Pair.of("c", "gears/attuned_titanium"), Pair.of("c", "gears/mystium")));
         TAG_SINGLE_MASTER.putAll(wrap(TagType.ITEM, "entropy_reactor_outputs"), List.of("semi_dense_neutron_matter", "quark_matter", "strange_matter"));
         TAG_SINGLE_MASTER.putAll(wrap(TagType.ITEM, "hammers"), List.of("steel_hammer", "crank_hammer", "titanium_hammer", "mystium_hammer", "novasteel_hammer"));
         TAG_GROUP_MASTER.putAll(wrap(TagType.ITEM, "organics"), List.of(Pair.of("minecraft", "flowers"), Pair.of("minecraft", "leaves"), Pair.of("minecraft", "saplings")));
         TAG_SINGLE_MASTER.putAll(wrap(TagType.ITEM, "sawdust"), List.of("sawdust", "warped_sawdust", "crimson_sawdust", "chaotic_sawdust"));
         TAG_SINGLE_MASTER.putAll(wrap(TagType.ITEM, "carbon_small"), List.of("minecraft:coal", "minecraft:charcoal", "ground_coal", "ground_charcoal"));
         TAG_GROUP_MASTER.putAll(wrap(TagType.ITEM, "carbon_small"), List.of(Pair.of("minecraft", "coal_ores")));
-        TAG_GROUP_MASTER.putAll(wrap(TagType.ITEM, "carbon_large"), List.of(Pair.of("forge", "storage_blocks/coal")));
+        TAG_GROUP_MASTER.putAll(wrap(TagType.ITEM, "carbon_large"), List.of(Pair.of("c", "storage_blocks/coal")));
         TAG_SINGLE_MASTER.putAll(wrap(TagType.ITEM, "prism_roses"), List.of("prism_rose", "bright_prism_rose"));
         TAG_SINGLE_MASTER.putAll(wrap(TagType.ITEM, "shulker_boxes"), List.of("minecraft:shulker_box", "minecraft:black_shulker_box", "minecraft:blue_shulker_box", "minecraft:brown_shulker_box", "minecraft:cyan_shulker_box", "minecraft:gray_shulker_box", "minecraft:green_shulker_box", "minecraft:light_blue_shulker_box", "minecraft:light_gray_shulker_box", "minecraft:lime_shulker_box", "minecraft:magenta_shulker_box", "minecraft:orange_shulker_box", "minecraft:pink_shulker_box", "minecraft:purple_shulker_box", "minecraft:red_shulker_box", "minecraft:white_shulker_box", "minecraft:yellow_shulker_box"));
         TAG_SINGLE_MASTER.putAll(wrap(TagType.BLOCK, "gas_flammable"), List.of("naphtha_fire", "naphtha_block", "minecraft:torch", "minecraft:redstone_torch", "minecraft:soul_torch", "minecraft:campfire", "minecraft:soul_campfire", "minecraft:lava", "minecraft:fire", "minecraft:soul_fire", "minecraft:lantern", "minecraft:soul_lantern"));
@@ -107,11 +106,11 @@ public class TagMaster {
             TagType tt = isBlock ? TagType.BLOCK : TagType.ITEM;
             for (Pair<String, String> keys : forgeTags.get(type)) {
                 for (String substr : keys.getSecond().split(";")) {
-                    TAG_SINGLE_MASTER.put(wrap(tt, "forge", type + "/" + keys.getFirst()).copy(isBlock), substr);
+                    TAG_SINGLE_MASTER.put(wrap(tt, "c", type + "/" + keys.getFirst()).copy(isBlock), substr);
                 }
-                TAG_GROUP_MASTER.put(wrap(tt, "forge", type), Pair.of("forge", type + "/" + keys.getFirst()));
+                TAG_GROUP_MASTER.put(wrap(tt, "c", type), Pair.of("c", type + "/" + keys.getFirst()));
                 if (isBlock) {
-                    TAG_GROUP_MASTER.put(wrap(TagType.ITEM, "forge", type), Pair.of("forge", type + "/" + keys.getFirst()));
+                    TAG_GROUP_MASTER.put(wrap(TagType.ITEM, "c", type), Pair.of("c", type + "/" + keys.getFirst()));
                 }
             }
         }
@@ -150,7 +149,7 @@ public class TagMaster {
     }
 
     private static WrappedTagKey wrap(TagType type, String modid, String path) {
-        return type == TagType.BLOCK ? new WrappedTagKey(TagKey.create(Keys.BLOCKS, ResourceLocation.fromNamespaceAndPath(modid, path)), type) : new WrappedTagKey(TagKey.create(Keys.ITEMS, ResourceLocation.fromNamespaceAndPath(modid, path)), type);
+        return type == TagType.BLOCK ? new WrappedTagKey(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(modid, path)), type) : new WrappedTagKey(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(modid, path)), type);
     }
 
     private static WrappedTagKey wrap(TagType type, String path) {
@@ -182,7 +181,7 @@ public class TagMaster {
                 throw new IllegalArgumentException("Cannot perform copy on a TagType.ITEM!");
             }
             copy = true;
-            namedItemCopy = Optional.of(TagKey.create(Keys.ITEMS, named.location()));
+            namedItemCopy = Optional.of(TagKey.create(Registries.ITEM, named.location()));
             return this;
         }
 
@@ -281,7 +280,7 @@ public class TagMaster {
                 if (resource == null)
                     throwException(block);
                 if (resource instanceof ResourceLocation) {
-                    this.tag(block).addTag(TagKey.create(Keys.BLOCKS, (ResourceLocation) resource));
+                    this.tag(block).addTag(TagKey.create(Registries.BLOCK, (ResourceLocation) resource));
                 } else if (resource instanceof Block) {
                     this.tag(block).add((Block) resource);
                 } else {
@@ -310,7 +309,7 @@ public class TagMaster {
                 if (resource == null)
                     throwException(item);
                 if (resource instanceof ResourceLocation) {
-                    this.tag(item).addTag(TagKey.create(Keys.ITEMS, (ResourceLocation) resource));
+                    this.tag(item).addTag(TagKey.create(Registries.ITEM, (ResourceLocation) resource));
                 } else if (resource instanceof Item) {
                     this.tag(item).add((Item) resource);
                 } else if (resource instanceof TagKey) {

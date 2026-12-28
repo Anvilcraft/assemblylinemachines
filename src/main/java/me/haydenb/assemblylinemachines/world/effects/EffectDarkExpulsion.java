@@ -29,6 +29,7 @@ public class EffectDarkExpulsion extends MobEffect {
 				}
 			}
 		}
+		return true;
 	}
 
 	@Override

@@ -9,7 +9,7 @@ public class ItemStirringStick extends Item {
 	final TemperatureResistance sr;
 	final boolean burnable;
 	public ItemStirringStick(TemperatureResistance sr, boolean burnable, int durability) {
-		super(new Item.Properties().defaultDurability(durability));
+		super(new Item.Properties().durability(durability));
 		this.sr = sr;
 		this.burnable = burnable;
 	}

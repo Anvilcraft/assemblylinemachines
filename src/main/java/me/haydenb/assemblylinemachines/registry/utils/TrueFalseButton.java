@@ -41,10 +41,6 @@ public class TrueFalseButton extends Button {
         }
     }
 
-    @Override
-    protected void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-    }
-
     public int[] getBlitData() {
         return new int[] { this.getX(), this.getY(), blitx, blity, width, height };
     }

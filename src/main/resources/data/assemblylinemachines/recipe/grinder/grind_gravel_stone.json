@@ -1,11 +1,11 @@
 {
-    "type": "assemblylinemachines:grinder",
-    "input": {
-        "tag": "c:stones"
-    },
-    "output": {
-        "item": "minecraft:gravel"
-    },
-    "grinds": 4,
-    "bladetype": "TITANIUM"
+	"type": "assemblylinemachines:grinder",
+	"input": {
+		"tag": "c:stones"
+	},
+	"output": {
+		"id": "minecraft:gravel"
+	},
+	"grinds": 4,
+	"bladetype": "TITANIUM"
 }

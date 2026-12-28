@@ -2,32 +2,32 @@ package me.haydenb.assemblylinemachines.crafting;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.MapCodec;
 import me.haydenb.assemblylinemachines.block.helpers.MachineBuilder.MachineBlockEntityBuilder.IMachineDataBridge;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.config.ConfigCondition;
 import me.haydenb.assemblylinemachines.registry.utils.*;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
+import me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.crafting.CraftingHelper;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.core.RegistryAccess;
 
-public class PneumaticCrafting implements Recipe<Container>, IRecipeCategoryBuilder {
+public class PneumaticCrafting implements Recipe<ContainerRecipeInput>, IRecipeCategoryBuilder {
 
     public static final RecipeType<PneumaticCrafting> PNEUMATIC_RECIPE = new RecipeType<>() {
 
@@ -58,7 +58,7 @@ public class PneumaticCrafting implements Recipe<Container>, IRecipeCategoryBuil
     }
 
     @Override
-    public boolean matches(Container inv, Level worldIn) {
+    public boolean matches(ContainerRecipeInput inv, Level worldIn) {
         if (input.test(inv.getItem(1))) {
             return !mold.equals(Items.AIR) ? mold.equals(inv.getItem(2).getItem()) : inv.getItem(2).isEmpty();
         }
@@ -66,7 +66,7 @@ public class PneumaticCrafting implements Recipe<Container>, IRecipeCategoryBuil
     }
 
     @Override
-    public ItemStack assemble(Container inv, HolderLookup.Provider access) {
+    public ItemStack assemble(ContainerRecipeInput inv, HolderLookup.Provider access) {
         if (inv instanceof IMachineDataBridge) {
             inv.getItem(1).shrink(input.getCount());
             ((IMachineDataBridge) inv).setCycles(time);
@@ -80,7 +80,7 @@ public class PneumaticCrafting implements Recipe<Container>, IRecipeCategoryBuil
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess access) {
+    public ItemStack getResultItem(HolderLookup.Provider access) {
         return output.get();
     }
 
@@ -93,8 +93,6 @@ public class PneumaticCrafting implements Recipe<Container>, IRecipeCategoryBuil
     public List<?> getJEIComponents() {
         return List.of(!mold.equals(Items.AIR) ? mold.getDefaultInstance() : ItemStack.EMPTY, input, output.get());
     }
-
-    @Override
     public ResourceLocation getId() {
         return id;
     }
@@ -111,36 +109,65 @@ public class PneumaticCrafting implements Recipe<Container>, IRecipeCategoryBuil
 
     public static class PneumaticSerializer implements RecipeSerializer<PneumaticCrafting> {
 
-        @Override
-        public PneumaticCrafting fromJson(ResourceLocation recipeId, JsonObject json) {
-            try {
-                CountIngredient input = CountIngredient.fromJson(GsonHelper.getAsJsonObject(json, "input"));
-                PredicateLazy<ItemStack> output = Utils.getItemStackWithTag(GsonHelper.getAsJsonObject(json, "output"));
-                int time = GsonHelper.getAsInt(json, "time");
-                Mold mold = GsonHelper.isValidNode(json, "mold") ? Mold.valueOf(GsonHelper.getAsString(json, "mold").toUpperCase()) : Mold.NONE;
-                Item moldItem = GsonHelper.isValidNode(json, "moldItem") ? BuiltInRegistries.ITEM.get(ResourceLocation.parse(GsonHelper.getAsString(json, "moldItem"))) : mold.item.orElse(Items.AIR);
-                return new PneumaticCrafting(recipeId, input, output, time, moldItem);
-            } catch (Exception e) {
-                e.printStackTrace();
-                return null;
+        private static final MapCodec<PneumaticCrafting> CODEC = new MapCodec<>() {
+            @Override
+            public <T> Stream<T> keys(com.mojang.serialization.DynamicOps<T> ops) {
+                return Stream.of("input", "output", "time", "mold", "moldItem").map(ops::createString);
             }
+
+            @Override
+            public <T> com.mojang.serialization.DataResult<PneumaticCrafting> decode(com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.MapLike<T> input) {
+                try {
+                    JsonObject json = new JsonObject();
+                    input.entries().forEach(e -> {
+                        String key = ops.getStringValue(e.getFirst()).result().orElse("");
+                        if (!key.isEmpty()) json.add(key, ops.convertTo(com.mojang.serialization.JsonOps.INSTANCE, e.getSecond()));
+                    });
+                    CountIngredient ing = CountIngredient.fromJson(GsonHelper.getAsJsonObject(json, "input"));
+                    PredicateLazy<ItemStack> output = Utils.getItemStackWithTag(GsonHelper.getAsJsonObject(json, "output"));
+                    int time = GsonHelper.getAsInt(json, "time");
+                    Mold mold = GsonHelper.isValidNode(json, "mold") ? Mold.valueOf(GsonHelper.getAsString(json, "mold").toUpperCase()) : Mold.NONE;
+                    Item moldItem = GsonHelper.isValidNode(json, "moldItem") ? BuiltInRegistries.ITEM.get(ResourceLocation.parse(GsonHelper.getAsString(json, "moldItem"))) : mold.item.orElse(Items.AIR);
+                    return com.mojang.serialization.DataResult.success(new PneumaticCrafting(null, ing, output, time, moldItem));
+                } catch (Exception e) {
+                    return com.mojang.serialization.DataResult.error(e::getMessage);
+                }
+            }
+
+            @Override
+            public <T> com.mojang.serialization.RecordBuilder<T> encode(PneumaticCrafting recipe, com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.RecordBuilder<T> prefix) {
+                prefix.add("time", ops.createInt(recipe.time));
+                return prefix;
+            }
+        };
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, PneumaticCrafting> STREAM_CODEC = new StreamCodec<>() {
+            @Override
+            public PneumaticCrafting decode(RegistryFriendlyByteBuf buffer) {
+                CountIngredient input = CountIngredient.fromNetwork(buffer);
+                ItemStack output = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
+                int time = buffer.readInt();
+                Item mold = BuiltInRegistries.ITEM.get(buffer.readResourceLocation());
+                return new PneumaticCrafting(null, input, PredicateLazy.of(() -> output), time, mold);
+            }
+
+            @Override
+            public void encode(RegistryFriendlyByteBuf buffer, PneumaticCrafting recipe) {
+                recipe.input.toNetwork(buffer);
+                ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.output.get());
+                buffer.writeInt(recipe.time);
+                buffer.writeResourceLocation(BuiltInRegistries.ITEM.getKey(recipe.mold));
+            }
+        };
+
+        @Override
+        public MapCodec<PneumaticCrafting> codec() {
+            return CODEC;
         }
 
         @Override
-        public PneumaticCrafting fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-            CountIngredient input = CountIngredient.fromNetwork(buffer);
-            ItemStack output = buffer.readItem();
-            int time = buffer.readInt();
-            Item mold = BuiltInRegistries.ITEM.get(buffer.readResourceLocation());
-            return new PneumaticCrafting(recipeId, input, PredicateLazy.of(() -> output), time, mold);
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf buffer, PneumaticCrafting recipe) {
-            recipe.input.toNetwork(buffer);
-            buffer.writeItem(recipe.output.get());
-            buffer.writeInt(recipe.time);
-            buffer.writeResourceLocation(BuiltInRegistries.ITEM.getKey(recipe.mold));
+        public StreamCodec<RegistryFriendlyByteBuf, PneumaticCrafting> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 
@@ -155,7 +182,7 @@ public class PneumaticCrafting implements Recipe<Container>, IRecipeCategoryBuil
         }
     }
 
-    public static class PneumaticResult implements RecipeOutput {
+    public static class PneumaticResult implements ILegacyResult {
 
         private final ResourceLocation rl;
 
@@ -190,10 +217,10 @@ public class PneumaticCrafting implements Recipe<Container>, IRecipeCategoryBuil
                 json.addProperty("mold", mold.toString().toLowerCase());
             JsonArray conditions = new JsonArray();
             if (condition != null)
-                conditions.add(CraftingHelper.serialize(condition));
+                conditions.add(ICondition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, condition).getOrThrow());
             if (json.getAsJsonObject("input").has("tag"))
-                conditions.add(CraftingHelper.serialize(new NotCondition(new TagEmptyCondition(json.getAsJsonObject("input").get("tag").getAsString()))));
-            conditions.add(CraftingHelper.serialize(new NotCondition(new TagEmptyCondition(output.getFirst().location()))));
+                conditions.add(ICondition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, new NotCondition(new TagEmptyCondition(json.getAsJsonObject("input").get("tag").getAsString()))).getOrThrow());
+            conditions.add(ICondition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, new NotCondition(new TagEmptyCondition(output.getFirst().location()))).getOrThrow());
             json.add("conditions", conditions);
         }
 
@@ -212,16 +239,6 @@ public class PneumaticCrafting implements Recipe<Container>, IRecipeCategoryBuil
         @Override
         public RecipeSerializer<?> getType() {
             return SERIALIZER;
-        }
-
-        @Override
-        public JsonObject serializeAdvancement() {
-            return null;
-        }
-
-        @Override
-        public ResourceLocation getAdvancementId() {
-            return null;
         }
     }
 }

@@ -4,6 +4,6 @@
 		"tag": "c:dusts/lapis",
 		"count": 2
 	},
-	"enchantment": "minecraft:sweeping",
+	"enchantment": "minecraft:sweeping_edge",
 	"cost": 100
 }

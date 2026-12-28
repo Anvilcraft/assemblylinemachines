@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:brain_coral"
 	},
-	"output":{
-		"item": "minecraft:brain_coral",
+	"output": {
+		"id": "minecraft:brain_coral",
 		"count": 1
 	},
 	"waterPerUnit": 750,

@@ -1,9 +1,9 @@
 {
 	"type": "assemblylinemachines:world_corruption",
-	"input":{
+	"input": {
 		"item": "minecraft:copper_ore"
 	},
-	"output":{
-		"item": "assemblylinemachines:corrupt_copper_ore"
+	"output": {
+		"id": "assemblylinemachines:corrupt_copper_ore"
 	}
 }

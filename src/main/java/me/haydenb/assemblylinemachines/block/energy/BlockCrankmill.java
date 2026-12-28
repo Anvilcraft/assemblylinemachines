@@ -122,7 +122,7 @@ public class BlockCrankmill extends BlockScreenBlockEntity<BlockCrankmill.TECran
 
 		@Override
 		public boolean isAllowedInSlot(int slot, ItemStack stack) {
-			if (CommonHooks.getBurnTime(stack, RecipeType.SMELTING) != 0) {
+			if (stack.getBurnTime(RecipeType.SMELTING) != 0) {
 				return true;
 			}
 			return false;

@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -39,8 +40,9 @@ import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput;
 
-public abstract class AbstractMachine<A extends AbstractContainerMenu> extends RandomizableContainerBlockEntity {
+public abstract class AbstractMachine<A extends AbstractContainerMenu> extends RandomizableContainerBlockEntity implements ContainerRecipeInput {
 
     protected NonNullList<ItemStack> contents;
 
@@ -88,22 +90,22 @@ public abstract class AbstractMachine<A extends AbstractContainerMenu> extends R
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        super.onDataPacket(connection, pkt, lookupProvider);
-        handleUpdateTag(pkt.getTag());
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider lookupProvider) {
+        super.onDataPacket(net, pkt, lookupProvider);
+        handleUpdateTag(pkt.getTag(), lookupProvider);
     }
 
     //Synchronizes data on world load between client and server.
     @Override
-    public CompoundTag getUpdateTag() {
-        CompoundTag tag = this.save(super.getUpdateTag());
-        this.saveAdditional(tag);
+    public CompoundTag getUpdateTag(HolderLookup.Provider lookupProvider) {
+        CompoundTag tag = super.getUpdateTag(lookupProvider);
+        this.saveAdditional(tag, lookupProvider);
         return tag;
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag) {
-        this.load(tag);
+    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider lookupProvider) {
+        this.loadAdditional(tag, lookupProvider);
     }
 
     public void sendUpdates() {
@@ -136,7 +138,7 @@ public abstract class AbstractMachine<A extends AbstractContainerMenu> extends R
         } else {
             ItemStack is = player.getMainHandItem();
             if (is.getItem().equals(Registry.getItem("key")) && is.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)) {
-                CompoundTag nbt = is.getTag();
+                CompoundTag nbt = is.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag();
                 if (nbt.getString("assemblylinemachines:lockcode").equals(secureLock)) {
                     return true;
                 }
@@ -198,33 +200,29 @@ public abstract class AbstractMachine<A extends AbstractContainerMenu> extends R
         }
     }
 
-    public final CompoundTag save(CompoundTag compound) {
-        return compound;
-    }
-
     @Override
-    protected void saveAdditional(CompoundTag compound) {
+    protected void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
         if (!this.trySaveLootTable(compound)) {
-            ContainerHelper.saveAllItems(compound, contents);
+            ContainerHelper.saveAllItems(compound, contents, pProvider);
         }
         if (secureLock != null && secureLockMaker != null) {
             compound.putUUID("assemblylinemachines:lock:slmakeruuid", secureLockMaker);
             compound.putString("assemblylinemachines:lock:slcode", secureLock);
         }
-        this.save(compound);
-        super.saveAdditional(compound);
+        super.saveAdditional(compound, pProvider);
     }
 
     @Override
-    public void load(CompoundTag compound) {
+    public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
         this.contents = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
         if (!this.tryLoadLootTable(compound)) {
-            ContainerHelper.loadAllItems(compound, contents);
+            ContainerHelper.loadAllItems(compound, contents, pProvider);
         }
         if (compound.contains("assemblylinemachines:lock:slmakeruuid") && compound.contains("assemblylinemachines:lock:slcode")) {
             secureLockMaker = compound.getUUID("assemblylinemachines:lock:slmakeruuid");
             secureLock = compound.getString("assemblylinemachines:lock:slcode");
         }
+        super.loadAdditional(compound, pProvider);
     }
 
     @Override
@@ -421,7 +419,7 @@ public abstract class AbstractMachine<A extends AbstractContainerMenu> extends R
         @Override
         public void render(GuiGraphics mx, final int mousex, final int mousey, final float partialTicks) {
             this.mx = mx;
-            super.renderBackground(mx);
+            super.renderBackground(mx, mousex, mousey, partialTicks);
             super.render(mx, mousex, mousey, partialTicks);
             super.renderTooltip(mx, mousex, mousey);
         }

@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"item": "assemblylinemachines:singularity"
 	},
-	"input_b":{
+	"input_b": {
 		"item": "assemblylinemachines:nether_star_shard"
 	},
-	"output":{
-		"item": "assemblylinemachines:miniature_black_hole"
+	"output": {
+		"id": "assemblylinemachines:miniature_black_hole"
 	},
 	"stirs": 15,
 	"fluid": "assemblylinemachines:condensed_void",

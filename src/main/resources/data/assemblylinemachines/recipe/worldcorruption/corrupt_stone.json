@@ -1,9 +1,9 @@
 {
-    "type": "assemblylinemachines:world_corruption",
-    "input": {
-        "tag": "c:stones"
-    },
-    "output": {
-        "item": "assemblylinemachines:corrupt_stone"
-    }
+	"type": "assemblylinemachines:world_corruption",
+	"input": {
+		"tag": "c:stones"
+	},
+	"output": {
+		"id": "assemblylinemachines:corrupt_stone"
+	}
 }

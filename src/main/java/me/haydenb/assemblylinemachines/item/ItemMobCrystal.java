@@ -15,7 +15,7 @@ import net.minecraft.core.registries.Registries;
 public class ItemMobCrystal extends Item {
 
     public static final LoadingCache<EntityType<?>, Integer> MOB_COLORS = CacheBuilder.newBuilder().build(CacheLoader.from((type) -> {
-        SpawnEggItem sei = DeferredSpawnEggItem.fromEntityType(type);
+        SpawnEggItem sei = SpawnEggItem.byId(type);
         return sei != null ? sei.getColor(1) : 0x7d7d7d;
     }));
 
@@ -28,7 +28,7 @@ public class ItemMobCrystal extends Item {
     @Override
     public Component getName(ItemStack stack) {
         if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)) {
-            EntityType<?> entity = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(stack.getTag().getString("assemblylinemachines:mob")));
+            EntityType<?> entity = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag().getString("assemblylinemachines:mob")));
             if (entity != null) {
                 return Component.translatable(TRANSLATION_TAG, entity.getDescription().copy().withStyle(ChatFormatting.AQUA));
             }

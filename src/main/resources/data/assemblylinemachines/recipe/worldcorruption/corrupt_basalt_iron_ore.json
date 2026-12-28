@@ -1,9 +1,9 @@
 {
 	"type": "assemblylinemachines:world_corruption",
-	"input":{
+	"input": {
 		"item": "minecraft:deepslate_iron_ore"
 	},
-	"output":{
-		"item": "assemblylinemachines:corrupt_basalt_iron_ore"
+	"output": {
+		"id": "assemblylinemachines:corrupt_basalt_iron_ore"
 	}
 }

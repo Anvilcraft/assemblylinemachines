@@ -8,7 +8,7 @@ import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
@@ -96,18 +96,12 @@ public abstract class BlockTileEntity extends Block implements EntityBlock{
 
 	public abstract InteractionResult blockRightClickClient(BlockState state, Level world, BlockPos pos, Player player);
 	@Override
-	public InteractionResult use(BlockState state, Level worldIn, BlockPos pos, Player player,
-			InteractionHand hand, BlockHitResult hit) {
-
-		if(hand.equals(InteractionHand.MAIN_HAND)) {
-			if(!worldIn.isClientSide) {
-				return blockRightClickServer(state, worldIn, pos, player);
-			}else {
-				return blockRightClickClient(state, worldIn, pos, player);
-			}
+	public InteractionResult useWithoutItem(BlockState state, Level worldIn, BlockPos pos, Player player, BlockHitResult hit) {
+		if(!worldIn.isClientSide) {
+			return blockRightClickServer(state, worldIn, pos, player);
+		}else {
+			return blockRightClickClient(state, worldIn, pos, player);
 		}
-
-		return InteractionResult.CONSUME;
 	}
 
 	@Override
@@ -143,14 +137,7 @@ public abstract class BlockTileEntity extends Block implements EntityBlock{
 			if(clazz.isInstance(te)) {
 
 				try {
-					((ServerPlayer) player).openMenu((MenuProvider) clazz.cast(te), new Consumer<FriendlyByteBuf>() {
-
-						@Override
-						public void accept(FriendlyByteBuf t) {
-							t.writeBlockPos(pos);
-
-						}
-					});
+					((ServerPlayer) player).openMenu((MenuProvider) clazz.cast(te), (RegistryFriendlyByteBuf t) -> t.writeBlockPos(pos));
 				}catch(NullPointerException e) {}
 
 			}

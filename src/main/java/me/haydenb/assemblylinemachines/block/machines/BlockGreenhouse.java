@@ -22,34 +22,64 @@ import me.haydenb.assemblylinemachines.item.ItemUpgrade;
 import me.haydenb.assemblylinemachines.item.ItemUpgrade.Upgrades;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.utils.*;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.*;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.*;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.*;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.material.*;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.phys.shapes.*;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -60,7 +90,7 @@ import net.neoforged.neoforge.common.util.Lazy;
 import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.registries.ForgeRegistries.Keys;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilities;
 
@@ -197,8 +227,8 @@ public class BlockGreenhouse extends BlockScreenBlockEntity<TEGreenhouse> {
         EMPTY(Lazy.of(() -> null)),
         DIRT(Lazy.of(() -> Ingredient.of(Blocks.DIRT, Blocks.GRASS_BLOCK, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT))),
         MYCELIUM(Lazy.of(() -> Ingredient.of(Blocks.MYCELIUM))),
-        SAND(Lazy.of(() -> Ingredient.of(TagKey.create(Keys.ITEMS, ResourceLocation.fromNamespaceAndPath("minecraft", "sand"))))),
-        SOUL_SAND(Lazy.of(() -> Ingredient.of(TagKey.create(Keys.ITEMS, ResourceLocation.fromNamespaceAndPath("minecraft", "soul_fire_base_blocks")))), Upgrades.GREENHOUSE_INTERDIM),
+        SAND(Lazy.of(() -> Ingredient.of(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("minecraft", "sand"))))),
+        SOUL_SAND(Lazy.of(() -> Ingredient.of(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("minecraft", "soul_fire_base_blocks")))), Upgrades.GREENHOUSE_INTERDIM),
         CORRUPT(Lazy.of(() -> Ingredient.of(Registry.getBlock("corrupt_dirt"), Registry.getBlock("corrupt_grass"))), Upgrades.GREENHOUSE_INTERDIM),
         END_STONE(Lazy.of(() -> Ingredient.of(Blocks.END_STONE)), Upgrades.GREENHOUSE_INTERDIM);
 
@@ -284,7 +314,7 @@ public class BlockGreenhouse extends BlockScreenBlockEntity<TEGreenhouse> {
                             currentFertilizerMultiplier = 0;
                             sendUpdates = true;
                         }
-                        GreenhouseFertilizerCrafting fertilizer = this.getLevel().getRecipeManager().getRecipeFor(GreenhouseFertilizerCrafting.FERTILIZER_RECIPE, this, this.getLevel()).orElse(null).map(RecipeHolder::value);
+                        GreenhouseFertilizerCrafting fertilizer = this.getLevel().getRecipeManager().getRecipeFor(GreenhouseFertilizerCrafting.FERTILIZER_RECIPE, this, this.getLevel()).map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
                         if (fertilizer != null) {
                             currentFertilizerRemaining = fertilizer.usesPerItem;
                             currentFertilizerMax = fertilizer.usesPerItem;
@@ -294,7 +324,7 @@ public class BlockGreenhouse extends BlockScreenBlockEntity<TEGreenhouse> {
                         }
                     }
                     if (currentFertilizerRemaining > 0 && output.isEmpty()) {
-                        GreenhouseCrafting recipe = this.getLevel().getRecipeManager().getRecipeFor(GreenhouseCrafting.GREENHOUSE_RECIPE, this, this.getLevel()).orElse(null);
+                        GreenhouseCrafting recipe = this.getLevel().getRecipeManager().getRecipeFor(GreenhouseCrafting.GREENHOUSE_RECIPE, this, this.getLevel()).map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
                         if (recipe != null) {
                             output = recipe.assemble(this, this.level.registryAccess());
                             if (!output.isEmpty()) {
@@ -393,27 +423,27 @@ public class BlockGreenhouse extends BlockScreenBlockEntity<TEGreenhouse> {
         }
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
-            tank = FluidStack.loadFluidStackFromNBT(compound.getCompound("assemblylinemachines:tank"));
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
+            tank = FluidStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:tank"));
             currentFertilizerRemaining = compound.getInt("assemblylinemachines:fertilizerremaining");
             currentFertilizerMax = compound.getInt("assemblylinemachines:fertilizermax");
             currentFertilizerMultiplier = compound.getInt("assemblylinemachines:fertilizermultiplier");
-            output = ItemStack.of(compound.getCompound("assemblylinemachines:output"));
+            output = ItemStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:output"));
             progress = compound.getFloat("assemblylinemachines:progress");
             cycles = compound.getFloat("assemblylinemachines:cycles");
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
-            compound.put("assemblylinemachines:tank", tank.writeToNBT(new CompoundTag()));
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            compound.put("assemblylinemachines:tank", tank.saveOptional(pProvider));
             compound.putInt("assemblylinemachines:fertilizerremaining", currentFertilizerRemaining);
             compound.putInt("assemblylinemachines:fertilizermax", currentFertilizerMax);
             compound.putInt("assemblylinemachines:fertilizermultiplier", currentFertilizerMultiplier);
-            compound.put("assemblylinemachines:output", output.save(new CompoundTag()));
+            compound.put("assemblylinemachines:output", output.save(pProvider));
             compound.putFloat("assemblylinemachines:progress", progress);
             compound.putFloat("assemblylinemachines:cycles", cycles);
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
     }
 

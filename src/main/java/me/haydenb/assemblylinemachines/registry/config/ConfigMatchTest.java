@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import me.haydenb.assemblylinemachines.registry.Registry;
@@ -18,7 +19,7 @@ import net.neoforged.fml.util.ObfuscationReflectionHelper;
 
 public class ConfigMatchTest extends RuleTest {
 
-	public static final Codec<ConfigMatchTest> CODEC = RecordCodecBuilder.<ConfigMatchTest>create((instance) -> {
+	public static final MapCodec<ConfigMatchTest> CODEC = RecordCodecBuilder.<ConfigMatchTest>mapCodec((instance) -> {
 		return instance.group(
 		Codec.BOOL.optionalFieldOf("enabled_on", true).forGetter((value) -> value.enableOn),
 		Codec.list(Codec.STRING).fieldOf("config_option").forGetter((value) -> value.configOptions),

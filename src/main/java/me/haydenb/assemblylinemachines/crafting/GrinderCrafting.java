@@ -2,9 +2,11 @@ package me.haydenb.assemblylinemachines.crafting;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.MapCodec;
 
 import me.haydenb.assemblylinemachines.block.helpers.MachineBuilder.MachineBlockEntityBuilder.IMachineDataBridge;
 import me.haydenb.assemblylinemachines.block.machines.BlockHandGrinder.Blade;
@@ -15,24 +17,24 @@ import me.haydenb.assemblylinemachines.registry.config.ConfigCondition;
 import me.haydenb.assemblylinemachines.registry.utils.PredicateLazy;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
+import me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.crafting.CraftingHelper;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
 import net.neoforged.neoforge.common.util.Lazy;
 import net.minecraft.core.RegistryAccess;
 
-public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilder{
+public class GrinderCrafting implements Recipe<ContainerRecipeInput>, IRecipeCategoryBuilder{
 
 
 	public static final RecipeType<GrinderCrafting> GRINDER_RECIPE = new RecipeType<>() {
@@ -64,7 +66,7 @@ public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilde
 	}
 
 	@Override
-	public boolean matches(Container inv, Level worldIn) {
+	public boolean matches(ContainerRecipeInput inv, Level worldIn) {
 
 		if(inv instanceof Inventory) {
 			if(machineReqd) {
@@ -87,7 +89,7 @@ public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilde
 	}
 
 	@Override
-	public ItemStack assemble(Container inv, HolderLookup.Provider access) {
+	public ItemStack assemble(ContainerRecipeInput inv, HolderLookup.Provider access) {
 
 		ItemStack stack = output.get().copy();
 
@@ -115,7 +117,7 @@ public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilde
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess access) {
+	public ItemStack getResultItem(HolderLookup.Provider access) {
 		return output.get();
 	}
 
@@ -134,8 +136,6 @@ public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilde
 
 		return List.of(input.get(), ing, Blade.getAllBladesAtMinTier(this.tier.tier), stacks);
 	}
-
-	@Override
 	public ResourceLocation getId() {
 		return id;
 	}
@@ -152,57 +152,71 @@ public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilde
 
 	public static class GrinderSerializer implements RecipeSerializer<GrinderCrafting>{
 
-		@Override
-		public GrinderCrafting fromJson(ResourceLocation recipeId, JsonObject json) {
-			try {
-				Lazy<Ingredient> input = Lazy.of(() -> Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "input")));
-				PredicateLazy<ItemStack> supplier = Utils.getItemStackWithTag(GsonHelper.getAsJsonObject(json, "output"));
-
-				int grinds = GsonHelper.getAsInt(json, "grinds");
-				Blade tier = Enum.valueOf(Blade.class, GsonHelper.getAsString(json, "bladetype"));
-
-				if(tier == Blade.NONE) {
-					throw new IllegalArgumentException("Blade cannot be 'NONE'.");
-				}
-				boolean machineReqd;
-				if(GsonHelper.isValidNode(json, "machine_required") && GsonHelper.getAsBoolean(json, "machine_required")) {
-					machineReqd = true;
-				}else {
-					machineReqd = false;
-				}
-
-				float chanceToDouble = GsonHelper.isValidNode(json, "chanceToDouble") ? GsonHelper.getAsFloat(json, "chanceToDouble") : 0f;
-
-				return new GrinderCrafting(recipeId, input, supplier, grinds, tier, machineReqd, chanceToDouble);
-			}catch(Exception e) {
-				e.printStackTrace();
-				return null;
+		private static final MapCodec<GrinderCrafting> CODEC = new MapCodec<>() {
+			@Override
+			public <T> Stream<T> keys(com.mojang.serialization.DynamicOps<T> ops) {
+				return Stream.of("input", "output", "grinds", "bladetype", "machine_required", "chanceToDouble").map(ops::createString);
 			}
 
+			@Override
+			public <T> com.mojang.serialization.DataResult<GrinderCrafting> decode(com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.MapLike<T> input) {
+				try {
+					JsonObject json = new JsonObject();
+					input.entries().forEach(e -> {
+						String key = ops.getStringValue(e.getFirst()).result().orElse("");
+						if (!key.isEmpty()) json.add(key, ops.convertTo(com.mojang.serialization.JsonOps.INSTANCE, e.getSecond()));
+					});
+					Lazy<Ingredient> ing = Lazy.of(() -> net.minecraft.world.item.crafting.Ingredient.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, GsonHelper.getAsJsonObject(json, "input")).getOrThrow());
+					PredicateLazy<ItemStack> supplier = Utils.getItemStackWithTag(GsonHelper.getAsJsonObject(json, "output"));
+					int grinds = GsonHelper.getAsInt(json, "grinds");
+					Blade tier = Enum.valueOf(Blade.class, GsonHelper.getAsString(json, "bladetype"));
+					boolean machineReqd = GsonHelper.isValidNode(json, "machine_required") && GsonHelper.getAsBoolean(json, "machine_required");
+					float chanceToDouble = GsonHelper.isValidNode(json, "chanceToDouble") ? GsonHelper.getAsFloat(json, "chanceToDouble") : 0f;
+					return com.mojang.serialization.DataResult.success(new GrinderCrafting(null, ing, supplier, grinds, tier, machineReqd, chanceToDouble));
+				} catch (Exception e) {
+					return com.mojang.serialization.DataResult.error(e::getMessage);
+				}
+			}
 
+			@Override
+			public <T> com.mojang.serialization.RecordBuilder<T> encode(GrinderCrafting recipe, com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.RecordBuilder<T> prefix) {
+				prefix.add("grinds", ops.createInt(recipe.grinds));
+				prefix.add("bladetype", ops.createString(recipe.tier.name()));
+				return prefix;
+			}
+		};
+
+		private static final StreamCodec<RegistryFriendlyByteBuf, GrinderCrafting> STREAM_CODEC = new StreamCodec<>() {
+			@Override
+			public GrinderCrafting decode(RegistryFriendlyByteBuf buffer) {
+				Ingredient ing = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
+				ItemStack stack = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
+				int grinds = buffer.readInt();
+				Blade tier = buffer.readEnum(Blade.class);
+				boolean machineReqd = buffer.readBoolean();
+				float chanceToDouble = buffer.readFloat();
+				return new GrinderCrafting(null, Lazy.of(() -> ing), PredicateLazy.of(() -> stack), grinds, tier, machineReqd, chanceToDouble);
+			}
+
+			@Override
+			public void encode(RegistryFriendlyByteBuf buffer, GrinderCrafting recipe) {
+				Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.input.get());
+				ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.output.get());
+				buffer.writeInt(recipe.grinds);
+				buffer.writeEnum(recipe.tier);
+				buffer.writeBoolean(recipe.machineReqd);
+				buffer.writeFloat(recipe.chanceToDouble);
+			}
+		};
+
+		@Override
+		public MapCodec<GrinderCrafting> codec() {
+			return CODEC;
 		}
 
 		@Override
-		public GrinderCrafting fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-			Ingredient input = Ingredient.fromNetwork(buffer);
-			ItemStack stack = buffer.readItem();
-			int grinds = buffer.readInt();
-			Blade tier = buffer.readEnum(Blade.class);
-			boolean machineReqd = buffer.readBoolean();
-			float chanceToDouble = buffer.readFloat();
-
-			return new GrinderCrafting(recipeId, Lazy.of(() -> input), PredicateLazy.of(() -> stack), grinds, tier, machineReqd, chanceToDouble);
-		}
-
-		@Override
-		public void toNetwork(FriendlyByteBuf buffer, GrinderCrafting recipe) {
-			recipe.input.get().toNetwork(buffer);
-			buffer.writeItem(recipe.output.get());
-			buffer.writeInt(recipe.grinds);
-			buffer.writeEnum(recipe.tier);
-			buffer.writeBoolean(recipe.machineReqd);
-			buffer.writeFloat(recipe.chanceToDouble);
-
+		public StreamCodec<RegistryFriendlyByteBuf, GrinderCrafting> streamCodec() {
+			return STREAM_CODEC;
 		}
 
 	}
@@ -211,7 +225,7 @@ public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilde
 		PASS, FAIL_NO_RECIPE, FAIL_INCORRECT_BLADE;
 	}
 
-	public static class GrinderResult implements RecipeOutput{
+	public static class GrinderResult implements ILegacyResult {
 		private final ResourceLocation rl;
 		private final Ingredient input;
 		private final TagKey<Item> outputTag;
@@ -235,7 +249,7 @@ public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilde
 
 		@Override
 		public void serializeRecipeData(JsonObject json) {
-			json.add("input", input.toJson());
+			json.add("input", Ingredient.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, input).getOrThrow());
 			if(chanceToDouble != 0f) json.addProperty("chanceToDouble", chanceToDouble);
 			json.addProperty("bladetype", bladeType.toString());
 			json.addProperty("grinds", grinds);
@@ -247,9 +261,9 @@ public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilde
 			json.add("output", outputJson);
 
 			JsonArray conditions = new JsonArray();
-			if(condition != null) conditions.add(CraftingHelper.serialize(condition));
-			if(json.getAsJsonObject("input").has("tag")) conditions.add(CraftingHelper.serialize(new NotCondition(new TagEmptyCondition(json.getAsJsonObject("input").get("tag").getAsString()))));
-			conditions.add(CraftingHelper.serialize(new NotCondition(new TagEmptyCondition(outputTag.location()))));
+			if(condition != null) conditions.add(ICondition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, condition).getOrThrow());
+			if(json.getAsJsonObject("input").has("tag")) conditions.add(ICondition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, new NotCondition(new TagEmptyCondition(json.getAsJsonObject("input").get("tag").getAsString()))).getOrThrow());
+			conditions.add(ICondition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, new NotCondition(new TagEmptyCondition(outputTag.location()))).getOrThrow());
 			json.add("conditions", conditions);
 		}
 
@@ -259,8 +273,6 @@ public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilde
 			}
 			return this;
 		}
-
-		@Override
 		public ResourceLocation getId() {
 			return rl;
 		}
@@ -268,16 +280,6 @@ public class GrinderCrafting implements Recipe<Container>, IRecipeCategoryBuilde
 		@Override
 		public RecipeSerializer<?> getType() {
 			return SERIALIZER;
-		}
-
-		@Override
-		public JsonObject serializeAdvancement() {
-			return null;
-		}
-
-		@Override
-		public ResourceLocation getAdvancementId() {
-			return null;
 		}
 
 	}

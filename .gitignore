@@ -23,6 +23,7 @@ src/generated/*
 eclipse
 run-cli
 run-srv
+run
 
 # Files from Forge MDK
 README.txt

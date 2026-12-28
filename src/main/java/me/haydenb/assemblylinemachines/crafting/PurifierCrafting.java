@@ -9,10 +9,9 @@ import me.haydenb.assemblylinemachines.item.ItemUpgrade.Upgrades;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
+import me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
@@ -20,7 +19,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.util.Lazy;
 import net.minecraft.core.RegistryAccess;
 
-public class PurifierCrafting implements Recipe<Container>, IRecipeCategoryBuilder{
+public class PurifierCrafting implements Recipe<ContainerRecipeInput>, IRecipeCategoryBuilder{
 
 
 	public static final RecipeType<PurifierCrafting> PURIFIER_RECIPE = new RecipeType<>() {
@@ -49,7 +48,7 @@ public class PurifierCrafting implements Recipe<Container>, IRecipeCategoryBuild
 		this.id = id;
 	}
 	@Override
-	public boolean matches(Container inv, Level worldIn) {
+	public boolean matches(ContainerRecipeInput inv, Level worldIn) {
 		if((parta.get().test(inv.getItem(1)) && partb.get().test(inv.getItem(2))) || (partb.get().test(inv.getItem(1)) && parta.get().test(inv.getItem(2)))) {
 			if(tobepurified.get().test(inv.getItem(3))) {
 				return true;
@@ -59,7 +58,7 @@ public class PurifierCrafting implements Recipe<Container>, IRecipeCategoryBuild
 	}
 
 	@Override
-	public ItemStack assemble(Container inv, HolderLookup.Provider access) {
+	public ItemStack assemble(ContainerRecipeInput inv, HolderLookup.Provider access) {
 		if(inv instanceof IMachineDataBridge) {
 			IMachineDataBridge data = (IMachineDataBridge) inv;
 			boolean requiresUpgrade = this.requiresUpgrade();
@@ -80,7 +79,7 @@ public class PurifierCrafting implements Recipe<Container>, IRecipeCategoryBuild
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess access) {
+	public ItemStack getResultItem(HolderLookup.Provider access) {
 		return output;
 	}
 
@@ -92,8 +91,6 @@ public class PurifierCrafting implements Recipe<Container>, IRecipeCategoryBuild
 
 		return true;
 	}
-
-	@Override
 	public ResourceLocation getId() {
 		return id;
 	}
@@ -120,44 +117,67 @@ public class PurifierCrafting implements Recipe<Container>, IRecipeCategoryBuild
 
 	public static class PurifierSerializer implements RecipeSerializer<PurifierCrafting>{
 
-		@Override
-		public PurifierCrafting fromJson(ResourceLocation recipeId, JsonObject json) {
-			try {
-				Lazy<Ingredient> ingredienta = Lazy.of(() -> Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "part_a")));
-				Lazy<Ingredient> ingredientb = Lazy.of(() -> Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "part_b")));
-				Lazy<Ingredient> tobepurified = Lazy.of(() -> Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "tobepurified")));
-
-				ItemStack output = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "output"));
-				int time = GsonHelper.getAsInt(json, "time");
-
-				return new PurifierCrafting(recipeId, ingredienta, ingredientb, tobepurified, output, time);
-			}catch(Exception e) {
-				e.printStackTrace();
-				return null;
+		private static final com.mojang.serialization.MapCodec<PurifierCrafting> CODEC = new com.mojang.serialization.MapCodec<>() {
+			@Override
+			public <T> java.util.stream.Stream<T> keys(com.mojang.serialization.DynamicOps<T> ops) {
+				return java.util.stream.Stream.of("part_a", "part_b", "tobepurified", "output", "time").map(ops::createString);
 			}
 
+			@Override
+			public <T> com.mojang.serialization.DataResult<PurifierCrafting> decode(com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.MapLike<T> input) {
+				try {
+					JsonObject json = new JsonObject();
+					input.entries().forEach(e -> {
+						String key = ops.getStringValue(e.getFirst()).result().orElse("");
+						if (!key.isEmpty()) json.add(key, ops.convertTo(com.mojang.serialization.JsonOps.INSTANCE, e.getSecond()));
+					});
+					Lazy<Ingredient> ia = Lazy.of(() -> Ingredient.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, GsonHelper.getAsJsonObject(json, "part_a")).getOrThrow());
+					Lazy<Ingredient> ib = Lazy.of(() -> Ingredient.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, GsonHelper.getAsJsonObject(json, "part_b")).getOrThrow());
+					Lazy<Ingredient> ic = Lazy.of(() -> Ingredient.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, GsonHelper.getAsJsonObject(json, "tobepurified")).getOrThrow());
+					ItemStack output = ItemStack.STRICT_CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, GsonHelper.getAsJsonObject(json, "output")).getOrThrow();
+					int time = GsonHelper.getAsInt(json, "time");
+					return com.mojang.serialization.DataResult.success(new PurifierCrafting(null, ia, ib, ic, output, time));
+				} catch (Exception e) {
+					return com.mojang.serialization.DataResult.error(e::getMessage);
+				}
+			}
 
+			@Override
+			public <T> com.mojang.serialization.RecordBuilder<T> encode(PurifierCrafting recipe, com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.RecordBuilder<T> prefix) {
+				prefix.add("time", ops.createInt(recipe.time));
+				return prefix;
+			}
+		};
+
+		private static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, PurifierCrafting> STREAM_CODEC = new net.minecraft.network.codec.StreamCodec<>() {
+			@Override
+			public PurifierCrafting decode(net.minecraft.network.RegistryFriendlyByteBuf buffer) {
+				Ingredient ia = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
+				Ingredient ib = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
+				Ingredient ic = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
+				ItemStack output = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
+				int time = buffer.readInt();
+				return new PurifierCrafting(null, Lazy.of(() -> ia), Lazy.of(() -> ib), Lazy.of(() -> ic), output, time);
+			}
+
+			@Override
+			public void encode(net.minecraft.network.RegistryFriendlyByteBuf buffer, PurifierCrafting recipe) {
+				Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.parta.get());
+				Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.partb.get());
+				Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.tobepurified.get());
+				ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.output);
+				buffer.writeInt(recipe.time);
+			}
+		};
+
+		@Override
+		public com.mojang.serialization.MapCodec<PurifierCrafting> codec() {
+			return CODEC;
 		}
 
 		@Override
-		public PurifierCrafting fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-			Ingredient inputa = Ingredient.fromNetwork(buffer);
-			Ingredient inputb = Ingredient.fromNetwork(buffer);
-			Ingredient inputc = Ingredient.fromNetwork(buffer);
-			ItemStack output = buffer.readItem();
-			int time = buffer.readInt();
-
-			return new PurifierCrafting(recipeId, Lazy.of(() -> inputa), Lazy.of(() -> inputb), Lazy.of(() -> inputc), output, time);
-		}
-
-		@Override
-		public void toNetwork(FriendlyByteBuf buffer, PurifierCrafting recipe) {
-			recipe.parta.get().toNetwork(buffer);
-			recipe.partb.get().toNetwork(buffer);
-			recipe.tobepurified.get().toNetwork(buffer);
-			buffer.writeItem(recipe.output);
-			buffer.writeInt(recipe.time);
-
+		public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, PurifierCrafting> streamCodec() {
+			return STREAM_CODEC;
 		}
 
 	}

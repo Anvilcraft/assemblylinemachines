@@ -21,6 +21,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -173,8 +174,8 @@ public class BlockCoalGenerator extends BlockScreenBlockEntity<BlockCoalGenerato
 		}
 
 		@Override
-		public void load(CompoundTag compound) {
-			super.load(compound);
+		public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+			super.loadAdditional(compound, pProvider);
 
 			genper = compound.getInt("assemblylinemachines:initgen");
 			timeremaining = compound.getInt("assemblylinemachines:remgen");
@@ -182,16 +183,16 @@ public class BlockCoalGenerator extends BlockScreenBlockEntity<BlockCoalGenerato
 		}
 
 		@Override
-		public void saveAdditional(CompoundTag compound) {
+		public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
 
 			compound.putInt("assemblylinemachines:initgen", genper);
 			compound.putInt("assemblylinemachines:remgen", timeremaining);
 			compound.putBoolean("assemblylinemachines:naphtha", naphthaActive);
-			super.saveAdditional(compound);
+			super.saveAdditional(compound, pProvider);
 		}
 		@Override
 		public boolean isAllowedInSlot(int slot, ItemStack stack) {
-			if(CommonHooks.getBurnTime(stack, RecipeType.SMELTING) != 0) {
+			if(stack.getBurnTime(RecipeType.SMELTING) != 0) {
 				return true;
 			}
 			return false;
@@ -214,7 +215,7 @@ public class BlockCoalGenerator extends BlockScreenBlockEntity<BlockCoalGenerato
 							}else {
 								naphthaActive = false;
 							}
-							int burnTime = Math.round((float) CommonHooks.getBurnTime(contents.get(0), RecipeType.SMELTING) * 2);
+							int burnTime = Math.round((float) contents.get(0).getBurnTime(RecipeType.SMELTING) * 2);
 							if(burnTime != 0) {
 								contents.get(0).shrink(1);
 								genper = Math.round(burnTime * 3f / 90f);
@@ -289,7 +290,7 @@ public class BlockCoalGenerator extends BlockScreenBlockEntity<BlockCoalGenerato
 			int y = (this.height - this.imageHeight) / 2;
 			if(mouseX >= x+74 && mouseY >= y+33 && mouseX <= x+91 && mouseY <= y+50) {
 				List<Component> tt = getTooltipFromItem(Minecraft.getInstance(), stack);
-				int burnTime = Math.round((float) CommonHooks.getBurnTime(stack, RecipeType.SMELTING) * 2);
+				int burnTime = Math.round((float) stack.getBurnTime(RecipeType.SMELTING) * 2);
 				float mul;
 				if(tsfm.naphthaActive) {
 					mul = 60f * 4;

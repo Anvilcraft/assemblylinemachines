@@ -1,16 +1,16 @@
 {
-    "type": "assemblylinemachines:purifier",
-    "part_a": {
-        "tag": "c:gravels"
-    },
-    "part_b": {
-        "tag": "minecraft:sand"
-    },
-    "tobepurified": {
-        "tag": "c:stones"
-    },
-    "output": {
-        "item": "assemblylinemachines:polished_rock"
-    },
-    "time": 300
+	"type": "assemblylinemachines:purifier",
+	"part_a": {
+		"tag": "c:gravels"
+	},
+	"part_b": {
+		"tag": "minecraft:sand"
+	},
+	"tobepurified": {
+		"tag": "c:stones"
+	},
+	"output": {
+		"id": "assemblylinemachines:polished_rock"
+	},
+	"time": 300
 }

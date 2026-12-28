@@ -1,6 +1,6 @@
 package me.haydenb.assemblylinemachines.block.misc;
 
-import java.util.function.Supplier;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 import com.mojang.authlib.GameProfile;
@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -25,14 +26,9 @@ import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.*;
 import net.minecraft.world.ticks.ScheduledTick;
-import net.neoforged.neoforge.common.IPlantable;
-import net.neoforged.neoforge.common.PlantType;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
 public class CorruptTallGrassBlock extends TallGrassBlock {
-
-	public static final PlantType CORRUPT_GRASS = PlantType.get("corrupt_grass");
-	public static final PlantType BRAIN_CACTUS = PlantType.get("brain_cactus");
 
 	public CorruptTallGrassBlock() {
 		super(Material.REPLACEABLE_PLANT.createBlockProperties().noCollission().instabreak().sound(SoundType.GRASS));
@@ -51,20 +47,10 @@ public class CorruptTallGrassBlock extends TallGrassBlock {
 		}
 	}
 
-	@Override
-	public PlantType getPlantType(BlockGetter world, BlockPos pos) {
-		return CORRUPT_GRASS;
-	}
-
 	public static class CorruptDoubleTallGrassBlock extends DoublePlantBlock implements ISpecialEntropyPlacement {
 
 		public CorruptDoubleTallGrassBlock() {
 			super(Material.REPLACEABLE_PLANT.createBlockProperties().noCollission().instabreak().sound(SoundType.GRASS));
-		}
-
-		@Override
-		public PlantType getPlantType(BlockGetter world, BlockPos pos) {
-			return CORRUPT_GRASS;
 		}
 
 		@Override
@@ -75,13 +61,8 @@ public class CorruptTallGrassBlock extends TallGrassBlock {
 
 	public static class CorruptFlowerBlock extends FlowerBlock{
 
-		public CorruptFlowerBlock(Supplier<MobEffect> pSuspiciousStewEffect, int pEffectDuration, int lightValue) {
-			super(pSuspiciousStewEffect, pEffectDuration, Material.PLANT.createBlockProperties().noCollission().instabreak().sound(SoundType.GRASS).lightLevel((state) -> lightValue));
-		}
-
-		@Override
-		public PlantType getPlantType(BlockGetter world, BlockPos pos) {
-			return CORRUPT_GRASS;
+		public CorruptFlowerBlock(Holder<MobEffect> pSuspiciousStewEffect, int pEffectDuration, int lightValue) {
+			super(pSuspiciousStewEffect, pEffectDuration / 20f, Material.PLANT.createBlockProperties().noCollission().instabreak().sound(SoundType.GRASS).lightLevel((state) -> lightValue));
 		}
 
 	}
@@ -90,7 +71,7 @@ public class CorruptTallGrassBlock extends TallGrassBlock {
 
 		public static final BooleanProperty CAP = BooleanProperty.create("cap");
 
-		private static final GameProfile BRAIN_CACTUS_PROFILE = new GameProfile(null, "Brain Cactus");
+		private static final GameProfile BRAIN_CACTUS_PROFILE = new GameProfile(UUID.nameUUIDFromBytes("Brain Cactus".getBytes()), "Brain Cactus");
 
 		private static final VoxelShape NO_CAP_SHAPE = Block.box(2, 0, 2, 14, 16, 14);
 		private static final VoxelShape CAP_SHAPE = Stream.of(
@@ -103,16 +84,6 @@ public class CorruptTallGrassBlock extends TallGrassBlock {
 		public BrainCactusBlock(Properties properties) {
 			super(properties);
 			this.registerDefaultState(this.stateDefinition.any().setValue(CactusBlock.AGE, Integer.valueOf(0)).setValue(CAP, false));
-		}
-
-		@Override
-		public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction facing, IPlantable plantable) {
-			return plantable.getPlantType(world, pos) == BRAIN_CACTUS;
-		}
-
-		@Override
-		public PlantType getPlantType(BlockGetter world, BlockPos pos) {
-			return BRAIN_CACTUS;
 		}
 
 		@Override

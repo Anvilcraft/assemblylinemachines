@@ -75,13 +75,6 @@ tasks.matching { it.name == 'prepareGameTestServerRun' }.configureEach {
     }
 }
 
-sourceSets {
-  main {
-    resources {
-      srcDirs += "src/generated/resources"
-    }
-  }
-}
 
 repositories{
     maven {

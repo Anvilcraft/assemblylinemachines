@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:chorus_flower"
 	},
-	"output":{
-		"item": "minecraft:chorus_fruit",
+	"output": {
+		"id": "minecraft:chorus_fruit",
 		"count": 1
 	},
 	"waterPerUnit": 0,

@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:grinder",
-	"input":{
+	"input": {
 		"tag": "c:rods/blaze"
 	},
-	"output":{
-		"item": "minecraft:blaze_powder",
+	"output": {
+		"id": "minecraft:blaze_powder",
 		"count": 4
 	},
 	"grinds": 7,

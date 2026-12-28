@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"tag": "c:dusts/redstone"
 	},
-	"input_b":{
+	"input_b": {
 		"tag": "c:dusts/amethyst"
 	},
-	"output":{
-		"item": "assemblylinemachines:energizing_blend",
+	"output": {
+		"id": "assemblylinemachines:energizing_blend",
 		"count": 2
 	},
 	"stirs": 7,

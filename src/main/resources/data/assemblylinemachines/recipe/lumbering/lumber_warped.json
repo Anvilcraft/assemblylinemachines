@@ -1,14 +1,14 @@
 {
 	"type": "assemblylinemachines:lumber",
-	"input":{
+	"input": {
 		"tag": "minecraft:warped_stems"
 	},
-	"output":{
-		"item": "minecraft:warped_planks",
+	"output": {
+		"id": "minecraft:warped_planks",
 		"count": 6
 	},
-	"secondaryoutput":{
-		"item": "assemblylinemachines:warped_sawdust"
+	"secondaryoutput": {
+		"id": "assemblylinemachines:warped_sawdust"
 	},
 	"opbchance": 0.25,
 	"time": 6

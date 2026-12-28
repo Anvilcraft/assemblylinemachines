@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"tag": "assemblylinemachines:spores_plantable"
 	},
-	"input_b":{
+	"input_b": {
 		"item": "assemblylinemachines:spores"
 	},
-	"output":{
-		"item": "minecraft:mycelium"
+	"output": {
+		"id": "minecraft:mycelium"
 	},
 	"stirs": 5,
 	"fluid": "minecraft:water",

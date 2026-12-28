@@ -1,11 +1,7 @@
 package me.haydenb.assemblylinemachines.registry.datagen;
 
-import java.io.File;
 import java.io.PrintWriter;
-import java.nio.file.Path;
 import java.util.*;
-import org.apache.commons.compress.utils.FileNameUtils;
-import com.google.common.collect.Lists;
 import com.google.gson.JsonObject;
 import me.haydenb.assemblylinemachines.AssemblyLineMachines;
 import me.haydenb.assemblylinemachines.item.ItemDowsingRod;
@@ -25,24 +21,21 @@ public class ItemModelGenerator extends ItemModelProvider {
 
     private final PrintWriter writer;
 
-    private final Collection<Path> inputs;
-
-    public ItemModelGenerator(GatherDataEvent event, PrintWriter writer, Collection<Path> inputs) {
+    public ItemModelGenerator(GatherDataEvent event, PrintWriter writer) {
         super(event.getGenerator().getPackOutput(), AssemblyLineMachines.MODID, event.getExistingFileHelper());
         this.writer = writer;
-        this.inputs = inputs;
         event.getGenerator().addProvider(true, this);
     }
 
     @Override
     protected void registerModels() {
         writer.println("[ITEM MODELS - INFO]: Starting item model generation...");
-        List<File> files = new ArrayList<>();
-        for (Path p : inputs) {
-            File f = new File(p.toString() + "/assets/" + AssemblyLineMachines.MODID + "/models/item/");
-            files.addAll(Lists.newArrayList(f.listFiles()));
-        }
-        List<String> exclude = Lists.transform(files, (f) -> FileNameUtils.getBaseName(f.getPath()));
+        List<String> exclude = Registry.getAllItems().stream()
+            .map(item -> BuiltInRegistries.ITEM.getKey(item).getPath())
+            .filter(name -> existingFileHelper.exists(
+                ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "item/" + name),
+                net.minecraft.server.packs.PackType.CLIENT_RESOURCES, ".json", "models"))
+            .collect(java.util.stream.Collectors.toList());
         //BLOCK, HANDHELD, OTHER
         int[] stats = new int[8];
         for (Item item : Registry.getAllItems()) {
@@ -65,7 +58,7 @@ public class ItemModelGenerator extends ItemModelProvider {
                     this.simple(name, "item/handheld");
                     stats[2]++;
                 } else if (item instanceof BucketItem bucket) {
-                    this.bucket(name, BuiltInRegistries.FLUID.getKey(bucket.getFluid()));
+                    this.bucket(name, BuiltInRegistries.FLUID.getKey(bucket.content));
                     stats[3]++;
                 } else if (item instanceof SpawnEggItem) {
                     super.withExistingParent(name, "item/template_spawn_egg");
@@ -101,10 +94,10 @@ public class ItemModelGenerator extends ItemModelProvider {
     private void bucket(String bucketItem, ResourceLocation fluid) {
         class BucketLoader extends CustomLoaderBuilder<ItemModelBuilder> {
 
-            private static final ResourceLocation BUCKET_LOADER = ResourceLocation.fromNamespaceAndPath("forge", "fluid_container");
+            private static final ResourceLocation BUCKET_LOADER = ResourceLocation.fromNamespaceAndPath("neoforge", "fluid_container");
 
             protected BucketLoader(ItemModelBuilder parent, ExistingFileHelper existingFileHelper) {
-                super(BUCKET_LOADER, parent, existingFileHelper);
+                super(BUCKET_LOADER, parent, existingFileHelper, false);
             }
 
             @Override
@@ -114,7 +107,7 @@ public class ItemModelGenerator extends ItemModelProvider {
                 return json;
             }
         }
-        super.withExistingParent(bucketItem, ResourceLocation.fromNamespaceAndPath("forge", "item/default")).texture("base", ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "item/bucket/base")).texture("fluid", ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "item/bucket/fluid")).customLoader((mb, fh) -> new BucketLoader(mb, fh));
+        super.withExistingParent(bucketItem, ResourceLocation.fromNamespaceAndPath("neoforge", "item/default")).texture("base", ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "item/bucket/base")).texture("fluid", ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "item/bucket/fluid")).customLoader((mb, fh) -> new BucketLoader(mb, fh));
     }
 
     private void toolWithAbility(String name) {

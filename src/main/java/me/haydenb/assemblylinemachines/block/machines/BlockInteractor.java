@@ -26,6 +26,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -251,7 +253,7 @@ public class BlockInteractor extends BlockScreenBlockEntity<BlockInteractor.TEIn
 									if(bbProg >= 1f) {
 										this.getLevel().destroyBlock(offsetPos, true, fp);
 										this.getLevel().destroyBlockProgress(-1, offsetPos, -1);
-										stack.hurtAndBreak(1, fp, (p_220038_0_) -> {p_220038_0_.onEquippedItemBroken(EquipmentSlot.MAINHAND);});
+										stack.hurtAndBreak(1, fp, EquipmentSlot.MAINHAND);
 										bbProg = 0f;
 									}else {
 										this.getLevel().destroyBlockProgress(-1, offsetPos, (int) Math.floor(bbProg * 10f));
@@ -276,12 +278,14 @@ public class BlockInteractor extends BlockScreenBlockEntity<BlockInteractor.TEIn
 										float amt = 0.5f;
 
 										if(!stack.isEmpty()) {
-											for(AttributeModifier am : stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE)) {
-												amt += am.getAmount();
+											for(ItemAttributeModifiers.Entry entry : stack.getAttributeModifiers().modifiers()) {
+												if(entry.attribute().value() == Attributes.ATTACK_DAMAGE && entry.slot().test(EquipmentSlot.MAINHAND)) {
+													amt += (float) entry.modifier().amount();
+												}
 											}
 										}
 										le.hurt(level.damageSources().mobAttack(fp), amt);
-										stack.hurtAndBreak(1, fp, (p_220038_0_) -> {p_220038_0_.onEquippedItemBroken(EquipmentSlot.MAINHAND);});
+										stack.hurtAndBreak(1, fp, EquipmentSlot.MAINHAND);
 									}
 
 								}
@@ -296,8 +300,8 @@ public class BlockInteractor extends BlockScreenBlockEntity<BlockInteractor.TEIn
 		}
 
 		@Override
-		public void load(CompoundTag compound) {
-			super.load(compound);
+		public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+			super.loadAdditional(compound, pProvider);
 
 			nTimer = compound.getInt("assemblylinemachines:ntimer");
 			mode = compound.getInt("assemblylinemachines:mode");
@@ -310,7 +314,7 @@ public class BlockInteractor extends BlockScreenBlockEntity<BlockInteractor.TEIn
 		}
 
 		@Override
-		public void saveAdditional(CompoundTag compound) {
+		public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
 			compound.putInt("assemblylinemachines:ntimer", nTimer);
 			compound.putInt("assemblylinemachines:mode", mode);
 
@@ -319,7 +323,7 @@ public class BlockInteractor extends BlockScreenBlockEntity<BlockInteractor.TEIn
 			}
 
 			compound.putBoolean("assemblylinemachines:ordered", ordered);
-			super.saveAdditional(compound);
+			super.saveAdditional(compound, pProvider);
 		}
 
 		@Override

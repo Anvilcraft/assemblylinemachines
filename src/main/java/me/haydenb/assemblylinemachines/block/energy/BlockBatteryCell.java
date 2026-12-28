@@ -21,14 +21,17 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -39,6 +42,8 @@ import net.minecraft.world.phys.shapes.*;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import com.modporter.generated.assemblylinemachines.compat.Capability;
+import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilities;
+import com.modporter.generated.assemblylinemachines.compat.LegacyBlockEntityCapabilityQueries;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
 import java.util.function.Consumer;
@@ -104,15 +109,15 @@ public class BlockBatteryCell extends BlockScreenBlockEntity<BlockBatteryCell.TE
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
-        if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)) {
-            CompoundTag nbt = stack.getTag();
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        if (stack.has(DataComponents.CUSTOM_DATA)) {
+            CompoundTag nbt = stack.get(DataComponents.CUSTOM_DATA).copyTag();
             if (nbt.contains("assemblylinemachines:stored"))
                 tooltip.add(1, Component.literal("This Cell has " + FormattingHelper.formatToSuffix(nbt.getInt("assemblylinemachines:stored")) + " FE stored.").withStyle(ChatFormatting.GREEN));
             if (nbt.contains("assemblylinemachines:creative"))
                 tooltip.add(1, Component.literal("This Cell is modified to be creative.").withStyle(ChatFormatting.DARK_PURPLE));
         }
-        super.appendHoverText(stack, level, tooltip, flag);
+        super.appendHoverText(stack, context, tooltip, flag);
     }
 
     public static enum BatteryCellStats {
@@ -157,7 +162,7 @@ public class BlockBatteryCell extends BlockScreenBlockEntity<BlockBatteryCell.TE
 
         @Override
         public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-            if (cap != Capabilities.ENERGY || side == getBlockState().getValue(HorizontalDirectionalBlock.FACING)) {
+            if (cap != LegacyCapabilities.ENERGY || side == getBlockState().getValue(HorizontalDirectionalBlock.FACING)) {
                 return LazyOptional.empty();
             }
             return super.getCapability(cap, side);
@@ -166,8 +171,8 @@ public class BlockBatteryCell extends BlockScreenBlockEntity<BlockBatteryCell.TE
         private HashMap<Direction, IEnergyStorage> caps = new HashMap<>();
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
             if (compound.contains("assemblylinemachines:fptout")) {
                 fept = compound.getInt("assemblylinemachines:fptout");
             }
@@ -178,12 +183,12 @@ public class BlockBatteryCell extends BlockScreenBlockEntity<BlockBatteryCell.TE
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             compound.putInt("assemblylinemachines:fptout", fept);
             compound.putBoolean("assemblylinemachines:in", autoIn);
             if (creative)
                 compound.putBoolean("assemblylinemachines:creative", creative);
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         public void tick() {
@@ -195,7 +200,7 @@ public class BlockBatteryCell extends BlockScreenBlockEntity<BlockBatteryCell.TE
                         if (storage == null) {
                             BlockEntity te = this.getLevel().getBlockEntity(this.getBlockPos().relative(d));
                             if (te != null) {
-                                LazyOptional<IEnergyStorage> lazy = te.getCapability(Capabilities.ENERGY, d.getOpposite());
+                                LazyOptional<IEnergyStorage> lazy = LegacyBlockEntityCapabilityQueries.get(te, LegacyCapabilities.ENERGY, d.getOpposite());
                                 storage = lazy.orElse(null);
                                 if (storage != null) {
                                     lazy.addListener(new Consumer<LazyOptional<IEnergyStorage>>() {
@@ -210,7 +215,7 @@ public class BlockBatteryCell extends BlockScreenBlockEntity<BlockBatteryCell.TE
                             }
                         }
                         if (storage != null) {
-                            LazyOptional<IEnergyStorage> schX = this.getCapability(Capabilities.ENERGY, d);
+                            LazyOptional<IEnergyStorage> schX = this.getCapability(LegacyCapabilities.ENERGY, d);
                             IEnergyStorage sch = schX.orElse(null);
                             if (sch != null) {
                                 if (!autoIn) {

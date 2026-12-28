@@ -59,6 +59,7 @@ public class EffectEntropyPoisoning extends MobEffect {
 				}
 			}
 		}
+		return true;
 	}
 
 	@Override

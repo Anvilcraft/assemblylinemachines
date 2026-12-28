@@ -1,32 +1,33 @@
 package me.haydenb.assemblylinemachines.crafting;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.MapCodec;
 
 import me.haydenb.assemblylinemachines.block.helpers.MachineBuilder.MachineBlockEntityBuilder.IMachineDataBridge;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import me.haydenb.assemblylinemachines.registry.config.ConfigCondition;
 import me.haydenb.assemblylinemachines.registry.utils.*;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
+import me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.crafting.CraftingHelper;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.NotCondition;
 import net.neoforged.neoforge.common.conditions.TagEmptyCondition;
-import net.minecraft.core.RegistryAccess;
 
-public class AlloyingCrafting implements Recipe<Container>, IRecipeCategoryBuilder{
+public class AlloyingCrafting implements Recipe<ContainerRecipeInput>, IRecipeCategoryBuilder{
 
 
 	public static final RecipeType<AlloyingCrafting> ALLOYING_RECIPE = new RecipeType<>() {
@@ -54,12 +55,12 @@ public class AlloyingCrafting implements Recipe<Container>, IRecipeCategoryBuild
 		this.id = id;
 	}
 	@Override
-	public boolean matches(Container inv, Level worldIn) {
+	public boolean matches(ContainerRecipeInput inv, Level worldIn) {
 		return ((parta.test(inv.getItem(1)) && partb.test(inv.getItem(2))) || (partb.test(inv.getItem(1)) && parta.test(inv.getItem(2))));
 	}
 
 	@Override
-	public ItemStack assemble(Container inv, HolderLookup.Provider access) {
+	public ItemStack assemble(ContainerRecipeInput inv, HolderLookup.Provider access) {
 
 		if(inv instanceof IMachineDataBridge) {
 			int shra = 0;
@@ -87,11 +88,9 @@ public class AlloyingCrafting implements Recipe<Container>, IRecipeCategoryBuild
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess access) {
+	public ItemStack getResultItem(HolderLookup.Provider access) {
 		return output.get();
 	}
-
-	@Override
 	public ResourceLocation getId() {
 		return id;
 	}
@@ -122,46 +121,68 @@ public class AlloyingCrafting implements Recipe<Container>, IRecipeCategoryBuild
 
 	public static class AlloyingSerializer implements RecipeSerializer<AlloyingCrafting>{
 
-		@Override
-		public AlloyingCrafting fromJson(ResourceLocation recipeId, JsonObject json) {
-			try {
-				CountIngredient ingredienta = CountIngredient.fromJson(GsonHelper.getAsJsonObject(json, "part_a"));
-				CountIngredient ingredientb = CountIngredient.fromJson(GsonHelper.getAsJsonObject(json, "part_b"));
-				PredicateLazy<ItemStack> output = Utils.getItemStackWithTag(GsonHelper.getAsJsonObject(json, "output"));
-
-				int time = GsonHelper.getAsInt(json, "time");
-
-				return new AlloyingCrafting(recipeId, ingredienta, ingredientb, output, time);
-			}catch(Exception e) {
-				e.printStackTrace();
-				return null;
+		private static final MapCodec<AlloyingCrafting> CODEC = new MapCodec<>() {
+			@Override
+			public <T> Stream<T> keys(com.mojang.serialization.DynamicOps<T> ops) {
+				return Stream.of("part_a", "part_b", "output", "time").map(ops::createString);
 			}
 
+			@Override
+			public <T> com.mojang.serialization.DataResult<AlloyingCrafting> decode(com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.MapLike<T> input) {
+				try {
+					JsonObject json = new JsonObject();
+					input.entries().forEach(e -> {
+						String key = ops.getStringValue(e.getFirst()).result().orElse("");
+						if (!key.isEmpty()) json.add(key, ops.convertTo(com.mojang.serialization.JsonOps.INSTANCE, e.getSecond()));
+					});
+					CountIngredient ingredienta = CountIngredient.fromJson(GsonHelper.getAsJsonObject(json, "part_a"));
+					CountIngredient ingredientb = CountIngredient.fromJson(GsonHelper.getAsJsonObject(json, "part_b"));
+					PredicateLazy<ItemStack> output = Utils.getItemStackWithTag(GsonHelper.getAsJsonObject(json, "output"));
+					int time = GsonHelper.getAsInt(json, "time");
+					return com.mojang.serialization.DataResult.success(new AlloyingCrafting(null, ingredienta, ingredientb, output, time));
+				} catch (Exception e) {
+					return com.mojang.serialization.DataResult.error(e::getMessage);
+				}
+			}
 
+			@Override
+			public <T> com.mojang.serialization.RecordBuilder<T> encode(AlloyingCrafting recipe, com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.RecordBuilder<T> prefix) {
+				prefix.add("time", ops.createInt(recipe.time));
+				return prefix;
+			}
+		};
+
+		private static final StreamCodec<RegistryFriendlyByteBuf, AlloyingCrafting> STREAM_CODEC = new StreamCodec<>() {
+			@Override
+			public AlloyingCrafting decode(RegistryFriendlyByteBuf buffer) {
+				CountIngredient inputa = CountIngredient.fromNetwork(buffer);
+				CountIngredient inputb = CountIngredient.fromNetwork(buffer);
+				ItemStack output = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
+				int time = buffer.readInt();
+				return new AlloyingCrafting(null, inputa, inputb, PredicateLazy.of(() -> output), time);
+			}
+
+			@Override
+			public void encode(RegistryFriendlyByteBuf buffer, AlloyingCrafting recipe) {
+				recipe.parta.toNetwork(buffer);
+				recipe.partb.toNetwork(buffer);
+				ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, recipe.output.get());
+				buffer.writeInt(recipe.time);
+			}
+		};
+
+		@Override
+		public MapCodec<AlloyingCrafting> codec() {
+			return CODEC;
 		}
 
 		@Override
-		public AlloyingCrafting fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-			CountIngredient inputa = CountIngredient.fromNetwork(buffer);
-			CountIngredient inputb = CountIngredient.fromNetwork(buffer);
-			ItemStack output = buffer.readItem();
-			int time = buffer.readInt();
-
-			return new AlloyingCrafting(recipeId, inputa, inputb, PredicateLazy.of(() -> output), time);
+		public StreamCodec<RegistryFriendlyByteBuf, AlloyingCrafting> streamCodec() {
+			return STREAM_CODEC;
 		}
-
-		@Override
-		public void toNetwork(FriendlyByteBuf buffer, AlloyingCrafting recipe) {
-			recipe.parta.toNetwork(buffer);
-			recipe.partb.toNetwork(buffer);
-			buffer.writeItem(recipe.output.get());
-			buffer.writeInt(recipe.time);
-
-		}
-
 	}
 
-	public static class AlloyResult implements RecipeOutput{
+	public static class AlloyResult implements ILegacyResult {
 		private final ResourceLocation rl;
 		private final CountIngredient inputa;
 		private final CountIngredient inputb;
@@ -187,10 +208,10 @@ public class AlloyingCrafting implements Recipe<Container>, IRecipeCategoryBuild
 			json.add("output", outputJson);
 
 			JsonArray conditions = new JsonArray();
-			if(condition != null) conditions.add(CraftingHelper.serialize(condition));
-			if(json.getAsJsonObject("part_a").has("tag")) conditions.add(CraftingHelper.serialize(new NotCondition(new TagEmptyCondition(json.getAsJsonObject("part_a").get("tag").getAsString()))));
-			if(json.getAsJsonObject("part_b").has("tag")) conditions.add(CraftingHelper.serialize(new NotCondition(new TagEmptyCondition(json.getAsJsonObject("part_b").get("tag").getAsString()))));
-			conditions.add(CraftingHelper.serialize(new NotCondition(new TagEmptyCondition(output.getFirst().location()))));
+			if(condition != null) conditions.add(ICondition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, condition).getOrThrow());
+			if(json.getAsJsonObject("part_a").has("tag")) conditions.add(ICondition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, new NotCondition(new TagEmptyCondition(json.getAsJsonObject("part_a").get("tag").getAsString()))).getOrThrow());
+			if(json.getAsJsonObject("part_b").has("tag")) conditions.add(ICondition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, new NotCondition(new TagEmptyCondition(json.getAsJsonObject("part_b").get("tag").getAsString()))).getOrThrow());
+			conditions.add(ICondition.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, new NotCondition(new TagEmptyCondition(output.getFirst().location()))).getOrThrow());
 			json.add("conditions", conditions);
 		}
 
@@ -200,7 +221,6 @@ public class AlloyingCrafting implements Recipe<Container>, IRecipeCategoryBuild
 			}
 			return this;
 		}
-
 		@Override
 		public ResourceLocation getId() {
 			return rl;
@@ -209,16 +229,6 @@ public class AlloyingCrafting implements Recipe<Container>, IRecipeCategoryBuild
 		@Override
 		public RecipeSerializer<?> getType() {
 			return SERIALIZER;
-		}
-
-		@Override
-		public JsonObject serializeAdvancement() {
-			return null;
-		}
-
-		@Override
-		public ResourceLocation getAdvancementId() {
-			return null;
 		}
 	}
 }

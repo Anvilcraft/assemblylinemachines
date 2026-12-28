@@ -3,16 +3,23 @@ package me.haydenb.assemblylinemachines.block.fluids;
 import java.util.Iterator;
 import me.haydenb.assemblylinemachines.AssemblyLineMachines;
 import me.haydenb.assemblylinemachines.registry.config.ALMConfig;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.Level.ExplosionInteraction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
-import net.neoforged.neoforge.registries.ForgeRegistries.Keys;
 
 public class FluidGasLike extends SplitFluid {
 
@@ -31,7 +38,7 @@ public class FluidGasLike extends SplitFluid {
             Iterator<BlockPos> iter = BlockPos.betweenClosedStream(pos.offset(-3, -1, -3).north().west(), pos.offset(3, 1, 3)).iterator();
             while (iter.hasNext()) {
                 BlockPos cor = iter.next();
-                if (world.getBlockState(cor).is(TagKey.create(Keys.BLOCKS, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "gas_flammable")))) {
+                if (world.getBlockState(cor).is(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "gas_flammable")))) {
                     if (world.getRandom().nextInt(3) == 0) {
                         world.explode(null, cor.getX(), cor.getY() + 1, cor.getZ(), breakAndBreakConnected(world, state, cor), true, ExplosionInteraction.BLOCK);
                     }

@@ -1,15 +1,15 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:spruce_sapling"
 	},
-	"output":{
-		"item": "minecraft:spruce_log",
+	"output": {
+		"id": "minecraft:spruce_log",
 		"count": 5
 	},
 	"waterPerUnit": 150,
-	"baseAdditionalChance": 0.10,
-	"upgradeAdditionalChance": 0.20,
+	"baseAdditionalChance": 0.1,
+	"upgradeAdditionalChance": 0.2,
 	"maxAdditional": 4,
 	"additionalScaling": "pure_random",
 	"time": 3,

@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -154,8 +155,8 @@ public class BlockFluidRouter extends BlockScreenBlockEntity<BlockFluidRouter.TE
         }
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
             if (compound.contains("assemblylinemachines:fluidl")) {
                 fluidL = BuiltInRegistries.FLUID.get(ResourceLocation.parse(compound.getString("assemblylinemachines:fluidl")));
             }
@@ -163,18 +164,16 @@ public class BlockFluidRouter extends BlockScreenBlockEntity<BlockFluidRouter.TE
                 fluidR = BuiltInRegistries.FLUID.get(ResourceLocation.parse(compound.getString("assemblylinemachines:fluidr")));
             }
             if (compound.contains("assemblylinemachines:tank")) {
-                tank = FluidStack.loadFluidStackFromNBT(compound.getCompound("assemblylinemachines:tank"));
+                tank = FluidStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:tank"));
             }
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             compound.putString("assemblylinemachines:fluidl", BuiltInRegistries.FLUID.getKey(fluidL).toString());
             compound.putString("assemblylinemachines:fluidr", BuiltInRegistries.FLUID.getKey(fluidR).toString());
-            CompoundTag sub = new CompoundTag();
-            tank.writeToNBT(sub);
-            compound.put("assemblylinemachines:tank", sub);
-            super.saveAdditional(compound);
+            compound.put("assemblylinemachines:tank", tank.saveOptional(pProvider));
+            super.saveAdditional(compound, pProvider);
         }
 
         public <T> LazyOptional<T> getCapability(Capability<T> cap) {

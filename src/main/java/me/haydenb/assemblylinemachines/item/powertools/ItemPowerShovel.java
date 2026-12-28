@@ -23,19 +23,18 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 
 public class ItemPowerShovel extends ShovelItem implements IToolWithCharge {
 
 	private final IToolWithCharge.PowerToolType ptt;
 
 	public ItemPowerShovel(ItemTiers ptt, Properties properties) {
-		super(ptt.getItemTier(), 0, -1.3f, properties);
+		super(ptt.getItemTier(), properties.attributes(DiggerItem.createAttributes(ptt.getItemTier(), 0.0f, -1.3f)));
 		this.ptt = ptt.getPowerToolType();
 	}
 
 	@Override
-	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
+	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<Item> onBroken) {
 		ItemStack resStack = damageItem(stack, amount);
 		return resStack == null ? super.damageItem(stack, amount, entity, onBroken) : super.damageItem(resStack, 0, entity, onBroken);
 	}
@@ -77,16 +76,11 @@ public class ItemPowerShovel extends ShovelItem implements IToolWithCharge {
 					world.destroyBlock(posx, false);
 				}
 			}
-			stack.hurtAndBreak(cost, player, (p_220038_0_) -> {p_220038_0_.onEquippedItemBroken(EquipmentSlot.MAINHAND);});
+			stack.hurtAndBreak(cost, player, EquipmentSlot.MAINHAND);
 			return true;
 		}
 		return super.mineBlock(stack, world, state, pos, player);
 
-	}
-
-	@Override
-	public ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag nbt) {
-		return this.defaultInitCapabilities(stack, nbt);
 	}
 
 	@Override
@@ -103,13 +97,13 @@ public class ItemPowerShovel extends ShovelItem implements IToolWithCharge {
 
 	@Override
 	public boolean isBarVisible(ItemStack stack) {
-		if(!stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) || stack.getTag().getInt(ptt.keyName) == 0) return super.isBarVisible(stack);
-		return stack.getTag().getInt(ptt.keyName) != this.getMaxPower(stack);
+		if(!stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) || stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag().getInt(ptt.keyName) == 0) return super.isBarVisible(stack);
+		return stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag().getInt(ptt.keyName) != this.getMaxPower(stack);
 	}
 
 	@Override
 	public int getBarColor(ItemStack stack) {
-		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
 		int dmg = compound.getInt(ptt.keyName);
 		if(dmg == 0) {
 			return super.getBarColor(stack);
@@ -122,7 +116,7 @@ public class ItemPowerShovel extends ShovelItem implements IToolWithCharge {
 
 	@Override
 	public int getBarWidth(ItemStack stack) {
-		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
 		int dmg = compound.getInt(ptt.keyName);
 		return dmg == 0 ? super.getBarWidth(stack) : Math.round(((float)dmg/ (float) getMaxPower(stack)) * 13.0f);
 	}

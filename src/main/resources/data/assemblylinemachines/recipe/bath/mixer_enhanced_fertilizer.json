@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"item": "assemblylinemachines:fertilizer"
 	},
-	"input_b":{
+	"input_b": {
 		"item": "assemblylinemachines:crimson_sawdust"
 	},
-	"output":{
-		"item": "assemblylinemachines:enhanced_fertilizer"
+	"output": {
+		"id": "assemblylinemachines:enhanced_fertilizer"
 	},
 	"stirs": 7,
 	"fluid": "minecraft:lava",

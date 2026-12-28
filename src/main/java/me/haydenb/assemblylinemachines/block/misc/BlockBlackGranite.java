@@ -67,7 +67,7 @@ public class BlockBlackGranite extends Block implements TOPProvider{
 		if(state.getValue(NATURAL_GRANITE)) {
 			ItemStack item = player.getMainHandItem();
 			if(item != ItemStack.EMPTY && item.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)) {
-				CompoundTag compound = item.getTag();
+				CompoundTag compound = item.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag();
 				if(compound.getBoolean("assemblylinemachines:canbreakblackgranite")) {
 					return true;
 				}

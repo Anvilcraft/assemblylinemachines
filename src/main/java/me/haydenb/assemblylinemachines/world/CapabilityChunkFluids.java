@@ -1,97 +1,59 @@
 package me.haydenb.assemblylinemachines.world;
 
-import java.util.concurrent.TimeUnit;
-import com.google.common.cache.*;
 import me.haydenb.assemblylinemachines.AssemblyLineMachines;
 import me.haydenb.assemblylinemachines.crafting.FluidInGroundRecipe;
-import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.*;
-import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
-import net.neoforged.neoforge.event.AttachCapabilitiesEvent;
-import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.attachment.IAttachmentHolder;
+import net.neoforged.neoforge.attachment.IAttachmentSerializer;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
+import org.jetbrains.annotations.Nullable;
 
-@EventBusSubscriber(modid = AssemblyLineMachines.MODID)
 public class CapabilityChunkFluids {
 
-    public static final Capability<IChunkFluidCapability> CHUNK_FLUID_CAPABILITY = CapabilityManager.get(new CapabilityToken<>() {
-    });
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, AssemblyLineMachines.MODID);
 
-    private static final LoadingCache<LevelChunk, LazyOptional<IChunkFluidCapability>> CACHED_FLUID_CHUNK_LAZIES = CacheBuilder.newBuilder().expireAfterWrite(15, TimeUnit.MINUTES).build(CacheLoader.from((chunk) -> chunk.getCapability(CHUNK_FLUID_CAPABILITY, null)));
+    public static final net.neoforged.neoforge.registries.DeferredHolder<AttachmentType<?>, AttachmentType<ChunkFluidCapability>> CHUNK_FLUID =
+            ATTACHMENT_TYPES.register("chunk_fluid", () ->
+                    AttachmentType.builder((holder) -> new ChunkFluidCapability((LevelChunk) holder))
+                            .serialize(new IAttachmentSerializer<CompoundTag, ChunkFluidCapability>() {
+                                @Override
+                                public ChunkFluidCapability read(IAttachmentHolder holder, CompoundTag tag, HolderLookup.Provider provider) {
+                                    ChunkFluidCapability cap = new ChunkFluidCapability((LevelChunk) holder);
+                                    cap.load(tag, provider);
+                                    return cap;
+                                }
+
+                                @Override
+                                public @Nullable CompoundTag write(ChunkFluidCapability attachment, HolderLookup.Provider provider) {
+                                    return attachment.save(provider);
+                                }
+                            })
+                            .build());
 
     public static LazyOptional<IChunkFluidCapability> getChunkFluidCapability(LevelChunk chunk) {
-        return CACHED_FLUID_CHUNK_LAZIES.getUnchecked(chunk);
-    }
-
-    @SubscribeEvent
-    public static void registerFluidManagerCapability(RegisterCapabilitiesEvent event) {
-        event.register(IChunkFluidCapability.class);
-    }
-
-    @SubscribeEvent
-    public static void attachFluidManagerCapability(AttachCapabilitiesEvent<LevelChunk> event) {
-        ChunkFluidCapability chunkFluid = new ChunkFluidCapability(event.getObject());
-        LazyOptional<IChunkFluidCapability> lazyChunkFluid = LazyOptional.of(() -> chunkFluid);
-        lazyChunkFluid.addListener((lo) -> CACHED_FLUID_CHUNK_LAZIES.invalidate(event.getObject()));
-        ICapabilitySerializable<CompoundTag> serializableProvider = new ICapabilitySerializable<>() {
-
-            @Override
-            public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-                if (cap == CapabilityChunkFluids.CHUNK_FLUID_CAPABILITY) {
-                    return lazyChunkFluid.cast();
-                }
-                return LazyOptional.empty();
-            }
-
-            @Override
-            public CompoundTag serializeNBT() {
-                return chunkFluid.save();
-            }
-
-            @Override
-            public void deserializeNBT(CompoundTag nbt) {
-                chunkFluid.load(nbt);
-            }
-        };
-        event.addCapability(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "chunk_fluid"), serializableProvider);
+        return LazyOptional.of(() -> chunk.getData(CHUNK_FLUID.get()));
     }
 
     public static interface IChunkFluidCapability {
 
-        /**
-         * @return The type of fluid stored within the chunk, or Fluids.EMPTY if this chunk has no reservoir.
-         */
         public Fluid getChunkFluid();
 
-        /**
-         * This method will extract some amount of whatever fluid is stored within the chunk.
-         * @param maxDrainAmount The maximum amount of fluid to drain.
-         * @param simulate If true, the fluid will not be drained from the chunk.
-         * @return The FluidStack of the amount successfully extracted. Will be FluidStack.EMPTY if nothing could be extracted.
-         */
         public FluidStack drain(int maxDrainAmount, boolean simulate);
 
-        /**
-         * @return The amount of contained fluid within the chunk's reservoir.
-         */
         public int getFluidAmount();
 
-        /**
-         * @return The display name of the stored fluid.
-         */
         public Component getDisplayName();
 
-        /**
-         * Sets the fluid in the chunk to the given fluid. Also overrides any existing fluid.
-         * @param stack The fluid to place within the chunk.
-         */
         public void setFluid(FluidStack stack);
     }
 
@@ -107,22 +69,15 @@ public class CapabilityChunkFluids {
             this.chunk = chunk;
         }
 
-        /**
-         * @return Serialized data into a CompoundTag, preferably containing the FluidStack stored within the chunk.
-         */
-        public CompoundTag save() {
+        public CompoundTag save(HolderLookup.Provider provider) {
             CompoundTag tag = new CompoundTag();
-            tag.put("assemblylinemachines:storedfluid", storedFluid.writeToNBT(new CompoundTag()));
+            tag.put("assemblylinemachines:storedfluid", storedFluid.saveOptional(provider));
             tag.putBoolean("assemblylinemachines:initialized", initialized);
             return tag;
         }
 
-        /**
-         * Loads in the CompoundTag from the chunk storage into memory.
-         * @param tag The data saved to disk.
-         */
-        public void load(CompoundTag tag) {
-            storedFluid = FluidStack.loadFluidStackFromNBT(tag.getCompound("assemblylinemachines:storedfluid"));
+        public void load(CompoundTag tag, HolderLookup.Provider provider) {
+            storedFluid = FluidStack.parseOptional(provider, tag.getCompound("assemblylinemachines:storedfluid"));
             initialized = tag.getBoolean("assemblylinemachines:initialized");
         }
 

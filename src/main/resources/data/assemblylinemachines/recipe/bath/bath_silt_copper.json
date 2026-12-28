@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"tag": "c:dusts/copper"
 	},
-	"input_b":{
+	"input_b": {
 		"item": "assemblylinemachines:silt"
 	},
-	"output":{
-		"item": "assemblylinemachines:silt_copper"
+	"output": {
+		"id": "assemblylinemachines:silt_copper"
 	},
 	"stirs": 10,
 	"fluid": "minecraft:water",

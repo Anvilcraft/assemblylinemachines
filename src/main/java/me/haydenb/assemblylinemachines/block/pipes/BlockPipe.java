@@ -68,9 +68,9 @@ public class BlockPipe extends Block implements EntityBlock {
 	}
 
 	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player,
-		InteractionHand handIn, BlockHitResult hit) {
-		if (!world.isClientSide && handIn.equals(InteractionHand.MAIN_HAND)) {
+	public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player,
+		BlockHitResult hit) {
+		if (!world.isClientSide) {
 			if(!(player.getMainHandItem().getItem() instanceof BlockItem) || !(((BlockItem) player.getMainHandItem().getItem()).getBlock() instanceof BlockPipe)) {
 				for (Direction d : Direction.values()) {
 					if (world.getBlockState(pos).getValue(PipeProperties.DIRECTION_BOOL.get(d)) == PipeConnOptions.CONNECTOR) {

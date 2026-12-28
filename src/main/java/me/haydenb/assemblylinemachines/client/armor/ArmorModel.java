@@ -58,7 +58,7 @@ public class ArmorModel extends HumanoidModel<LivingEntity>{
 	@Override
 	public void renderToBuffer(PoseStack pPoseStack, VertexConsumer pBuffer, int pPackedLight, int pPackedOverlay, int color) {
 		setPartVisibility(slot);
-		super.renderToBuffer(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, FastColor.ARGB32.colorFromFloat(pAlpha, pRed, pGreen, pBlue));
+		super.renderToBuffer(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, color);
 	}
 
 	@SuppressWarnings("incomplete-switch")

@@ -1,9 +1,9 @@
 {
 	"type": "assemblylinemachines:world_corruption",
-	"input":{
+	"input": {
 		"tag": "minecraft:sand"
 	},
-	"output":{
-		"item": "assemblylinemachines:corrupt_sand"
+	"output": {
+		"id": "assemblylinemachines:corrupt_sand"
 	}
 }

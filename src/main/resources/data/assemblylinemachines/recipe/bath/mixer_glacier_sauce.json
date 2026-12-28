@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"item": "minecraft:carrot"
 	},
-	"input_b":{
+	"input_b": {
 		"item": "minecraft:beetroot"
 	},
-	"output":{
-		"item": "assemblylinemachines:glacier_sauce"
+	"output": {
+		"id": "assemblylinemachines:glacier_sauce"
 	},
 	"stirs": 3,
 	"fluid": "assemblylinemachines:glacier_water",

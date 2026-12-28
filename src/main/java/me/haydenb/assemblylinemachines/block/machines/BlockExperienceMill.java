@@ -22,6 +22,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -47,9 +48,10 @@ import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtension
 import com.modporter.generated.assemblylinemachines.compat.Capability;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilities;
@@ -154,11 +156,11 @@ public class BlockExperienceMill {
                                 ItemStack encht = ItemStack.EMPTY;
                                 int n = 0;
                                 if (contents.get(1).isEnchantable()) {
-                                    encht = EnchantmentHelper.enchantItem(this.getLevel().getRandom(), contents.get(1).copy(), level, false);
+                                    encht = EnchantmentHelper.enchantItem(this.getLevel().getRandom(), contents.get(1).copy(), level, this.getLevel().registryAccess(), Optional.empty());
                                     n = 1;
                                 }
                                 if (!encht.isEnchanted() && contents.get(2).isEnchantable()) {
-                                    encht = EnchantmentHelper.enchantItem(this.getLevel().getRandom(), contents.get(2).copy(), level, false);
+                                    encht = EnchantmentHelper.enchantItem(this.getLevel().getRandom(), contents.get(2).copy(), level, this.getLevel().registryAccess(), Optional.empty());
                                     n = 2;
                                 }
                                 if (encht.isEnchanted()) {
@@ -170,7 +172,7 @@ public class BlockExperienceMill {
                                 }
                             }
                         } else if (mode == 2) {
-                            Optional<ItemStack> optional = this.getLevel().getRecipeManager().getRecipeFor(EnchantmentBookCrafting.ENCHANTMENT_BOOK_RECIPE, this, this.getLevel()).map((recipe) -> recipe.assemble(this, this.level.registryAccess())).map(RecipeHolder::value);
+                            Optional<ItemStack> optional = this.getLevel().getRecipeManager().getRecipeFor(EnchantmentBookCrafting.ENCHANTMENT_BOOK_RECIPE, this, this.getLevel()).map((holder) -> holder.value().assemble(this, this.level.registryAccess()));
                             if (optional.isPresent()) {
                                 this.output = optional.get();
                                 sendUpdates = true;
@@ -206,7 +208,7 @@ public class BlockExperienceMill {
                     }
                     if (output != null) {
                         if (progress >= cycles) {
-                            if (contents.get(0).isEmpty() || (ItemHandlerHelper.canItemStacksStack(contents.get(0), output) && contents.get(0).getCount() + output.getCount() <= contents.get(0).getMaxStackSize())) {
+                            if (contents.get(0).isEmpty() || (ItemStack.isSameItemSameComponents(contents.get(0), output) && contents.get(0).getCount() + output.getCount() <= contents.get(0).getMaxStackSize())) {
                                 if (contents.get(0).isEmpty()) {
                                     contents.set(0, output);
                                 } else {
@@ -237,33 +239,30 @@ public class BlockExperienceMill {
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             compound.putByte("assemblylinemachines:mode", mode);
             compound.putFloat("assemblylinemachines:progress", progress);
             compound.putFloat("assemblylinemachines:cycles", cycles);
-            CompoundTag sub = new CompoundTag();
-            tank.writeToNBT(sub);
-            compound.put("assemblylinemachines:tank", sub);
+            compound.put("assemblylinemachines:tank", tank.saveOptional(pProvider));
             if (output != null) {
-                sub = new CompoundTag();
-                output.save(sub);
-                compound.put("assemblylinemachines:output", sub);
+                compound.put("assemblylinemachines:output", output.save(pProvider));
             }
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         @Override
-        public void load(CompoundTag compound) {
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             mode = compound.getByte("assemblylinemachines:mode");
             progress = compound.getFloat("assemblylinemachines:progress");
             cycles = compound.getFloat("assemblylinemachines:cycles");
             if (compound.contains("assemblylinemachines:tank")) {
-                tank = FluidStack.loadFluidStackFromNBT(compound.getCompound("assemblylinemachines:tank"));
+                tank = FluidStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:tank"));
             }
             if (compound.contains("assemblylinemachines:output")) {
-                output = ItemStack.of(compound.getCompound("assemblylinemachines:output"));
+                output = ItemStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:output"));
+                if (output.isEmpty()) output = null;
             }
-            super.load(compound);
+            super.loadAdditional(compound, pProvider);
         }
 
         @Override

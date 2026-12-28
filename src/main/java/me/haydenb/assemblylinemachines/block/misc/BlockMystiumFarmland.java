@@ -10,8 +10,6 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.neoforged.neoforge.common.IPlantable;
-import net.neoforged.neoforge.common.PlantType;
 
 public class BlockMystiumFarmland extends FarmBlock {
 
@@ -43,7 +41,7 @@ public class BlockMystiumFarmland extends FarmBlock {
 				BlockState bs = world.getBlockState(pos.above());
 				if(bs.getBlock() instanceof BonemealableBlock) {
 					BonemealableBlock grbs = (BonemealableBlock) bs.getBlock();
-					if(grbs.isValidBonemealTarget(world, pos.above(), bs, world.isClientSide)) {
+					if(grbs.isValidBonemealTarget(world, pos.above(), bs)) {
 						if(grbs.isBonemealSuccess(world, random, pos.above(), bs)) {
 							grbs.performBonemeal(world, random, pos.above(), bs);
 							world.levelEvent(2005, pos.above(), 0);
@@ -63,15 +61,6 @@ public class BlockMystiumFarmland extends FarmBlock {
 	protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
 		builder.add(AGE);
 		super.createBlockStateDefinition(builder);
-	}
-
-	@Override
-	public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction facing, IPlantable plantable) {
-		if(plantable.getPlantType(world, pos) == PlantType.CROP) {
-			return true;
-		}
-
-		return false;
 	}
 
 	@Override

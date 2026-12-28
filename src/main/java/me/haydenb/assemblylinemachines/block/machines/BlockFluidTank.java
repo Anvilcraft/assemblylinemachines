@@ -15,6 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -22,6 +23,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
@@ -81,10 +83,10 @@ public class BlockFluidTank extends Block implements EntityBlock {
 
     @Override
     public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-        if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)) {
-            CompoundTag nbt = stack.getTag();
+        if (stack.has(DataComponents.CUSTOM_DATA)) {
+            CompoundTag nbt = stack.get(DataComponents.CUSTOM_DATA).copyTag();
             if (world.getBlockEntity(pos) instanceof TEFluidTank tank && !nbt.isEmpty()) {
-                tank.fluid = FluidStack.loadFluidStackFromNBT(nbt.getCompound("assemblylinemachines:fluidstack"));
+                tank.fluid = FluidStack.parseOptional(world.registryAccess(), nbt.getCompound("assemblylinemachines:fluidstack"));
                 tank.upgraded = nbt.getByte("assemblylinemachines:upgraded");
                 tank.sendUpdates();
             }
@@ -93,9 +95,9 @@ public class BlockFluidTank extends Block implements EntityBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, BlockGetter worldIn, List<Component> tooltip, TooltipFlag flagIn) {
-        if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)) {
-            CompoundTag nbt = stack.getTag();
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+        if (stack.has(DataComponents.CUSTOM_DATA)) {
+            CompoundTag nbt = stack.get(DataComponents.CUSTOM_DATA).copyTag();
             byte upgraded = nbt.getByte("assemblylinemachines:upgraded");
             switch(upgraded) {
                 case 1 ->
@@ -103,7 +105,7 @@ public class BlockFluidTank extends Block implements EntityBlock {
                 case 2 ->
                     tooltip.add(1, Component.literal("This Tank is modified to be creative.").withStyle(ChatFormatting.DARK_PURPLE));
             }
-            FluidStack fs = FluidStack.loadFluidStackFromNBT(nbt.getCompound("assemblylinemachines:fluidstack"));
+            FluidStack fs = context.registries() != null ? FluidStack.parseOptional(context.registries(), nbt.getCompound("assemblylinemachines:fluidstack")) : FluidStack.EMPTY;
             if (!fs.isEmpty())
                 switch(upgraded) {
                     case 0 ->
@@ -112,31 +114,29 @@ public class BlockFluidTank extends Block implements EntityBlock {
                         tooltip.add(1, Component.literal("This Tank has infinite " + fs.getDisplayName().getString() + " stored.").withStyle(ChatFormatting.GREEN));
                 }
         }
-        super.appendHoverText(stack, worldIn, tooltip, flagIn);
+        super.appendHoverText(stack, context, tooltip, flagIn);
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+    public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
         if (!world.isClientSide) {
-            if (handIn.equals(InteractionHand.MAIN_HAND)) {
-                if (world.getBlockEntity(pos) instanceof TEFluidTank) {
-                    TEFluidTank entity = (TEFluidTank) world.getBlockEntity(pos);
-                    IFluidHandler handler = entity.fluids;
-                    if (handler != null) {
-                        if (player.isShiftKeyDown()) {
-                            FluidStack f = handler.getFluidInTank(0);
-                            if (f.isEmpty() || f.getAmount() == 0) {
-                                player.displayClientMessage(Component.literal("This tank is empty."), true);
-                            } else {
-                                if (f.getAmount() == Integer.MAX_VALUE) {
-                                    player.displayClientMessage(Component.literal("Infinite " + f.getFluid().getFluidType().getDescription().getString()), true);
-                                } else {
-                                    player.displayClientMessage(Component.literal(FORMAT.format(f.getAmount()) + "/" + FORMAT.format(handler.getTankCapacity(0)) + " mB " + f.getFluid().getFluidType().getDescription().getString()), true);
-                                }
-                            }
+            if (world.getBlockEntity(pos) instanceof TEFluidTank) {
+                TEFluidTank entity = (TEFluidTank) world.getBlockEntity(pos);
+                IFluidHandler handler = entity.fluids;
+                if (handler != null) {
+                    if (player.isShiftKeyDown()) {
+                        FluidStack f = handler.getFluidInTank(0);
+                        if (f.isEmpty() || f.getAmount() == 0) {
+                            player.displayClientMessage(Component.literal("This tank is empty."), true);
                         } else {
-                            Utils.drainMainHandToHandler(player, handler);
+                            if (f.getAmount() == Integer.MAX_VALUE) {
+                                player.displayClientMessage(Component.literal("Infinite " + f.getFluid().getFluidType().getDescription().getString()), true);
+                            } else {
+                                player.displayClientMessage(Component.literal(FORMAT.format(f.getAmount()) + "/" + FORMAT.format(handler.getTankCapacity(0)) + " mB " + f.getFluid().getFluidType().getDescription().getString()), true);
+                            }
                         }
+                    } else {
+                        Utils.drainMainHandToHandler(player, handler);
                     }
                 }
             }
@@ -168,22 +168,20 @@ public class BlockFluidTank extends Block implements EntityBlock {
         }
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
-            fluid = FluidStack.loadFluidStackFromNBT(compound.getCompound("assemblylinemachines:fluidstack"));
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
+            fluid = FluidStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:fluidstack"));
             upgraded = compound.getByte("assemblylinemachines:upgraded");
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             if (fluid != null) {
-                CompoundTag sub = new CompoundTag();
-                fluid.writeToNBT(sub);
-                compound.put("assemblylinemachines:fluidstack", sub);
+                compound.put("assemblylinemachines:fluidstack", fluid.saveOptional(pProvider));
             }
             if (upgraded != 0)
                 compound.putByte("assemblylinemachines:upgraded", upgraded);
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         public <T> LazyOptional<T> getCapability(Capability<T> cap) {
@@ -246,7 +244,7 @@ public class BlockFluidTank extends Block implements EntityBlock {
                 int toFill = !isFluidValid(0, resource) ? 0 : resource.getAmount() + getFluidInTank(0).getAmount() >= getTankCapacity(0) ? getTankCapacity(0) - getFluidInTank(0).getAmount() : resource.getAmount();
                 if (toFill != 0 && action == FluidAction.EXECUTE) {
                     if (getFluidInTank(0).isEmpty()) {
-                        fluid = new FluidStack(resource, toFill);
+                        fluid = resource.copyWithAmount(toFill);
                     } else {
                         getFluidInTank(0).grow(toFill);
                     }

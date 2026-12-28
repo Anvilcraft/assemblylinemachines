@@ -6,7 +6,7 @@ import org.apache.logging.log4j.Level;
 import me.haydenb.assemblylinemachines.AssemblyLineMachines;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.*;
-import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig.Type;
 
 public class ALMConfig {
@@ -27,10 +27,10 @@ public class ALMConfig {
 		return SERVER.getKey();
 	}
 
-	public static void registerSpecs(ModLoadingContext mlc) {
-		mlc.registerConfig(Type.CLIENT, CLIENT.getValue());
-		mlc.registerConfig(Type.COMMON, COMMON.getValue());
-		mlc.registerConfig(Type.SERVER, SERVER.getValue());
+	public static void registerSpecs(ModContainer container) {
+		container.registerConfig(Type.CLIENT, CLIENT.getValue());
+		container.registerConfig(Type.COMMON, COMMON.getValue());
+		container.registerConfig(Type.SERVER, SERVER.getValue());
 	}
 
 	/**Config for anything accessed only on client-side during startup post-registry.*/

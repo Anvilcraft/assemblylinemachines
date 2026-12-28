@@ -1,15 +1,15 @@
 {
 	"type": "assemblylinemachines:alloying",
-	"part_a":{
+	"part_a": {
 		"tag": "c:ores/netherite_scrap",
 		"count": 2
 	},
-	"part_b":{
+	"part_b": {
 		"tag": "c:dusts/gold",
 		"count": 4
 	},
-	"output":{
-		"item": "minecraft:netherite_ingot"
+	"output": {
+		"id": "minecraft:netherite_ingot"
 	},
 	"time": 350
 }

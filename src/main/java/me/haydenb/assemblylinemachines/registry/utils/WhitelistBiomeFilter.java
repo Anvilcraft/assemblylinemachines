@@ -33,7 +33,7 @@ public class WhitelistBiomeFilter extends BiomeFilter{
 
 	@Override
 	protected boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
-		ResourceLocation biome = ForgeRegistries.BIOMES.getKey(context.getLevel().getBiome(pos).value());
+		ResourceLocation biome = context.getLevel().getBiome(pos).unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null);
 		if((whitelist && !biomes.contains(biome)) || (!whitelist && biomes.contains(biome))) return false;
 		return super.shouldPlace(context, random, pos);
 	}

@@ -11,10 +11,18 @@ import me.haydenb.assemblylinemachines.block.pipes.PipeConnectorTileEntity;
 import me.haydenb.assemblylinemachines.item.ItemSpores;
 import me.haydenb.assemblylinemachines.world.CapabilityBooks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
+@EventBusSubscriber(modid = AssemblyLineMachines.MODID, bus = EventBusSubscriber.Bus.MOD)
 public class PacketHandler {
 
     public static final HashMap<String, BiConsumer<PacketData, Level>> PACKET_TARGETS = new HashMap<>();
@@ -39,11 +47,29 @@ public class PacketHandler {
         PACKET_TARGETS.put("spores_growth", (pd, world) -> ItemSpores.spawnGrowParticles(pd));
     }
 
-    public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "primary"), () -> "1", "1"::equals, "1"::equals);
+    @SubscribeEvent
+    public static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar(AssemblyLineMachines.MODID)
+            .playBidirectional(PacketData.TYPE, PacketData.STREAM_CODEC, PacketHandler::handlePacket);
+    }
 
-    public static int simpleId = 0;
+    private static void handlePacket(PacketData pd, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            var cons = PACKET_TARGETS.get(pd.title);
+            if (cons != null) {
+                Level level = ctx.player() != null ? ctx.player().level() : null;
+                cons.accept(pd, level);
+            }
+        });
+    }
 
-    public static class PacketData {
+    public static class PacketData implements CustomPacketPayload {
+
+        public static final CustomPacketPayload.Type<PacketData> TYPE =
+            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "primary"));
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, PacketData> STREAM_CODEC =
+            StreamCodec.of(PacketData::encode, PacketData::decode);
 
         private final Map<String, Object> map;
 
@@ -58,33 +84,62 @@ public class PacketHandler {
             this.title = title;
         }
 
-        public void writeString(String key, String value) {
-            map.put(key, value);
+        private static void encode(RegistryFriendlyByteBuf buf, PacketData pd) {
+            buf.writeUtf(pd.title);
+            buf.writeMap(pd.map, (b, key) -> b.writeUtf(key), (b, val) -> {
+                if (val instanceof String string) {
+                    b.writeUtf("String");
+                    b.writeUtf(string);
+                } else if (val instanceof Integer integer) {
+                    b.writeUtf("Integer");
+                    b.writeInt(integer);
+                } else if (val instanceof Boolean bool) {
+                    b.writeUtf("Boolean");
+                    b.writeBoolean(bool);
+                } else if (val instanceof BlockPos pos) {
+                    b.writeUtf("BlockPos");
+                    b.writeBlockPos(pos);
+                } else if (val instanceof Double d) {
+                    b.writeUtf("Double");
+                    b.writeDouble(d);
+                } else if (val instanceof UUID uuid) {
+                    b.writeUtf("UUID");
+                    b.writeUUID(uuid);
+                } else if (val instanceof byte[] byteArray) {
+                    b.writeUtf("ByteArray");
+                    b.writeByteArray(byteArray);
+                } else
+                    throw new IllegalArgumentException("Illegal member in PacketData.");
+            });
         }
 
-        public void writeInteger(String key, Integer value) {
-            map.put(key, value);
+        private static PacketData decode(RegistryFriendlyByteBuf buf) {
+            return new PacketData(buf.readUtf(), buf.readMap(b -> b.readUtf(), b -> {
+                return switch (b.readUtf()) {
+                    case "String" -> b.readUtf();
+                    case "Integer" -> b.readInt();
+                    case "Boolean" -> b.readBoolean();
+                    case "BlockPos" -> b.readBlockPos();
+                    case "Double" -> b.readDouble();
+                    case "UUID" -> b.readUUID();
+                    case "ByteArray" -> b.readByteArray();
+                    default -> throw new IllegalArgumentException("Unexpected result from packet.");
+                };
+            }));
         }
 
-        public void writeBoolean(String key, Boolean value) {
-            map.put(key, value);
+        @Override
+        public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+            return TYPE;
         }
 
-        public void writeBlockPos(String key, BlockPos value) {
-            map.put(key, value);
-        }
-
-        public void writeDouble(String key, Double value) {
-            map.put(key, value);
-        }
-
-        public void writeUUID(String key, UUID value) {
-            map.put(key, value);
-        }
-
-        public void writeByteArray(String key, byte[] value) {
-            map.put(key, value);
-        }
+        public void writeString(String key, String value) { map.put(key, value); }
+        public void writeInteger(String key, Integer value) { map.put(key, value); }
+        public void writeBoolean(String key, Boolean value) { map.put(key, value); }
+        public void writeBlockPos(String key, BlockPos value) { map.put(key, value); }
+        public void writeDouble(String key, Double value) { map.put(key, value); }
+        public void writeUUID(String key, UUID value) { map.put(key, value); }
+        public void writeByteArray(String key, byte[] value) { map.put(key, value); }
 
         public <T> T get(String key, Class<T> clazz) {
             return clazz.cast(map.get(key));
@@ -93,64 +148,5 @@ public class PacketHandler {
         public String getCategory() {
             return this.title;
         }
-    }
-
-    public static void register() {
-        INSTANCE.registerMessage(PacketHandler.simpleId++, PacketData.class, (t, u) -> {
-            //Encoder
-            u.writeUtf(t.title);
-            u.writeMap(t.map, (buf, key) -> buf.writeUtf(key), (buf, val) -> {
-                if (val instanceof String string) {
-                    buf.writeUtf("String");
-                    buf.writeUtf(string);
-                } else if (val instanceof Integer integer) {
-                    buf.writeUtf("Integer");
-                    buf.writeInt(integer);
-                } else if (val instanceof Boolean bool) {
-                    buf.writeUtf("Boolean");
-                    buf.writeBoolean(bool);
-                } else if (val instanceof BlockPos pos) {
-                    buf.writeUtf("BlockPos");
-                    buf.writeBlockPos(pos);
-                } else if (val instanceof Double d) {
-                    buf.writeUtf("Double");
-                    buf.writeDouble(d);
-                } else if (val instanceof UUID uuid) {
-                    buf.writeUtf("UUID");
-                    buf.writeUUID(uuid);
-                } else if (val instanceof byte[] byteArray) {
-                    buf.writeUtf("ByteArray");
-                    buf.writeByteArray(byteArray);
-                } else
-                    throw new IllegalArgumentException("Illegal member in PacketData.");
-            });
-        }, (t) -> {
-            //Decoder
-            return new PacketData(t.readUtf(), t.readMap((buf) -> buf.readUtf(), (buf) -> {
-                return switch(buf.readUtf()) {
-                    case "String" ->
-                        buf.readUtf();
-                    case "Integer" ->
-                        buf.readInt();
-                    case "Boolean" ->
-                        buf.readBoolean();
-                    case "BlockPos" ->
-                        buf.readBlockPos();
-                    case "Double" ->
-                        buf.readDouble();
-                    case "UUID" ->
-                        buf.readUUID();
-                    case "ByteArray" ->
-                        buf.readByteArray();
-                    default ->
-                        throw new IllegalArgumentException("Unexpected result from packet.");
-                };
-            }));
-        }, (t, u) -> u.enqueueWork(() -> {
-            //Handler
-            var cons = PACKET_TARGETS.get(t.title);
-            if (cons != null)
-                cons.accept(t, (ServerPlayer) u.player() != null ? (ServerPlayer) u.player().getCommandSenderWorld() : null);
-        }));
     }
 }

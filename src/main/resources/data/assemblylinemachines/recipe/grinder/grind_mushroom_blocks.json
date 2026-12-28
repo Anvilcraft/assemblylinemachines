@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:grinder",
-	"input":{
+	"input": {
 		"tag": "assemblylinemachines:mushroom_blocks"
 	},
-	"output":{
-		"item": "assemblylinemachines:spores",
+	"output": {
+		"id": "assemblylinemachines:spores",
 		"count": 4
 	},
 	"grinds": 16,

@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:grinder",
-	"input":{
+	"input": {
 		"item": "minecraft:fire_coral"
 	},
-	"output":{
-		"item": "minecraft:fire_coral_fan",
+	"output": {
+		"id": "minecraft:fire_coral_fan",
 		"count": 2
 	},
 	"grinds": 7,

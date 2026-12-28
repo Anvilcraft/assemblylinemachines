@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"item": "minecraft:dead_horn_coral"
 	},
-	"input_b":{
+	"input_b": {
 		"item": "assemblylinemachines:fertilizer"
 	},
-	"output":{
-		"item": "minecraft:horn_coral"
+	"output": {
+		"id": "minecraft:horn_coral"
 	},
 	"stirs": 4,
 	"fluid": "water",

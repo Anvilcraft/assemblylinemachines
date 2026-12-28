@@ -1,17 +1,21 @@
 package me.haydenb.assemblylinemachines.crafting;
 
 import java.util.List;
+import java.util.stream.Stream;
 import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
+import me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.ChunkPos;
@@ -21,9 +25,8 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.core.RegistryAccess;
 
-public class FluidInGroundRecipe implements Recipe<Container>, IRecipeCategoryBuilder {
+public class FluidInGroundRecipe implements Recipe<ContainerRecipeInput>, IRecipeCategoryBuilder {
 
     public static final RecipeType<FluidInGroundRecipe> FIG_RECIPE = new RecipeType<>() {
 
@@ -57,12 +60,12 @@ public class FluidInGroundRecipe implements Recipe<Container>, IRecipeCategoryBu
     }
 
     @Override
-    public boolean matches(Container inv, Level worldIn) {
+    public boolean matches(ContainerRecipeInput inv, Level worldIn) {
         return true;
     }
 
     @Override
-    public ItemStack assemble(Container inv, HolderLookup.Provider access) {
+    public ItemStack assemble(ContainerRecipeInput inv, HolderLookup.Provider access) {
         return ItemStack.EMPTY;
     }
 
@@ -72,11 +75,9 @@ public class FluidInGroundRecipe implements Recipe<Container>, IRecipeCategoryBu
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess access) {
+    public ItemStack getResultItem(HolderLookup.Provider access) {
         return ItemStack.EMPTY;
     }
-
-    @Override
     public ResourceLocation getId() {
         return id;
     }
@@ -102,7 +103,7 @@ public class FluidInGroundRecipe implements Recipe<Container>, IRecipeCategoryBu
     }
 
     public static FluidStack assemble(ChunkPos pos, Level world) {
-        List<FluidInGroundRecipe> recipes = world.getRecipeManager().getAllRecipesFor(FluidInGroundRecipe.FIG_RECIPE);
+        List<FluidInGroundRecipe> recipes = world.getRecipeManager().getAllRecipesFor(FluidInGroundRecipe.FIG_RECIPE).stream().map(RecipeHolder::value).toList();
         float tc = world.getBiome(pos.getMiddleBlockPosition(63)).value().getBaseTemperature();
         ResourceLocation currentDim = world.dimension().location();
         for (FluidInGroundRecipe recipe : recipes) {
@@ -164,44 +165,43 @@ public class FluidInGroundRecipe implements Recipe<Container>, IRecipeCategoryBu
 
     public static class FluidInGroundSerializer implements RecipeSerializer<FluidInGroundRecipe> {
 
-        @Override
-        public FluidInGroundRecipe fromJson(ResourceLocation recipeId, JsonObject json) {
-            try {
-                Fluid f = BuiltInRegistries.FLUID.get(ResourceLocation.parse(GsonHelper.getAsString(json, "fluid")));
-                if (f == null) {
-                    throw new IllegalArgumentException("Could not find this fluid.");
-                }
-                int odds = GsonHelper.getAsInt(json, "chance") - 1;
-                if (odds < 0 || odds > 99) {
-                    throw new IllegalArgumentException("Chance must be more than 0 and less than 101.");
-                }
-                int min = GsonHelper.getAsInt(json, "min");
-                int max = GsonHelper.getAsInt(json, "max");
-                FluidInGroundCriteria figc = FluidInGroundCriteria.valueOf(GsonHelper.getAsString(json, "criteria_set").toUpperCase());
-                return new FluidInGroundRecipe(recipeId, f, odds, min, max, figc);
-            } catch (Exception e) {
-                e.printStackTrace();
-                return null;
+        private static final MapCodec<FluidInGroundRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            BuiltInRegistries.FLUID.byNameCodec().fieldOf("fluid").forGetter(r -> r.fluid),
+            com.mojang.serialization.Codec.INT.xmap(c -> c - 1, o -> o + 1).fieldOf("chance").forGetter(r -> r.odds),
+            com.mojang.serialization.Codec.INT.fieldOf("min").forGetter(r -> r.minAmount),
+            com.mojang.serialization.Codec.INT.fieldOf("max").forGetter(r -> r.maxAmount),
+            com.mojang.serialization.Codec.STRING.xmap(s -> FluidInGroundCriteria.valueOf(s.toUpperCase()), FluidInGroundCriteria::name).fieldOf("criteria_set").forGetter(r -> r.criteria)
+        ).apply(instance, (f, odds, min, max, figc) -> new FluidInGroundRecipe(null, f, odds, min, max, figc)));
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, FluidInGroundRecipe> STREAM_CODEC = new StreamCodec<>() {
+            @Override
+            public FluidInGroundRecipe decode(RegistryFriendlyByteBuf buf) {
+                Fluid f = BuiltInRegistries.FLUID.get(buf.readResourceLocation());
+                int odds = buf.readInt();
+                int min = buf.readInt();
+                int max = buf.readInt();
+                FluidInGroundCriteria figc = buf.readEnum(FluidInGroundCriteria.class);
+                return new FluidInGroundRecipe(null, f, odds, min, max, figc);
             }
+
+            @Override
+            public void encode(RegistryFriendlyByteBuf buf, FluidInGroundRecipe recipe) {
+                buf.writeResourceLocation(BuiltInRegistries.FLUID.getKey(recipe.fluid));
+                buf.writeInt(recipe.odds);
+                buf.writeInt(recipe.minAmount);
+                buf.writeInt(recipe.maxAmount);
+                buf.writeEnum(recipe.criteria);
+            }
+        };
+
+        @Override
+        public MapCodec<FluidInGroundRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        public FluidInGroundRecipe fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-            Fluid f = BuiltInRegistries.FLUID.get(buffer.readResourceLocation());
-            int odds = buffer.readInt();
-            int min = buffer.readInt();
-            int max = buffer.readInt();
-            FluidInGroundCriteria figc = buffer.readEnum(FluidInGroundCriteria.class);
-            return new FluidInGroundRecipe(recipeId, f, odds, min, max, figc);
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf buffer, FluidInGroundRecipe recipe) {
-            buffer.writeResourceLocation(BuiltInRegistries.FLUID.getKey(recipe.fluid));
-            buffer.writeInt(recipe.odds);
-            buffer.writeInt(recipe.minAmount);
-            buffer.writeInt(recipe.maxAmount);
-            buffer.writeEnum(recipe.criteria);
+        public StreamCodec<RegistryFriendlyByteBuf, FluidInGroundRecipe> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 

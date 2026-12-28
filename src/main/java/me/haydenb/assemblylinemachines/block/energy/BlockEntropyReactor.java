@@ -22,6 +22,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -53,14 +54,15 @@ import net.minecraft.world.phys.shapes.*;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import com.modporter.generated.assemblylinemachines.compat.Capability;
+import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilities;
+import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilityProvider;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.neoforged.neoforge.registries.ForgeRegistries.Keys;
 
 public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReactor.TEEntropyReactor> {
 
@@ -140,9 +142,9 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
         if (!world.isClientSide) {
-            if (hand.equals(InteractionHand.MAIN_HAND)) {
+            if (true) {
                 if (hasBlockEntity(state) && (state.getValue(ENTROPY_REACTOR_PIECE) == EntropyReactorOptions.SCREEN || state.getValue(ENTROPY_REACTOR_PIECE) == EntropyReactorOptions.SCREEN_ACTIVE)) {
                     return super.blockRightClickServer(state, world, pos, player);
                 } else if (!hasBlockEntity(state) && state.getValue(ENTROPY_REACTOR_PIECE) == EntropyReactorOptions.BLOCK && player.getMainHandItem().isEmpty() && player.isShiftKeyDown()) {
@@ -308,7 +310,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
         builder.add(HorizontalDirectionalBlock.FACING).add(ENTROPY_REACTOR_PIECE);
     }
 
-    public static class TEEntropyReactorSlave extends BasicTileEntity {
+    public static class TEEntropyReactorSlave extends BasicTileEntity implements LegacyCapabilityProvider {
 
         private int master_x = 0;
 
@@ -333,8 +335,9 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
             @Override
             public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
                 TEEntropyReactor reactor = getReactor();
-                if (reactor != null && isItemValid(slot, stack) && stack.getTag().contains("assemblylinemachines:internalitem")) {
-                    String stk = BuiltInRegistries.ITEM.getKey(ItemStack.of(stack.getTag().getCompound("assemblylinemachines:internalitem")).getItem()).toString();
+                net.minecraft.nbt.CompoundTag stackTag = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA) != null ? stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag() : null;
+                if (reactor != null && isItemValid(slot, stack) && stackTag != null && stackTag.contains("assemblylinemachines:internalitem")) {
+                    String stk = BuiltInRegistries.ITEM.getKey(ItemStack.parseOptional(net.minecraft.core.RegistryAccess.EMPTY, stackTag.getCompound("assemblylinemachines:internalitem")).getItem()).toString();
                     if (reactor.addShardToMap(stk, stack.getCount(), simulate)) {
                         return ItemStack.EMPTY;
                     }
@@ -445,23 +448,23 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             compound.putBoolean("assemblylinemachines:assigned", assigned);
             if (assigned) {
                 compound.putInt("assemblylinemachines:master_x", master_x);
                 compound.putInt("assemblylinemachines:master_y", master_y);
                 compound.putInt("assemblylinemachines:master_z", master_z);
             }
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         @Override
-        public void load(CompoundTag compound) {
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             assigned = compound.getBoolean("assemblylinemachines:assigned");
             master_x = compound.getInt("assemblylinemachines:master_x");
             master_y = compound.getInt("assemblylinemachines:master_y");
             master_z = compound.getInt("assemblylinemachines:master_z");
-            super.load(compound);
+            super.loadAdditional(compound, pProvider);
         }
 
         private void connectMaster(TEEntropyReactor reactor) {
@@ -473,15 +476,10 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
         }
 
         @Override
-        public <T> LazyOptional<T> getCapability(Capability<T> cap) {
-            return this.getCapability(cap, null);
-        }
-
-        @Override
         public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-            if (this.getBlockState().getValue(ENTROPY_REACTOR_PIECE) == EntropyReactorOptions.ITEM && cap == Capabilities.ItemHandler.BLOCK) {
+            if (this.getBlockState().getValue(ENTROPY_REACTOR_PIECE) == EntropyReactorOptions.ITEM && cap == LegacyCapabilities.ITEM_HANDLER) {
                 return itemsHandler.cast();
-            } else if (this.getBlockState().getValue(ENTROPY_REACTOR_PIECE) == EntropyReactorOptions.ENERGY && cap == Capabilities.ENERGY) {
+            } else if (this.getBlockState().getValue(ENTROPY_REACTOR_PIECE) == EntropyReactorOptions.ENERGY && cap == LegacyCapabilities.ENERGY) {
                 return energyHandler.cast();
             }
             return LazyOptional.empty();
@@ -571,8 +569,8 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
 
         @SuppressWarnings("unchecked")
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
             nBurnTimer = compound.getInt("assemblylinemachines:nburntimer");
             if (compound.contains("assemblylinemachines:shardmap")) {
                 shardMap = Utils.GSON.fromJson(compound.getString("assemblylinemachines:shardmap"), HashMap.class);
@@ -586,7 +584,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             compound.putInt("assemblylinemachines:nburntimer", nBurnTimer);
             compound.putString("assemblylinemachines:shardmap", Utils.GSON.toJson(shardMap));
             compound.putFloat("assemblylinemachines:variety", varietyRating);
@@ -595,7 +593,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
             compound.putFloat("assemblylinemachines:entropy", entropy);
             compound.putInt("assemblylinemachines:genpercycle", genPerCycle);
             compound.putInt("assemblylinemachines:cyclesremaining", cyclesRemaining);
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         private void updateAllEdgesAndCorners(boolean active) {
@@ -680,7 +678,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
                         } else if (entropy > 1f) {
                             entropy = 1f;
                         }
-                        List<EntropyReactorCrafting> recipes = new ArrayList<>(level.getRecipeManager().getAllRecipesFor(EntropyReactorCrafting.ERO_RECIPE));
+                        List<EntropyReactorCrafting> recipes = new ArrayList<>(level.getRecipeManager().getAllRecipesFor(EntropyReactorCrafting.ERO_RECIPE).stream().map(RecipeHolder::value).toList());
                         Collections.sort(recipes, Comparator.comparing((r) -> r.varietyReqd));
                         Collections.reverse(recipes);
                         for (EntropyReactorCrafting erc : recipes) {
@@ -691,7 +689,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
                                 }
                                 if (wastecount != 0) {
                                     ItemStack is = new ItemStack(erc.getResultItem(this.level.registryAccess()).getItem(), wastecount);
-                                    if (contents.get(3).isEmpty() || (ItemHandlerHelper.canItemStacksStack(contents.get(3), is) && contents.get(3).getCount() + is.getCount() <= contents.get(3).getMaxStackSize())) {
+                                    if (contents.get(3).isEmpty() || (ItemStack.isSameItemSameComponents(contents.get(3), is) && contents.get(3).getCount() + is.getCount() <= contents.get(3).getMaxStackSize())) {
                                         if (contents.get(3).isEmpty()) {
                                             contents.set(3, is);
                                         } else {
@@ -803,7 +801,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
                     } else {
                         rgM = 5;
                     }
-                    List<Player> list = this.getLevel().getEntitiesOfClass(Player.class, new AABB(getBlockPos().relative(Direction.UP, rgM).relative(Direction.NORTH, rgM).relative(Direction.WEST, rgM), getBlockPos().relative(Direction.DOWN, rgM).relative(Direction.SOUTH, rgM).relative(Direction.EAST, rgM)));
+                    List<Player> list = this.getLevel().getEntitiesOfClass(Player.class, new AABB(Vec3.atLowerCornerOf(getBlockPos().relative(Direction.UP, rgM).relative(Direction.NORTH, rgM).relative(Direction.WEST, rgM)), Vec3.atLowerCornerOf(getBlockPos().relative(Direction.DOWN, rgM).relative(Direction.SOUTH, rgM).relative(Direction.EAST, rgM)).add(1, 1, 1)));
                     for (Player pl : list) {
                         if (entropy < 0.3f) {
                             pl.addEffect(new MobEffectInstance(MobEffects.POISON, 80));
@@ -812,7 +810,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
                             pl.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 1));
                             pl.addEffect(new MobEffectInstance(MobEffects.HUNGER, 120, 1));
                         } else {
-                            pl.addEffect(new MobEffectInstance(Registry.ENTROPY_POISONING.get(), 20));
+                            pl.addEffect(new MobEffectInstance(Registry.ENTROPY_POISONING, 20));
                         }
                     }
                     entropy -= 0.0025f;
@@ -831,7 +829,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
                         double d2 = this.getBlockPos().getZ() + (level.random.nextDouble() - level.random.nextDouble()) * 6 + 0.5D;
                         EntityType<?> type = Registry.CORRUPT_SHELL.get();
                         for (int j = 0; j < 10; j++) {
-                            if (this.getLevel().noCollision(type.getAABB(d0, d1, d2)) && SpawnPlacements.checkSpawnRules(type, sw, MobSpawnType.SPAWNER, new BlockPos((int) d0, (int) d1, (int) d2), this.getLevel().getRandom())) {
+                            if (this.getLevel().noCollision(type.getDimensions().makeBoundingBox(d0, d1, d2)) && SpawnPlacements.checkSpawnRules(type, sw, MobSpawnType.SPAWNER, new BlockPos((int) d0, (int) d1, (int) d2), this.getLevel().getRandom())) {
                                 Entity entity = type.create(this.getLevel());
                                 entity.moveTo(d0, d1, d2, rand.nextFloat() * 360f, 0f);
                                 this.getLevel().addFreshEntity(entity);
@@ -855,7 +853,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
                     double z = this.getBlockPos().getZ() + ((rand.nextDouble() * (20 * upMx)) - (10 * upMx));
                     BlockPos posx = new BlockPos((int) x, (int) y, (int) z);
                     if (!this.getLevel().isEmptyBlock(posx) || !this.getLevel().getFluidState(posx).getType().equals(Fluids.EMPTY)) {
-                        for (WorldCorruptionCrafting recipe : this.getLevel().getRecipeManager().getAllRecipesFor(WorldCorruptionCrafting.WORLD_CORRUPTION_RECIPE)) {
+                        for (WorldCorruptionCrafting recipe : this.getLevel().getRecipeManager().getAllRecipesFor(WorldCorruptionCrafting.WORLD_CORRUPTION_RECIPE).stream().map(RecipeHolder::value).toList()) {
                             Optional<Either<Block, Fluid>> res = recipe.testBlock(this.getLevel().getRandom(), this.getLevel(), posx);
                             if (res.isPresent()) {
                                 if (res.get().left().isPresent() && res.get().left().get() instanceof ISpecialEntropyPlacement isep) {
@@ -863,7 +861,7 @@ public class BlockEntropyReactor extends BlockScreenBlockEntity<BlockEntropyReac
                                 } else {
                                     this.getLevel().setBlockAndUpdate(posx, res.get().map((b) -> b.defaultBlockState(), (f) -> f.defaultFluidState().createLegacyBlock()));
                                 }
-                                if (this.getLevel().getBlockState(posx.above()).is(TagKey.create(Keys.BLOCKS, ResourceLocation.fromNamespaceAndPath("minecraft", "logs")))) {
+                                if (this.getLevel().getBlockState(posx.above()).is(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("minecraft", "logs")))) {
                                     Utils.breakConnected(this.getLevel(), Either.right(this.getLevel().getBlockState(posx.above())), posx.above(), Optional.empty());
                                 }
                                 entropy -= 0.00025f;

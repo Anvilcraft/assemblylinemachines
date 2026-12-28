@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "assemblylinemachines:prism_rose"
 	},
-	"output":{
-		"item": "assemblylinemachines:prism_rose",
+	"output": {
+		"id": "assemblylinemachines:prism_rose",
 		"count": 1
 	},
 	"waterPerUnit": 85,

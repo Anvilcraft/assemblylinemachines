@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 
 public class ItemAEFG extends Item implements IToolWithCharge {
 
@@ -23,18 +22,13 @@ public class ItemAEFG extends Item implements IToolWithCharge {
 	}
 
 	@Override
-	public ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag nbt) {
-		return this.defaultInitCapabilities(stack, nbt);
-	}
-
-	@Override
 	public boolean isBarVisible(ItemStack stack) {
 		return true;
 	}
 
 	@Override
 	public int getBarColor(ItemStack stack) {
-		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
 		int dmg = compound.getInt(this.getPowerToolType().keyName);
 		float v = (float) dmg / (float) getMaxPower(stack);
 		return ARGB32.color(255, Math.round(v * 255f), Math.round(v * 255f), 255);
@@ -42,7 +36,7 @@ public class ItemAEFG extends Item implements IToolWithCharge {
 
 	@Override
 	public int getBarWidth(ItemStack stack) {
-		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
 		int dmg = compound.getInt(this.getPowerToolType().keyName);
 		return Math.round(((float)dmg/ (float) getMaxPower(stack)) * 13.0f);
 	}

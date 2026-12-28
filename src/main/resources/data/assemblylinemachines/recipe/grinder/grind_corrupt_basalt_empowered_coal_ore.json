@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:grinder",
-	"input":{
+	"input": {
 		"item": "assemblylinemachines:corrupt_basalt_empowered_coal_ore"
 	},
-	"output":{
-		"item": "assemblylinemachines:empowered_coal",
+	"output": {
+		"id": "assemblylinemachines:empowered_coal",
 		"count": 2
 	},
 	"grinds": 11,

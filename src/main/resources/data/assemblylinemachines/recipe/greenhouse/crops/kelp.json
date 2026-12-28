@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:kelp"
 	},
-	"output":{
-		"item": "minecraft:kelp",
+	"output": {
+		"id": "minecraft:kelp",
 		"count": 1
 	},
 	"waterPerUnit": 200,

@@ -1,9 +1,9 @@
 {
 	"type": "assemblylinemachines:world_corruption",
-	"input":{
+	"input": {
 		"item": "minecraft:gold_ore"
 	},
-	"output":{
-		"item": "assemblylinemachines:corrupt_gold_ore"
+	"output": {
+		"id": "assemblylinemachines:corrupt_gold_ore"
 	}
 }

@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"item": "minecraft:spider_eye"
 	},
-	"input_b":{
+	"input_b": {
 		"item": "minecraft:potato"
 	},
-	"output":{
-		"item": "minecraft:poisonous_potato"
+	"output": {
+		"id": "minecraft:poisonous_potato"
 	},
 	"stirs": 5,
 	"fluid": "assemblylinemachines:dark_energy",

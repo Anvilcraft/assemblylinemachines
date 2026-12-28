@@ -6,6 +6,9 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import com.google.common.cache.*;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
 import me.haydenb.assemblylinemachines.block.machines.BlockRefinery.TERefinery;
 import me.haydenb.assemblylinemachines.crafting.RefiningCrafting.RefineryIO.RefineryIOType;
 import me.haydenb.assemblylinemachines.item.ItemUpgrade.Upgrades;
@@ -13,22 +16,24 @@ import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipe
 import me.haydenb.assemblylinemachines.registry.Registry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.Container;
+import me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.util.Lazy;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.RegistryAccess;
 
 @SuppressWarnings("unchecked")
-public class RefiningCrafting implements Recipe<Container>, IRecipeCategoryBuilder {
+public class RefiningCrafting implements Recipe<ContainerRecipeInput>, IRecipeCategoryBuilder {
 
     public static final RecipeType<RefiningCrafting> REFINING_RECIPE = new RecipeType<>() {
 
@@ -93,7 +98,7 @@ public class RefiningCrafting implements Recipe<Container>, IRecipeCategoryBuild
     }
 
     @Override
-    public boolean matches(Container inv, Level worldIn) {
+    public boolean matches(ContainerRecipeInput inv, Level worldIn) {
         if (inv instanceof TERefinery refinery) {
             if (!refinery.getLevel().getBlockState(refinery.getBlockPos().above()).getBlock().equals(attachmentBlock))
                 return false;
@@ -182,7 +187,7 @@ public class RefiningCrafting implements Recipe<Container>, IRecipeCategoryBuild
                     final int finalCount = count;
                     if (refinery.getItem(0).isEmpty()) {
                         actions.add((v) -> refinery.setItem(0, new ItemStack(io.output.getItem(), finalCount)));
-                    } else if (ItemHandlerHelper.canItemStacksStack(refinery.getItem(0), io.output) && refinery.getItem(0).getCount() + count <= refinery.getItem(0).getMaxStackSize()) {
+                    } else if (ItemStack.isSameItemSameComponents(refinery.getItem(0), io.output) && refinery.getItem(0).getCount() + count <= refinery.getItem(0).getMaxStackSize()) {
                         actions.add((v) -> refinery.getItem(0).grow(finalCount));
                     } else {
                         return false;
@@ -194,7 +199,7 @@ public class RefiningCrafting implements Recipe<Container>, IRecipeCategoryBuild
     }
 
     @Override
-    public ItemStack assemble(Container inv, HolderLookup.Provider access) {
+    public ItemStack assemble(ContainerRecipeInput inv, HolderLookup.Provider access) {
         return ItemStack.EMPTY;
     }
 
@@ -204,11 +209,9 @@ public class RefiningCrafting implements Recipe<Container>, IRecipeCategoryBuild
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess access) {
+    public ItemStack getResultItem(HolderLookup.Provider access) {
         return ItemStack.EMPTY;
     }
-
-    @Override
     public ResourceLocation getId() {
         return id;
     }
@@ -230,61 +233,88 @@ public class RefiningCrafting implements Recipe<Container>, IRecipeCategoryBuild
 
     public static class RefiningSerializer implements RecipeSerializer<RefiningCrafting> {
 
+        private static final MapCodec<RefiningCrafting> CODEC = MapCodec.unit(() -> null).flatXmap(
+            v -> com.mojang.serialization.DataResult.error(() -> "Use JsonOps"),
+            r -> com.mojang.serialization.DataResult.error(() -> "Use JsonOps")
+        );
+
         @Override
-        public RefiningCrafting fromJson(ResourceLocation recipeId, JsonObject json) {
-            try {
-                ArrayList<RefineryIO> allIO = new ArrayList<>();
-                for (String subNode : RefineryIO.IO_PROCESSOR.keySet()) {
-                    if (GsonHelper.isValidNode(json, subNode))
-                        allIO.add(RefineryIO.IO_PROCESSOR.get(subNode).apply(GsonHelper.getAsJsonObject(json, subNode)));
+        public MapCodec<RefiningCrafting> codec() {
+            return new MapCodec<RefiningCrafting>() {
+                @Override
+                public <T> java.util.stream.Stream<T> keys(com.mojang.serialization.DynamicOps<T> ops) {
+                    return java.util.stream.Stream.of("attachment", "proc_time", "input_fluid", "input_item",
+                            "output_item", "output_fluid_a", "output_fluid_b").map(ops::createString);
                 }
-                if (!allIO.stream().anyMatch((io) -> io.isInput))
-                    throw new IllegalArgumentException("At least one input must be set.");
-                if (!allIO.stream().anyMatch((io) -> !io.isInput))
-                    throw new IllegalArgumentException("At least one output must be set.");
-                Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(GsonHelper.getAsString(json, "attachment")));
-                int time = GsonHelper.getAsInt(json, "proc_time");
-                return new RefiningCrafting(recipeId, block, allIO, time);
-            } catch (Exception e) {
-                e.printStackTrace();
-                return null;
-            }
+
+                @Override
+                public <T> com.mojang.serialization.DataResult<RefiningCrafting> decode(com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.MapLike<T> input) {
+                    try {
+                        com.google.gson.JsonObject json = new com.google.gson.JsonObject();
+                        input.entries().forEach(e -> {
+                            String key = ops.getStringValue(e.getFirst()).result().orElse("");
+                            if (!key.isEmpty()) {
+                                com.google.gson.JsonElement je = ops.convertTo(com.mojang.serialization.JsonOps.INSTANCE, e.getSecond());
+                                json.add(key, je);
+                            }
+                        });
+                        ArrayList<RefineryIO> allIO = new ArrayList<>();
+                        for (String subNode : RefineryIO.IO_PROCESSOR.keySet()) {
+                            if (GsonHelper.isValidNode(json, subNode))
+                                allIO.add(RefineryIO.IO_PROCESSOR.get(subNode).apply(GsonHelper.getAsJsonObject(json, subNode)));
+                        }
+                        Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(GsonHelper.getAsString(json, "attachment")));
+                        int time = GsonHelper.getAsInt(json, "proc_time");
+                        return com.mojang.serialization.DataResult.success(new RefiningCrafting(null, block, allIO, time));
+                    } catch (Exception e) {
+                        return com.mojang.serialization.DataResult.error(e::getMessage);
+                    }
+                }
+
+                @Override
+                public <T> com.mojang.serialization.RecordBuilder<T> encode(RefiningCrafting recipe, com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.RecordBuilder<T> prefix) {
+                    if (recipe.attachmentBlock != null)
+                        prefix.add("attachment", ops.createString(BuiltInRegistries.BLOCK.getKey(recipe.attachmentBlock).toString()));
+                    prefix.add("proc_time", ops.createInt(recipe.time));
+                    return prefix;
+                }
+            };
         }
 
         @Override
-        public RefiningCrafting fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-            Block attachment = BuiltInRegistries.BLOCK.get(buffer.readResourceLocation());
-            int time = buffer.readInt();
-            List<RefineryIO> io = buffer.readList((buf) -> {
-                RefineryIOType type = buf.readEnum(RefineryIOType.class);
-                boolean isInput = buf.readBoolean();
-                float odds = buf.readFloat();
-                FluidStack fluid = type == RefineryIOType.FLUID ? buf.readFluidStack() : FluidStack.EMPTY;
-                ItemStack output = type == RefineryIOType.ITEMSTACK ? buf.readItem() : ItemStack.EMPTY;
-                Ingredient inputIng = type == RefineryIOType.INGREDIENT ? Ingredient.fromNetwork(buf) : Ingredient.EMPTY;
-                Lazy<Ingredient> input = Lazy.of(() -> inputIng);
-                return new RefineryIO(input, output, fluid, isInput, odds, type);
-            });
-            return new RefiningCrafting(recipeId, attachment, io, time);
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf buffer, RefiningCrafting recipe) {
-            buffer.writeResourceLocation(BuiltInRegistries.BLOCK.getKey(recipe.attachmentBlock));
-            buffer.writeInt(recipe.time);
-            buffer.writeCollection(recipe.io, (buf, io) -> {
-                buf.writeEnum(io.type);
-                buf.writeBoolean(io.isInput);
-                buf.writeFloat(io.odds);
-                switch(io.type) {
-                    case FLUID ->
-                        buf.writeFluidStack(io.fluid);
-                    case ITEMSTACK ->
-                        buf.writeItemStack(io.output, true);
-                    case INGREDIENT ->
-                        io.input.get().toNetwork(buf);
+        public StreamCodec<RegistryFriendlyByteBuf, RefiningCrafting> streamCodec() {
+            return StreamCodec.of(
+                (buf, recipe) -> {
+                    buf.writeResourceLocation(BuiltInRegistries.BLOCK.getKey(recipe.attachmentBlock));
+                    buf.writeInt(recipe.time);
+                    buf.writeCollection(recipe.io, (b, io) -> {
+                        RegistryFriendlyByteBuf rb = (RegistryFriendlyByteBuf) b;
+                        rb.writeEnum(io.type);
+                        rb.writeBoolean(io.isInput);
+                        rb.writeFloat(io.odds);
+                        switch(io.type) {
+                            case FLUID -> FluidStack.STREAM_CODEC.encode(rb, io.fluid);
+                            case ITEMSTACK -> ItemStack.OPTIONAL_STREAM_CODEC.encode(rb, io.output);
+                            case INGREDIENT -> Ingredient.CONTENTS_STREAM_CODEC.encode(rb, io.input.get());
+                        }
+                    });
+                },
+                (buf) -> {
+                    Block attachment = BuiltInRegistries.BLOCK.get(buf.readResourceLocation());
+                    int time = buf.readInt();
+                    List<RefineryIO> io = buf.readList((b) -> {
+                        RegistryFriendlyByteBuf rb = (RegistryFriendlyByteBuf) b;
+                        RefineryIOType type = rb.readEnum(RefineryIOType.class);
+                        boolean isInput = rb.readBoolean();
+                        float odds = rb.readFloat();
+                        FluidStack fluid = type == RefineryIOType.FLUID ? FluidStack.STREAM_CODEC.decode(rb) : FluidStack.EMPTY;
+                        ItemStack output = type == RefineryIOType.ITEMSTACK ? ItemStack.OPTIONAL_STREAM_CODEC.decode(rb) : ItemStack.EMPTY;
+                        Ingredient ing = type == RefineryIOType.INGREDIENT ? Ingredient.CONTENTS_STREAM_CODEC.decode(rb) : Ingredient.EMPTY;
+                        return new RefineryIO(Lazy.of(() -> ing), output, fluid, isInput, odds, type);
+                    });
+                    return new RefiningCrafting(null, attachment, io, time);
                 }
-            });
+            );
         }
     }
 
@@ -346,8 +376,8 @@ public class RefiningCrafting implements Recipe<Container>, IRecipeCategoryBuild
 
         static {
             IO_PROCESSOR.put("input_fluid", (json) -> new RefineryIO(jsonFluidStack(json), true, Optional.ofNullable(json.get("upgrade_multiply_chance")).map((j2) -> j2.getAsFloat()).orElse(0f)));
-            IO_PROCESSOR.put("input_item", (json) -> new RefineryIO(Lazy.of(() -> Ingredient.fromJson(json)), Optional.ofNullable(json.get("upgrade_multiply_chance")).map((j2) -> j2.getAsFloat()).orElse(0f)));
-            IO_PROCESSOR.put("output_item", (json) -> new RefineryIO(ShapedRecipe.itemStackFromJson(json), Optional.ofNullable(json.get("upgrade_multiply_chance")).map((j2) -> j2.getAsFloat()).orElse(0f)));
+            IO_PROCESSOR.put("input_item", (json) -> new RefineryIO(Lazy.of(() -> Ingredient.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow()), Optional.ofNullable(json.get("upgrade_multiply_chance")).map((j2) -> j2.getAsFloat()).orElse(0f)));
+            IO_PROCESSOR.put("output_item", (json) -> new RefineryIO(ItemStack.STRICT_CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow(), Optional.ofNullable(json.get("upgrade_multiply_chance")).map((j2) -> j2.getAsFloat()).orElse(0f)));
             Function<JsonObject, RefineryIO> foJSON = (json) -> new RefineryIO(jsonFluidStack(json), false, Optional.ofNullable(json.get("upgrade_multiply_chance")).map((j2) -> j2.getAsFloat()).orElse(0f));
             IO_PROCESSOR.put("output_fluid_a", foJSON);
             IO_PROCESSOR.put("output_fluid_b", foJSON);

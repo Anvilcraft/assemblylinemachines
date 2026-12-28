@@ -1,15 +1,15 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:jungle_sapling"
 	},
-	"output":{
-		"item": "minecraft:jungle_log",
+	"output": {
+		"id": "minecraft:jungle_log",
 		"count": 3
 	},
 	"waterPerUnit": 200,
-	"baseAdditionalChance": 0.10,
-	"upgradeAdditionalChance": 0.20,
+	"baseAdditionalChance": 0.1,
+	"upgradeAdditionalChance": 0.2,
 	"maxAdditional": 21,
 	"additionalScaling": "pure_random",
 	"time": 3,

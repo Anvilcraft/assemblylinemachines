@@ -6,18 +6,18 @@ import java.util.function.Consumer;
 import me.haydenb.assemblylinemachines.AssemblyLineMachines;
 import me.haydenb.assemblylinemachines.item.ItemHammer;
 import me.haydenb.assemblylinemachines.item.ItemTiers;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.fml.common.EventBusSubscriber;
 
-@EventBusSubscriber(modid = AssemblyLineMachines.MODID)
 public class ItemPowerHammer extends ItemHammer implements IToolWithCharge {
 
 	private final IToolWithCharge.PowerToolType ptt;
@@ -28,7 +28,7 @@ public class ItemPowerHammer extends ItemHammer implements IToolWithCharge {
 	}
 
 	@Override
-	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
+	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<Item> onBroken) {
 		ItemStack resStack = damageItem(stack, amount);
 		return resStack == null ? super.damageItem(stack, amount, entity, onBroken) : super.damageItem(resStack, 0, entity, onBroken);
 	}
@@ -36,15 +36,10 @@ public class ItemPowerHammer extends ItemHammer implements IToolWithCharge {
 	@Override
 	public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
 		if (canUseSecondaryAbilities(stack)) {
-			stack.hurtAndBreak(2, attacker, (p_220038_0_) -> {p_220038_0_.onEquippedItemBroken(EquipmentSlot.MAINHAND);});
+			stack.hurtAndBreak(2, attacker, EquipmentSlot.MAINHAND);
 			return false;
 		}
 		return super.hurtEnemy(stack, target, attacker);
-	}
-
-	@Override
-	public ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag nbt) {
-		return this.defaultInitCapabilities(stack, nbt);
 	}
 
 	@Override
@@ -55,13 +50,13 @@ public class ItemPowerHammer extends ItemHammer implements IToolWithCharge {
 
 	@Override
 	public boolean isBarVisible(ItemStack stack) {
-		if(!stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) || stack.getTag().getInt(ptt.keyName) == 0) return super.isBarVisible(stack);
-		return stack.getTag().getInt(ptt.keyName) != this.getMaxPower(stack);
+		if(!stack.has(DataComponents.CUSTOM_DATA) || stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt(ptt.keyName) == 0) return super.isBarVisible(stack);
+		return stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt(ptt.keyName) != this.getMaxPower(stack);
 	}
 
 	@Override
 	public int getBarColor(ItemStack stack) {
-		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(DataComponents.CUSTOM_DATA) ? stack.get(DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
 		int dmg = compound.getInt(ptt.keyName);
 		if(dmg == 0) {
 			return super.getBarColor(stack);
@@ -74,7 +69,7 @@ public class ItemPowerHammer extends ItemHammer implements IToolWithCharge {
 
 	@Override
 	public int getBarWidth(ItemStack stack) {
-		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(DataComponents.CUSTOM_DATA) ? stack.get(DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
 		int dmg = compound.getInt(ptt.keyName);
 		return dmg == 0 ? super.getBarWidth(stack) : Math.round(((float)dmg/ (float) getMaxPower(stack)) * 13.0f);
 	}

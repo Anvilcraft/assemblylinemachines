@@ -13,6 +13,7 @@ import me.haydenb.assemblylinemachines.registry.config.ALMConfig;
 import me.haydenb.assemblylinemachines.registry.utils.PredicateLazy.ClearablePredicateLazy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.*;
@@ -21,8 +22,10 @@ import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
@@ -79,9 +82,9 @@ public class BlockFluidBath extends Block implements EntityBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+    public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
         if (!world.isClientSide) {
-            if (handIn.equals(InteractionHand.MAIN_HAND)) {
+            {
                 if (world.getBlockEntity(pos) instanceof TEFluidBath) {
                     TEFluidBath entity = (TEFluidBath) world.getBlockEntity(pos);
                     if (player.isShiftKeyDown()) {
@@ -116,7 +119,7 @@ public class BlockFluidBath extends Block implements EntityBlock {
                         }
                     } else {
                         ItemStack held = player.getMainHandItem();
-                        if (VALID_FILL_ITEMS.contains(held.getItem()) && (!held.getItem().equals(Items.POTION) || PotionUtils.getPotion(held) == Potions.WATER)) {
+                        if (VALID_FILL_ITEMS.contains(held.getItem()) && (!held.getItem().equals(Items.POTION) || held.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER))) {
                             Pair<SoundEvent, BathFluid> fluids;
                             String rLoc = BuiltInRegistries.ITEM.getKey(held.getItem()).toString();
                             int fillCount = 4;
@@ -163,11 +166,12 @@ public class BlockFluidBath extends Block implements EntityBlock {
                                         world.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1f, 1f);
                                         entity.inputb = new ItemStack(held.getItem());
                                         held.shrink(1);
-                                        BathCrafting crafting = world.getRecipeManager().getRecipeFor(BathCrafting.BATH_RECIPE, entity, world).orElse(null);
+                                        RecipeHolder<BathCrafting> craftingHolder = world.getRecipeManager().getRecipeFor(BathCrafting.BATH_RECIPE, entity, world).orElse(null);
+                                        BathCrafting crafting = craftingHolder != null ? craftingHolder.value() : null;
                                         if (crafting != null && crafting.getFluid().equals(entity.fluid.f) && state.getValue(STATUS) - crafting.getPercentage().getDrop() >= 0) {
                                             entity.output = crafting.getResultItem(world.registryAccess()).copy();
                                             entity.stirsRemaining = crafting.getStirs();
-                                            entity.recipeRl = crafting.getId();
+                                            entity.recipeRl = craftingHolder.id();
                                             entity.sendUpdates();
                                         } else {
                                             if (!ALMConfig.getServerConfig().invalidBathReturnsSludge().get()) {
@@ -222,7 +226,7 @@ public class BlockFluidBath extends Block implements EntityBlock {
         return InteractionResult.CONSUME;
     }
 
-    public static class TEFluidBath extends BasicTileEntity implements Container {
+    public static class TEFluidBath extends BasicTileEntity implements me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput {
 
         private int stirsRemaining = -1;
 
@@ -239,7 +243,7 @@ public class BlockFluidBath extends Block implements EntityBlock {
         private ResourceLocation recipeRl = null;
 
         private final ClearablePredicateLazy<BathCrafting> recipe = ClearablePredicateLazy.of(() -> {
-            return this.getLevel() != null ? (BathCrafting) this.getLevel().getRecipeManager().byKey(recipeRl).orElse(null) : null;
+            return this.getLevel() != null ? this.getLevel().getRecipeManager().byKey(recipeRl).map(h -> (BathCrafting) h.value()).orElse(null) : null;
         }, (r) -> r != null);
 
         public TEFluidBath(BlockEntityType<?> tileEntity, BlockPos pos, BlockState state) {
@@ -251,8 +255,8 @@ public class BlockFluidBath extends Block implements EntityBlock {
         }
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
             if (compound.contains("assemblylinemachines:stirs")) {
                 stirsRemaining = compound.getInt("assemblylinemachines:stirs");
             }
@@ -260,16 +264,16 @@ public class BlockFluidBath extends Block implements EntityBlock {
                 fluid = Enum.valueOf(BathFluid.class, compound.getString("assemblylinemachines:fluid"));
             }
             if (compound.contains("assemblylinemachines:inputa")) {
-                inputa = ItemStack.of(compound.getCompound("assemblylinemachines:inputa"));
+                inputa = ItemStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:inputa"));
             }
             if (compound.contains("assemblylinemachines:inputb")) {
-                inputb = ItemStack.of(compound.getCompound("assemblylinemachines:inputb"));
+                inputb = ItemStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:inputb"));
             }
             if (compound.contains("assemblylinemachines:output")) {
-                output = ItemStack.of(compound.getCompound("assemblylinemachines:output"));
+                output = ItemStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:output"));
             }
             if (compound.contains("assemblylinemachines:returna") && compound.contains("assemblylinemachines:returnb")) {
-                inputIngredientReturn = Pair.of(ItemStack.of(compound.getCompound("assemblylinemachines:returna")), ItemStack.of(compound.getCompound("assemblylinemachines:returnb")));
+                inputIngredientReturn = Pair.of(ItemStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:returna")), ItemStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:returnb")));
             }
             if (compound.contains("assemblylinemachines:recipe"))
                 recipeRl = ResourceLocation.parse(compound.getString("assemblylinemachines:recipe"));
@@ -279,38 +283,32 @@ public class BlockFluidBath extends Block implements EntityBlock {
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             compound.putInt("assemblylinemachines:stirs", stirsRemaining);
             compound.putString("assemblylinemachines:fluid", fluid.toString());
             if (inputa != null) {
-                CompoundTag sub = new CompoundTag();
-                inputa.save(sub);
-                compound.put("assemblylinemachines:inputa", sub);
+                compound.put("assemblylinemachines:inputa", inputa.save(pProvider));
             } else {
                 compound.remove("assemblylinemachines:inputa");
             }
             if (inputb != null) {
-                CompoundTag sub = new CompoundTag();
-                inputb.save(sub);
-                compound.put("assemblylinemachines:inputb", sub);
+                compound.put("assemblylinemachines:inputb", inputb.save(pProvider));
             } else {
                 compound.remove("assemblylinemachines:inputb");
             }
             if (output != null) {
-                CompoundTag sub = new CompoundTag();
-                output.save(sub);
-                compound.put("assemblylinemachines:output", sub);
+                compound.put("assemblylinemachines:output", output.save(pProvider));
             } else {
                 compound.remove("assemblylinemachines:output");
             }
             if (inputIngredientReturn != null) {
-                compound.put("assemblylinemachines:returna", inputIngredientReturn.getFirst().save(new CompoundTag()));
-                compound.put("assemblylinemachines:returnb", inputIngredientReturn.getSecond().save(new CompoundTag()));
+                compound.put("assemblylinemachines:returna", inputIngredientReturn.getFirst().save(pProvider));
+                compound.put("assemblylinemachines:returnb", inputIngredientReturn.getSecond().save(pProvider));
             }
             if (recipeRl != null) {
                 compound.putString("assemblylinemachines:recipe", recipeRl.toString());
             }
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         @Override

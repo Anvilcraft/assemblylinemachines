@@ -1,9 +1,9 @@
 {
 	"type": "assemblylinemachines:world_corruption",
-	"input":{
+	"input": {
 		"item": "minecraft:fern"
 	},
-	"output":{
-		"item": "assemblylinemachines:mandelbloom"
+	"output": {
+		"id": "assemblylinemachines:mandelbloom"
 	}
 }

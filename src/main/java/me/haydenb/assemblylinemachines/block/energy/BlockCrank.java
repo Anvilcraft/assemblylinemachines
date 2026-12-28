@@ -13,7 +13,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -72,10 +71,10 @@ public class BlockCrank extends Block {
 	}
 
 	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player,
-			InteractionHand handIn, BlockHitResult hit) {
+	public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player,
+			BlockHitResult hit) {
 		if(!world.isClientSide) {
-			if(handIn.equals(InteractionHand.MAIN_HAND)) {
+			{
 				BlockEntity te = world.getBlockEntity(pos.relative(state.getValue(HorizontalDirectionalBlock.FACING).getOpposite()));
 				if(te != null && te instanceof ICrankableMachine crankable) {
 					if(crankable.perform()) {

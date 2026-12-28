@@ -12,11 +12,14 @@ import me.haydenb.assemblylinemachines.registry.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -30,6 +33,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 
@@ -62,8 +66,8 @@ public class BlockPoweredSpawner extends BlockScreenBlockEntity<BlockPoweredSpaw
         }
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
             if (compound.contains("assemblylinemachines:spawntype")) {
                 spawnType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(compound.getString("assemblylinemachines:spawntype")));
             }
@@ -71,12 +75,12 @@ public class BlockPoweredSpawner extends BlockScreenBlockEntity<BlockPoweredSpaw
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             if (spawnType != null) {
                 compound.putString("assemblylinemachines:spawntype", BuiltInRegistries.ENTITY_TYPE.getKey(spawnType).toString());
             }
             compound.putInt("assemblylinemachines:ntimer", nTimer);
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         @Override
@@ -89,8 +93,8 @@ public class BlockPoweredSpawner extends BlockScreenBlockEntity<BlockPoweredSpaw
                 boolean sendUpdates = false;
                 if (spawnType == null) {
                     ItemStack crystal = contents.get(0);
-                    if (crystal.getItem() == Registry.getItem("mob_crystal") && crystal.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && crystal.getTag().contains("assemblylinemachines:mob")) {
-                        spawnType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(crystal.getTag().getString("assemblylinemachines:mob")));
+                    if (crystal.getItem() == Registry.getItem("mob_crystal") && crystal.has(DataComponents.CUSTOM_DATA) && crystal.get(DataComponents.CUSTOM_DATA).copyTag().contains("assemblylinemachines:mob")) {
+                        spawnType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(crystal.get(DataComponents.CUSTOM_DATA).copyTag().getString("assemblylinemachines:mob")));
                         sendUpdates = true;
                     }
                 }
@@ -130,7 +134,7 @@ public class BlockPoweredSpawner extends BlockScreenBlockEntity<BlockPoweredSpaw
                             double d1 = this.getBlockPos().getY() + level.random.nextInt(3) - 1;
                             double d2 = this.getBlockPos().getZ() + (level.random.nextDouble() - level.random.nextDouble()) * size + 0.5D;
                             for (int j = 0; j < 10; j++) {
-                                if (this.getLevel().noCollision(spawnType.getAABB(d0, d1, d2)) && SpawnPlacements.checkSpawnRules(spawnType, sw, MobSpawnType.SPAWNER, new BlockPos((int) d0, (int) d1, (int) d2), this.getLevel().getRandom())) {
+                                if (this.getLevel().noCollision(spawnType.getSpawnAABB(d0, d1, d2)) && SpawnPlacements.checkSpawnRules(spawnType, sw, MobSpawnType.SPAWNER, new BlockPos((int) d0, (int) d1, (int) d2), this.getLevel().getRandom())) {
                                     Entity entity = spawnType.create(this.getLevel());
                                     entity.moveTo(d0, d1, d2, this.getLevel().getRandom().nextFloat() * 360f, 0f);
                                     if (this.getLevel().getEntitiesOfClass(entity.getClass(), new AABB(this.getBlockPos()).inflate(size)).size() >= max) {
@@ -172,7 +176,7 @@ public class BlockPoweredSpawner extends BlockScreenBlockEntity<BlockPoweredSpaw
                 }
                 return false;
             } else {
-                if (stack.getItem() == Registry.getItem("mob_crystal") && stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && stack.getTag().contains("assemblylinemachines:mob")) {
+                if (stack.getItem() == Registry.getItem("mob_crystal") && stack.has(DataComponents.CUSTOM_DATA) && stack.get(DataComponents.CUSTOM_DATA).copyTag().contains("assemblylinemachines:mob")) {
                     return true;
                 }
                 return false;

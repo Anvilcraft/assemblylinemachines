@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:alloying",
-	"part_a":{
+	"part_a": {
 		"tag": "c:ingots/iron"
 	},
-	"part_b":{
+	"part_b": {
 		"tag": "c:dusts/coal"
 	},
-	"output":{
-		"item": "assemblylinemachines:steel_ingot",
+	"output": {
+		"id": "assemblylinemachines:steel_ingot",
 		"count": 2
 	},
 	"time": 150

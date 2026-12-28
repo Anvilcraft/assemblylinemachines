@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 public class ItemCreativeUpgradeKit extends Item {
 
-	public static final Rarity CREATIVE_RARITY = Rarity.create("CREATIVE", ChatFormatting.DARK_PURPLE);
+	public static final Rarity CREATIVE_RARITY = Rarity.EPIC;
 
 	public ItemCreativeUpgradeKit() {
 		super(new Item.Properties().rarity(CREATIVE_RARITY));

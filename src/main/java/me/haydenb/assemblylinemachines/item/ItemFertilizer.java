@@ -57,7 +57,7 @@ public class ItemFertilizer extends Item{
 		BlockState blockstate = worldIn.getBlockState(pos);
 		if (blockstate.getBlock() instanceof BonemealableBlock) {
 			BonemealableBlock BonemealableBlock = (BonemealableBlock)blockstate.getBlock();
-			if (BonemealableBlock.isValidBonemealTarget(worldIn, pos, blockstate, worldIn.isClientSide)) {
+			if (BonemealableBlock.isValidBonemealTarget(worldIn, pos, blockstate)) {
 				if (worldIn instanceof ServerLevel) {
 					if (BonemealableBlock.isBonemealSuccess(worldIn, worldIn.random, pos, blockstate)) {
 						BonemealableBlock.performBonemeal((ServerLevel)worldIn, worldIn.random, pos, blockstate);

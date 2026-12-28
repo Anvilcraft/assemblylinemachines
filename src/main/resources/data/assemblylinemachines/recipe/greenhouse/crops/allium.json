@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:allium"
 	},
-	"output":{
-		"item": "minecraft:allium",
+	"output": {
+		"id": "minecraft:allium",
 		"count": 1
 	},
 	"waterPerUnit": 85,

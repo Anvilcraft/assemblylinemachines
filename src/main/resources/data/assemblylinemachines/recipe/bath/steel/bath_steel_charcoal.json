@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"tag": "c:dusts/iron"
 	},
-	"input_b":{
+	"input_b": {
 		"tag": "c:dusts/charcoal"
 	},
-	"output":{
-		"item": "assemblylinemachines:steel_ingot"
+	"output": {
+		"id": "assemblylinemachines:steel_ingot"
 	},
 	"stirs": 5,
 	"fluid": "lava",

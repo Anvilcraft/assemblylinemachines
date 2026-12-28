@@ -1,13 +1,13 @@
 {
-    "type": "assemblylinemachines:alloying",
-    "part_a": {
-        "tag": "c:plates/chromium"
-    },
-    "part_b": {
-        "tag": "c:plates/pure_steel"
-    },
-    "output": {
-        "item": "assemblylinemachines:stainless_steel_plate"
-    },
-    "time": 300
+	"type": "assemblylinemachines:alloying",
+	"part_a": {
+		"tag": "c:plates/chromium"
+	},
+	"part_b": {
+		"tag": "c:plates/pure_steel"
+	},
+	"output": {
+		"id": "assemblylinemachines:stainless_steel_plate"
+	},
+	"time": 300
 }

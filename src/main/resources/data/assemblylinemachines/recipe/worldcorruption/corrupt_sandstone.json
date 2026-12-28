@@ -1,9 +1,9 @@
 {
-    "type": "assemblylinemachines:world_corruption",
-    "input": {
-        "tag": "c:sandstone"
-    },
-    "output": {
-        "item": "assemblylinemachines:corrupt_sandstone"
-    }
+	"type": "assemblylinemachines:world_corruption",
+	"input": {
+		"tag": "c:sandstone/blocks"
+	},
+	"output": {
+		"id": "assemblylinemachines:corrupt_sandstone"
+	}
 }

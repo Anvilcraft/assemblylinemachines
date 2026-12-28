@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:grinder",
-	"input":{
+	"input": {
 		"tag": "assemblylinemachines:shulker_boxes"
 	},
-	"output":{
-		"item": "minecraft:shulker_shell",
+	"output": {
+		"id": "minecraft:shulker_shell",
 		"count": 2
 	},
 	"grinds": 11,

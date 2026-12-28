@@ -6,8 +6,9 @@ import java.util.List;
 import org.apache.commons.lang3.Validate;
 
 import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -15,10 +16,6 @@ import net.neoforged.neoforge.common.util.Lazy;
 
 /**
  * The CountIngredient is a special kind of ingredient which supports addition of a count field.
- * This also includes lazy-wrapping to support new 1.18.2 delayed tag setup, as well as empty-tag validation from JSON for
- * inter-mod compat recipes.
- * @author Hayden Belanger
- *
  */
 public class CountIngredient {
 
@@ -56,25 +53,28 @@ public class CountIngredient {
 		}).toList();
 	}
 
-	public static CountIngredient fromNetwork(FriendlyByteBuf buffer) {
-		Ingredient ingredient = Ingredient.fromNetwork(buffer);
+	public static CountIngredient fromNetwork(RegistryFriendlyByteBuf buffer) {
+		Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
 		int count = buffer.readInt();
 		return new CountIngredient(Lazy.of(() -> ingredient), count);
 	}
 
-	public void toNetwork(FriendlyByteBuf buffer) {
-		ingredient.get().toNetwork(buffer);
+	public void toNetwork(RegistryFriendlyByteBuf buffer) {
+		Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient.get());
 		buffer.writeInt(count);
 	}
 
 	public static CountIngredient fromJson(JsonObject json) {
-		Lazy<Ingredient> ingredient = Lazy.of(() -> Ingredient.fromJson(json));
 		int count = GsonHelper.isValidNode(json, "count") ? GsonHelper.getAsInt(json, "count") : 1;
+		JsonObject ingredientJson = json.deepCopy();
+		ingredientJson.remove("count");
+		Lazy<Ingredient> ingredient = Lazy.of(() -> Ingredient.CODEC.parse(JsonOps.INSTANCE, ingredientJson).getOrThrow());
 		return new CountIngredient(ingredient, count);
 	}
 
 	public JsonObject toJson() {
-		JsonObject ingJson = ingredient.get().toJson().getAsJsonObject();
+		com.google.gson.JsonElement encoded = Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, ingredient.get()).getOrThrow();
+		JsonObject ingJson = encoded.getAsJsonObject();
 		if(count > 1) {
 			ingJson.addProperty("count", count);
 		}

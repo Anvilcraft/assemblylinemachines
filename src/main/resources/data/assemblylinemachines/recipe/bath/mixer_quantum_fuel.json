@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"item": "assemblylinemachines:empowered_fuel"
 	},
-	"input_b":{
+	"input_b": {
 		"item": "assemblylinemachines:semi_dense_neutron_matter"
 	},
-	"output":{
-		"item": "assemblylinemachines:quantum_fuel"
+	"output": {
+		"id": "assemblylinemachines:quantum_fuel"
 	},
 	"stirs": 12,
 	"fluid": "assemblylinemachines:condensed_void",

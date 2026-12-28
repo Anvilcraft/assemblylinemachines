@@ -162,7 +162,7 @@ public class RecipeCategoryBuilder {
                         } else if (obj instanceof List<?> isl) {
                             sb.addIngredientsUnsafe(isl);
                         } else {
-                            throw new IllegalArgumentException("JEI received an invalid component \"" + obj.toString() + "\" of type " + obj.getClass().getName() + " for recipe " + recipe.getId().toString() + ".");
+                            throw new IllegalArgumentException("JEI received an invalid component \"" + obj.toString() + "\" of type " + obj.getClass().getName() + " for recipe of class " + recipe.getClass().getName() + ".");
                         }
                         i++;
                     }
@@ -177,7 +177,7 @@ public class RecipeCategoryBuilder {
             @Override
             public void registerRecipes(IRecipeRegistration registration) {
                 Minecraft mc = Minecraft.getInstance();
-                registration.addRecipes(this.getRecipeType(), mc.level.getRecipeManager().getRecipes().stream().filter((r) -> clazz.isInstance(r)).map((r) -> clazz.cast(r)).toList());
+                registration.addRecipes(this.getRecipeType(), mc.level.getRecipeManager().getRecipes().stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).filter((r) -> clazz.isInstance(r)).map((r) -> clazz.cast(r)).toList());
             }
         }
         return new ALMRecipeCategory();

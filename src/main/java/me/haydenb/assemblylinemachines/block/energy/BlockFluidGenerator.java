@@ -28,6 +28,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -52,6 +53,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import com.modporter.generated.assemblylinemachines.compat.Capability;
+import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilities;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.Lazy;
 import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
@@ -130,7 +132,7 @@ public class BlockFluidGenerator extends BlockScreenBlockEntity<TEFluidGenerator
                 if (tank >= 2 || (tank == 1 && getUpgradeAmount(Upgrades.GENERATOR_COOLANT) == 0))
                     return false;
                 Predicate<GeneratorFluidTypes> typePred = tank == 0 ? (type) -> TEFluidGenerator.this.type.get() == type.equivalentGenerator : (type) -> type == GeneratorFluidTypes.COOLANT;
-                return level.getRecipeManager().getAllRecipesFor(GeneratorFluidCrafting.GENFLUID_RECIPE).stream().anyMatch((recipe) -> typePred.test(recipe.fluidType) && recipe.fluid.equals(stack.getFluid()) && (recipe.powerPerUnit != 0 || recipe.coolantStrength != 0)).stream().map(RecipeHolder::value).toList();
+                return level.getRecipeManager().getAllRecipesFor(GeneratorFluidCrafting.GENFLUID_RECIPE).stream().map(RecipeHolder::value).anyMatch((recipe) -> typePred.test(recipe.fluidType) && recipe.fluid.equals(stack.getFluid()) && (recipe.powerPerUnit != 0 || recipe.coolantStrength != 0));
             }
 
             @Override
@@ -269,7 +271,7 @@ public class BlockFluidGenerator extends BlockScreenBlockEntity<TEFluidGenerator
                     }
                     if (burnTimeLeft == 0) {
                         if (burnTank.getAmount() >= 1000) {
-                            List<GeneratorFluidCrafting> recipes = this.getLevel().getRecipeManager().getAllRecipesFor(GeneratorFluidCrafting.GENFLUID_RECIPE);
+                            List<GeneratorFluidCrafting> recipes = this.getLevel().getRecipeManager().getAllRecipesFor(GeneratorFluidCrafting.GENFLUID_RECIPE).stream().map(RecipeHolder::value).toList();
                             Optional<Integer> burnAmt = recipes.stream().filter((recipe) -> recipe.matches(this, this.getLevel()) && recipe.fluid.equals(burnTank.getFluid())).map((recipe) -> recipe.powerPerUnit).findAny();
                             if (burnAmt.isPresent()) {
                                 float cMult;
@@ -327,7 +329,7 @@ public class BlockFluidGenerator extends BlockScreenBlockEntity<TEFluidGenerator
 
         @Override
         public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-            if (cap == Capabilities.ENERGY) {
+            if (cap == LegacyCapabilities.ENERGY) {
                 if (type != null) {
                     if (type.get().outputSide == null) {
                         return super.getCapability(cap);
@@ -341,7 +343,7 @@ public class BlockFluidGenerator extends BlockScreenBlockEntity<TEFluidGenerator
                 } else {
                     return super.getCapability(cap);
                 }
-            } else if (cap == Capabilities.FluidHandler.BLOCK) {
+            } else if (cap == LegacyCapabilities.FLUID_HANDLER) {
                 if (type != null) {
                     if (type.get().inputSide == null) {
                         return fhandler.cast();
@@ -361,25 +363,21 @@ public class BlockFluidGenerator extends BlockScreenBlockEntity<TEFluidGenerator
         }
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
-            burnTank = FluidStack.loadFluidStackFromNBT(compound.getCompound("assemblylinemachines:burntank"));
-            coolTank = FluidStack.loadFluidStackFromNBT(compound.getCompound("assemblylinemachines:cooltank"));
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
+            burnTank = FluidStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:burntank"));
+            coolTank = FluidStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:cooltank"));
             increasedCost = compound.getFloat("assemblylinemachines:cost");
             burnTimeLeft = compound.getInt("assemblylinemachines:burntimeleft");
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
-            CompoundTag sub = new CompoundTag();
-            burnTank.writeToNBT(sub);
-            compound.put("assemblylinemachines:burntank", sub);
-            CompoundTag sub2 = new CompoundTag();
-            coolTank.writeToNBT(sub2);
-            compound.put("assemblylinemachines:cooltank", sub2);
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            compound.put("assemblylinemachines:burntank", burnTank.saveOptional(pProvider));
+            compound.put("assemblylinemachines:cooltank", coolTank.saveOptional(pProvider));
             compound.putInt("assemblylinemachines:burntimeleft", burnTimeLeft);
             compound.putFloat("assemblylinemachines:cost", increasedCost);
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         @Override

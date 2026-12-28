@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:lilac"
 	},
-	"output":{
-		"item": "minecraft:lilac",
+	"output": {
+		"id": "minecraft:lilac",
 		"count": 1
 	},
 	"waterPerUnit": 85,

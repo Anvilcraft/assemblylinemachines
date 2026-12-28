@@ -1,7 +1,7 @@
 {
 	"type": "assemblylinemachines:entropy_reactor",
-	"output":{
-		"item": "assemblylinemachines:strange_matter"
+	"output": {
+		"id": "assemblylinemachines:strange_matter"
 	},
 	"varietyReqd": 0.8,
 	"odds": 0.8,

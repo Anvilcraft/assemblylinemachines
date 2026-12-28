@@ -100,7 +100,7 @@ public class SplitFluid extends BaseFlowingFluid {
         class EffectLiquidBlock extends LiquidBlock {
 
             public EffectLiquidBlock() {
-                super(() -> (FlowingFluid) Registry.getFluid(name), blockProperties);
+                super((FlowingFluid) Registry.getFluid(name), blockProperties);
             }
 
             @Override
@@ -172,7 +172,7 @@ public class SplitFluid extends BaseFlowingFluid {
             });
         }
 
-        @EventBusSubscriber(value = { Dist.CLIENT }, modid = AssemblyLineMachines.MODID, bus = Bus.FORGE)
+        @EventBusSubscriber(value = { Dist.CLIENT }, modid = AssemblyLineMachines.MODID, bus = Bus.GAME)
         @OnlyIn(Dist.CLIENT)
         public static class FogRenderer {
 

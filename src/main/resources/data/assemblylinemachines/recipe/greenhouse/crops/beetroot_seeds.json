@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:beetroot_seeds"
 	},
-	"output":{
-		"item": "minecraft:beetroot",
+	"output": {
+		"id": "minecraft:beetroot",
 		"count": 3
 	},
 	"waterPerUnit": 75,

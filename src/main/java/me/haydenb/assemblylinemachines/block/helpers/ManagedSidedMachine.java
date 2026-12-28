@@ -4,6 +4,7 @@ import java.util.HashMap;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -72,8 +73,8 @@ public class ManagedSidedMachine<A extends AbstractContainerMenu> extends Abstra
 	}
 
 	@Override
-	public void load(CompoundTag compound) {
-		super.load(compound);
+	public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+		super.loadAdditional(compound, pProvider);
 
 		enabledSides.put(Direction.UP, compound.getBoolean("assemblylinemachines:up"));
 		enabledSides.put(Direction.DOWN, compound.getBoolean("assemblylinemachines:down"));
@@ -84,14 +85,14 @@ public class ManagedSidedMachine<A extends AbstractContainerMenu> extends Abstra
 	}
 
 	@Override
-	public void saveAdditional(CompoundTag compound) {
+	public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
 		compound.putBoolean("assemblylinemachines:up", enabledSides.getOrDefault(Direction.UP, true));
 		compound.putBoolean("assemblylinemachines:down", enabledSides.getOrDefault(Direction.DOWN, true));
 		compound.putBoolean("assemblylinemachines:north", enabledSides.getOrDefault(Direction.NORTH, true));
 		compound.putBoolean("assemblylinemachines:south", enabledSides.getOrDefault(Direction.SOUTH, true));
 		compound.putBoolean("assemblylinemachines:east", enabledSides.getOrDefault(Direction.EAST, true));
 		compound.putBoolean("assemblylinemachines:west", enabledSides.getOrDefault(Direction.WEST, true));
-		super.saveAdditional(compound);
+		super.saveAdditional(compound, pProvider);
 	}
 
 

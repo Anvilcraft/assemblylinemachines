@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"tag": "c:dusts/energized_gold"
 	},
-	"input_b":{
+	"input_b": {
 		"tag": "c:dusts/attuned_titanium"
 	},
-	"output":{
-		"item": "assemblylinemachines:mystium_blend",
+	"output": {
+		"id": "assemblylinemachines:mystium_blend",
 		"count": 2
 	},
 	"stirs": 5,

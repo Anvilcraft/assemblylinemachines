@@ -1,9 +1,9 @@
 {
-    "type": "assemblylinemachines:world_corruption",
-    "input": {
-        "tag": "c:gravels"
-    },
-    "output": {
-        "item": "assemblylinemachines:corrupt_gravel"
-    }
+	"type": "assemblylinemachines:world_corruption",
+	"input": {
+		"tag": "c:gravels"
+	},
+	"output": {
+		"id": "assemblylinemachines:corrupt_gravel"
+	}
 }

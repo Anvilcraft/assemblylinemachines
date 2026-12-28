@@ -48,7 +48,7 @@ public interface IFluidHandlerBypass extends IFluidHandler{
 				int toFill = !isFluidValid(0, resource) ? 0 : resource.getAmount() + getFluidInTank(0).getAmount() >= getTankCapacity(0) ? getTankCapacity(0) - getFluidInTank(0).getAmount() : resource.getAmount();
 				if(toFill != 0 && action == FluidAction.EXECUTE) {
 					if(getFluidInTank(0).isEmpty()) {
-						getOrSetStack.apply(Optional.of(new FluidStack(resource, toFill)));
+						getOrSetStack.apply(Optional.of(resource.copyWithAmount(toFill)));
 					}else {
 						getFluidInTank(0).grow(toFill);
 					}

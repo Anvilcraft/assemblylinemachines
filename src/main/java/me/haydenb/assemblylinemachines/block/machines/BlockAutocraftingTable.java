@@ -26,6 +26,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -46,7 +47,6 @@ import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.phys.shapes.*;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraftingTable.TEAutocraftingTable>{
@@ -133,7 +133,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 
 		private byte[] outputMode = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 		private byte[] slotTargets = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-		private CraftingRecipe prevEnteredRecipe;
+		private RecipeHolder<CraftingRecipe> prevEnteredRecipe;
 		private int selectedRecipe = 0;
 		private int timer = 0;
 		private int nTimer = 16;
@@ -267,7 +267,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 									cost += tCost;
 									devicePerformed = true;
 									setItem(0, output);
-								}else if(ItemHandlerHelper.canItemStacksStack(output, getItem(0)) && getItem(0).getCount() + output.getCount() <= getItem(0).getMaxStackSize()) {
+								}else if(ItemStack.isSameItemSameComponents(output, getItem(0)) && getItem(0).getCount() + output.getCount() <= getItem(0).getMaxStackSize()) {
 									for(ItemStack i : shrinkStacks.keySet()) {
 										i.shrink(shrinkStacks.get(i));
 									}
@@ -310,7 +310,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 										devicePerformed = true;
 										setItem(x, output);
 										break;
-									}else if(ItemHandlerHelper.canItemStacksStack(output, getItem(x)) && getItem(x).getCount() + output.getCount() <= getItem(x).getMaxStackSize()) {
+									}else if(ItemStack.isSameItemSameComponents(output, getItem(x)) && getItem(x).getCount() + output.getCount() <= getItem(x).getMaxStackSize()) {
 										for(ItemStack i : shrinkStacks.keySet()) {
 											i.shrink(shrinkStacks.get(i));
 										}
@@ -368,7 +368,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 		}
 
 		@Override
-		public void saveAdditional(CompoundTag compound) {
+		public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
 
 			compound.putInt("assemblylinemachines:selected", selectedRecipe);
 			compound.putInt("assemblylinemachines:ntimer", nTimer);
@@ -381,12 +381,12 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 
 			compound.putByteArray("assemblylinemachines:outputmodes", outputMode);
 			compound.putByteArray("assemblylinemachines:slottargets", slotTargets);
-			super.saveAdditional(compound);
+			super.saveAdditional(compound, pProvider);
 		}
 
 		@Override
-		public void load(CompoundTag compound) {
-			super.load(compound);
+		public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+			super.loadAdditional(compound, pProvider);
 
 			selectedRecipe = compound.getInt("assemblylinemachines:selected");
 			nTimer = compound.getInt("assemblylinemachines:ntimer");
@@ -410,16 +410,16 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 			private transient CraftingRecipe internalRecipe = null;
 			private final ResourceLocation rl;
 
-			public SerializableRecipe(CraftingRecipe recipe) {
-				this.rl = recipe.getId();
-				this.internalRecipe = recipe;
+			public SerializableRecipe(RecipeHolder<CraftingRecipe> holder) {
+				this.rl = holder.id();
+				this.internalRecipe = holder.value();
 			}
 
 			public CraftingRecipe getRecipe(Level level) {
 				if(internalRecipe != null) {
 					return internalRecipe;
 				}else {
-					Recipe<?> rcp = level.getRecipeManager().byKey(rl).orElse(null);
+					Recipe<?> rcp = level.getRecipeManager().byKey(rl).map(RecipeHolder::value).orElse(null);
 					if(rcp != null && rcp instanceof CraftingRecipe) {
 						internalRecipe = (CraftingRecipe) rcp;
 						return internalRecipe;
@@ -430,8 +430,8 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 			}
 		}
 
-		private SerializableRecipe build(CraftingRecipe recipe) {
-			return new SerializableRecipe(recipe);
+		private SerializableRecipe build(RecipeHolder<CraftingRecipe> holder) {
+			return new SerializableRecipe(holder);
 		}
 
 		@Override
@@ -571,14 +571,14 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 					}else {
 						if(tileEntity.prevEnteredRecipe != null) {
 							tileEntity.serializedRecipes.put(tileEntity.selectedRecipe, tileEntity.build(tileEntity.prevEnteredRecipe));
-							for(Ingredient ing : tileEntity.prevEnteredRecipe.getIngredients()) {
+							for(Ingredient ing : tileEntity.prevEnteredRecipe.value().getIngredients()) {
 								for(int i = 1; i < 10; i++) {
 									ItemStack stack = tileEntity.getItem(i);
 									if(ing.getItems().length > 0) {
 										if(stack.isEmpty()) {
 											tileEntity.setItem(i, ing.getItems()[0].copy());
 											break;
-										}else if(ItemHandlerHelper.canItemStacksStack(stack, ing.getItems()[0])) {
+										}else if(ItemStack.isSameItemSameComponents(stack, ing.getItems()[0])) {
 											tileEntity.getItem(i).grow(1);
 											break;
 										}
@@ -586,7 +586,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 
 								}
 							}
-							tileEntity.setItem(10, tileEntity.prevEnteredRecipe.getResultItem(tileEntity.getLevel().registryAccess()));
+							tileEntity.setItem(10, tileEntity.prevEnteredRecipe.value().getResultItem(tileEntity.getLevel().registryAccess()));
 							tileEntity.prevEnteredRecipe = null;
 						}
 					}
@@ -597,14 +597,14 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 		}
 
 		private void checkRecipe() {
-			Optional<CraftingRecipe> rOpt = tileEntity.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, wrapper, tileEntity.getLevel()).map(RecipeHolder::value);
+			Optional<RecipeHolder<CraftingRecipe>> rOpt = tileEntity.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, wrapper.asCraftInput(), tileEntity.getLevel());
 
-			CraftingRecipe recipe = rOpt.orElse(null);
+			RecipeHolder<CraftingRecipe> holder = rOpt.orElse(null);
 
-			if(recipe != null) {
+			if(holder != null) {
 
-				tileEntity.setItem(10, recipe.getResultItem(tileEntity.getLevel().registryAccess()));
-				tileEntity.prevEnteredRecipe = recipe;
+				tileEntity.setItem(10, holder.value().getResultItem(tileEntity.getLevel().registryAccess()));
+				tileEntity.prevEnteredRecipe = holder;
 			}else {
 				tileEntity.setItem(10, ItemStack.EMPTY);
 				tileEntity.prevEnteredRecipe = null;
@@ -942,7 +942,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 									if(stack.isEmpty()) {
 										te.setItem(i, ing.getItems()[0].copy());
 										break;
-									}else if(ItemHandlerHelper.canItemStacksStack(stack, ing.getItems()[0])) {
+									}else if(ItemStack.isSameItemSameComponents(stack, ing.getItems()[0])) {
 										te.getItem(i).grow(1);
 										break;
 									}
@@ -965,14 +965,14 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 					}else {
 						if(te.prevEnteredRecipe != null) {
 							te.serializedRecipes.put(te.selectedRecipe, te.build(te.prevEnteredRecipe));
-							for(Ingredient ing : te.prevEnteredRecipe.getIngredients()) {
+							for(Ingredient ing : te.prevEnteredRecipe.value().getIngredients()) {
 								for(int i = 1; i < 10; i++) {
 									ItemStack stack = te.getItem(i);
 									if(ing.getItems().length > 0) {
 										if(stack.isEmpty()) {
 											te.setItem(i, ing.getItems()[0].copy());
 											break;
-										}else if(ItemHandlerHelper.canItemStacksStack(stack, ing.getItems()[0])) {
+										}else if(ItemStack.isSameItemSameComponents(stack, ing.getItems()[0])) {
 											te.getItem(i).grow(1);
 											break;
 										}
@@ -980,7 +980,7 @@ public class BlockAutocraftingTable extends BlockScreenBlockEntity<BlockAutocraf
 
 								}
 							}
-							te.setItem(10, te.prevEnteredRecipe.getResultItem(world.registryAccess()));
+							te.setItem(10, te.prevEnteredRecipe.value().getResultItem(world.registryAccess()));
 							te.prevEnteredRecipe = null;
 						}
 					}

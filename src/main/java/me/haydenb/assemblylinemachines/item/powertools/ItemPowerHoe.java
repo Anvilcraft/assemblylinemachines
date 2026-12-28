@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 import me.haydenb.assemblylinemachines.AssemblyLineMachines;
 import me.haydenb.assemblylinemachines.item.ItemTiers;
 import me.haydenb.assemblylinemachines.registry.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FastColor.ARGB32;
@@ -17,7 +18,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.ItemAbilities;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -28,19 +28,14 @@ public class ItemPowerHoe extends HoeItem implements IToolWithCharge {
 	private final IToolWithCharge.PowerToolType ptt;
 
 	public ItemPowerHoe(ItemTiers ptt, Properties properties) {
-		super(ptt.getItemTier(), 0, -0.5f, properties);
+		super(ptt.getItemTier(), properties.attributes(DiggerItem.createAttributes(ptt.getItemTier(), 0.0f, -0.5f)));
 		this.ptt = ptt.getPowerToolType();
 	}
 
 	@Override
-	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
+	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<Item> onBroken) {
 		ItemStack resStack = damageItem(stack, amount);
 		return resStack == null ? super.damageItem(stack, amount, entity, onBroken) : super.damageItem(resStack, 0, entity, onBroken);
-	}
-
-	@Override
-	public ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag nbt) {
-		return this.defaultInitCapabilities(stack, nbt);
 	}
 
 	@Override
@@ -57,13 +52,13 @@ public class ItemPowerHoe extends HoeItem implements IToolWithCharge {
 
 	@Override
 	public boolean isBarVisible(ItemStack stack) {
-		if(!stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) || stack.getTag().getInt(ptt.keyName) == 0) return super.isBarVisible(stack);
-		return stack.getTag().getInt(ptt.keyName) != this.getMaxPower(stack);
+		if(!stack.has(DataComponents.CUSTOM_DATA) || stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt(ptt.keyName) == 0) return super.isBarVisible(stack);
+		return stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt(ptt.keyName) != this.getMaxPower(stack);
 	}
 
 	@Override
 	public int getBarColor(ItemStack stack) {
-		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(DataComponents.CUSTOM_DATA) ? stack.get(DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
 		int dmg = compound.getInt(ptt.keyName);
 		if(dmg == 0) {
 			return super.getBarColor(stack);
@@ -76,7 +71,7 @@ public class ItemPowerHoe extends HoeItem implements IToolWithCharge {
 
 	@Override
 	public int getBarWidth(ItemStack stack) {
-		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(DataComponents.CUSTOM_DATA) ? stack.get(DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
 		int dmg = compound.getInt(ptt.keyName);
 		return dmg == 0 ? super.getBarWidth(stack) : Math.round(((float)dmg/ (float) getMaxPower(stack)) * 13.0f);
 	}
@@ -85,7 +80,7 @@ public class ItemPowerHoe extends HoeItem implements IToolWithCharge {
 	public IToolWithCharge.PowerToolType getPowerToolType() {
 		return ptt;
 	}
-	
+
 	@SubscribeEvent
 	public static void hoeBlockChange(BlockToolModificationEvent event) {
 		System.out.println("test");
@@ -94,7 +89,7 @@ public class ItemPowerHoe extends HoeItem implements IToolWithCharge {
 			if(stack.getItem() instanceof ItemPowerHoe tool) {
 				if(tool.canUseSecondaryAbilities(stack)) {
 					event.setFinalState(Registry.getBlock(tool.getPowerToolType().nameOfSecondaryFarmland).defaultBlockState());
-					stack.hurtAndBreak(15, event.getPlayer(), (p_220038_0_) -> {p_220038_0_.onEquippedItemBroken(EquipmentSlot.MAINHAND);});
+					stack.hurtAndBreak(15, event.getPlayer(), EquipmentSlot.MAINHAND);
 				}
 			}
 		}

@@ -39,7 +39,7 @@ import net.neoforged.fml.common.EventBusSubscriber.Bus;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 
-@EventBusSubscriber(bus = Bus.FORGE, modid = AssemblyLineMachines.MODID)
+@EventBusSubscriber(bus = Bus.GAME, modid = AssemblyLineMachines.MODID)
 public class ModCommand {
 
     @SubscribeEvent
@@ -80,7 +80,7 @@ public class ModCommand {
                 ItemEntity entity = player.drop(copy, false);
                 if (entity != null) {
                     entity.setNoPickUpDelay();
-                    entity.setThrower(player.getUUID());
+                    entity.setThrower(player);
                 }
             }
         }

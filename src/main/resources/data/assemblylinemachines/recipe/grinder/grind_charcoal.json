@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:grinder",
-	"input":{
+	"input": {
 		"item": "minecraft:charcoal"
 	},
-	"output":{
-		"item": "assemblylinemachines:ground_charcoal"
+	"output": {
+		"id": "assemblylinemachines:ground_charcoal"
 	},
 	"grinds": 2,
 	"bladetype": "PUREGOLD"

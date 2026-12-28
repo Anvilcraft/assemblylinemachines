@@ -1,16 +1,16 @@
 {
 	"type": "assemblylinemachines:purifier",
-	"part_a":{
+	"part_a": {
 		"tag": "c:dusts/attuned_titanium"
 	},
-	"part_b":{
+	"part_b": {
 		"tag": "c:ender_pearls"
 	},
-	"tobepurified":{
+	"tobepurified": {
 		"tag": "c:ingots/pure_titanium"
 	},
-	"output":{
-		"item": "assemblylinemachines:attuned_titanium_ingot"
+	"output": {
+		"id": "assemblylinemachines:attuned_titanium_ingot"
 	},
 	"time": 600
 }

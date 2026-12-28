@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:grinder",
-	"input":{
+	"input": {
 		"tag": "minecraft:planks"
 	},
-	"output":{
-		"item": "assemblylinemachines:wooden_board",
+	"output": {
+		"id": "assemblylinemachines:wooden_board",
 		"count": 2
 	},
 	"grinds": 5,

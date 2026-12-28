@@ -1,9 +1,9 @@
 {
 	"type": "assemblylinemachines:world_corruption",
-	"input":{
+	"input": {
 		"item": "minecraft:grass_block"
 	},
-	"output":{
-		"item": "assemblylinemachines:corrupt_grass"
+	"output": {
+		"id": "assemblylinemachines:corrupt_grass"
 	}
 }

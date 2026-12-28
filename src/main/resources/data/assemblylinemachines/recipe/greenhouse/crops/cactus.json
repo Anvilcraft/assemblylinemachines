@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:cactus"
 	},
-	"output":{
-		"item": "minecraft:cactus",
+	"output": {
+		"id": "minecraft:cactus",
 		"count": 1
 	},
 	"waterPerUnit": 25,

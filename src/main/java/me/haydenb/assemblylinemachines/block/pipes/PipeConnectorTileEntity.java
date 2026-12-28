@@ -18,6 +18,7 @@ import me.haydenb.assemblylinemachines.registry.utils.Utils;
 import net.minecraft.Util;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -125,8 +126,8 @@ public class PipeConnectorTileEntity extends SimpleMachine<PipeConnectorContaine
     }
 
     @Override
-    public void load(CompoundTag compound) {
-        super.load(compound);
+    public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+        super.loadAdditional(compound, pProvider);
         if (compound.contains("assemblylinemachines:nearest"))
             nearestFirst = compound.getBoolean("assemblylinemachines:nearest");
         if (compound.contains("assemblylinemachines:whitelist"))
@@ -159,7 +160,7 @@ public class PipeConnectorTileEntity extends SimpleMachine<PipeConnectorContaine
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound) {
+    public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
         if (this.transType != TransmissionType.OMNI) {
             compound.putBoolean("assemblylinemachines:input", inputMode);
             compound.putBoolean("assemblylinemachines:output", outputMode);
@@ -180,7 +181,7 @@ public class PipeConnectorTileEntity extends SimpleMachine<PipeConnectorContaine
             compound.putBoolean("assemblylinemachines:redstone", redstone);
             compound.putInt("assemblylinemachines:priority", priority);
         }
-        super.saveAdditional(compound);
+        super.saveAdditional(compound, pProvider);
     }
 
     public void tick() {
@@ -346,7 +347,7 @@ public class PipeConnectorTileEntity extends SimpleMachine<PipeConnectorContaine
 
     boolean checkWhiteBlackList(FluidStack stack) {
         for (int i = 0; i < 9; i++) {
-            IFluidHandlerItem lx = contents.get(i).getCapability(Capabilities.FluidHandler.ITEM).orElse(null);
+            IFluidHandlerItem lx = contents.get(i).getCapability(Capabilities.FluidHandler.ITEM);
             if (lx != null && lx.getFluidInTank(0).getFluid().equals(stack.getFluid())) {
                 return whitelist;
             }

@@ -26,7 +26,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.common.*;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 
@@ -104,22 +105,13 @@ public class CorruptBlock extends Block implements TagMaster.IMiningLevelDataGen
 
 	}
 
-	@Override
-	public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction facing, IPlantable plantable) {
-		if(plantable.getPlantType(world, pos) == CorruptTallGrassBlock.CORRUPT_GRASS) {
-			Block b = state.getBlock();
-			return (b.equals(Registry.getBlock("corrupt_grass")) || b.equals(Registry.getBlock("corrupt_dirt")));
-		}
-		return false;
-	}
-
 	//Applies Entropy Poisoning to all entities in area.
 	public static void poisonAll(ServerLevel world, BlockPos pos) {
 
 		BlockPos pos1 = pos.above();
 		BlockPos pos2 = pos.above(2);
 		world.getEntitiesOfClass(Player.class, new AABB(pos1.getX() + 0.5, pos1.getY() + 0.5, pos1.getZ() + 0.5, pos2.getX() + 1.5, pos2.getY() + 1.5, pos2.getZ() + 1.5)).stream().filter((p) -> !p.isCreative()).forEach((p) -> {
-			p.addEffect(new MobEffectInstance(Registry.ENTROPY_POISONING.get(), 100, 0, false, false, true));
+			p.addEffect(new MobEffectInstance(Registry.ENTROPY_POISONING, 100, 0, false, false, true));
 		});
 	}
 

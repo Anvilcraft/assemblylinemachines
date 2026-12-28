@@ -77,7 +77,7 @@ public class TankTER implements BlockEntityRendererProvider<TEFluidTank> {
 	}
 
 	private static void add(VertexConsumer renderer, PoseStack stack, Vector4f colors, float x, float y, float z, float u, float v) {
-		renderer.vertex(stack.last().pose(), x, y, z).color(colors.x(), colors.y(), colors.z(), colors.w()).setUv(u, v).setLight(0, 240).normal(1, 0, 0);
+		renderer.addVertex(stack.last().pose(), x, y, z).setColor(colors.x(), colors.y(), colors.z(), colors.w()).setUv(u, v).setLight(240).setNormal(1, 0, 0);
 	}
 
 

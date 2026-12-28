@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:grinder",
-	"input":{
+	"input": {
 		"tag": "c:storage_blocks/steel"
 	},
-	"output":{
-		"item": "assemblylinemachines:steel_rod",
+	"output": {
+		"id": "assemblylinemachines:steel_rod",
 		"count": 9
 	},
 	"grinds": 32,

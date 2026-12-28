@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -46,7 +47,6 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilities;
 
@@ -136,7 +136,7 @@ public class BlockCorruptingBasin extends BlockScreenBlockEntity<BlockCorrupting
                         if (progress++ >= cycles) {
                             int targetOutput = output.getItem().equals(Registry.getItem("corrupted_shard")) ? 1 : 0;
                             ItemStack target = contents.get(targetOutput);
-                            if (target.isEmpty() || (ItemHandlerHelper.canItemStacksStack(target, output) && target.getCount() + output.getCount() <= target.getMaxStackSize())) {
+                            if (target.isEmpty() || (ItemStack.isSameItemSameComponents(target, output) && target.getCount() + output.getCount() <= target.getMaxStackSize())) {
                                 if (target.isEmpty()) {
                                     contents.set(targetOutput, output);
                                 } else {
@@ -165,27 +165,23 @@ public class BlockCorruptingBasin extends BlockScreenBlockEntity<BlockCorrupting
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
-            CompoundTag tank = new CompoundTag();
-            this.tank.writeToNBT(tank);
-            compound.put("assemblylinemachines:tank", tank);
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            compound.put("assemblylinemachines:tank", this.tank.saveOptional(pProvider));
             compound.putFloat("assemblylinemachines:progress", progress);
             compound.putFloat("assemblylinemachines:cycles", cycles);
             if (output != null) {
-                CompoundTag output = new CompoundTag();
-                this.output.save(output);
-                compound.put("assemblylinemachines:output", output);
+                compound.put("assemblylinemachines:output", this.output.save(pProvider));
             }
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
             if (compound.contains("assemblylinemachines:tank"))
-                tank = FluidStack.loadFluidStackFromNBT(compound.getCompound("assemblylinemachines:tank"));
+                tank = FluidStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:tank"));
             if (compound.contains("assemblylinemachines:output"))
-                output = ItemStack.of(compound.getCompound("assemblylinemachines:output"));
+                output = ItemStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:output"));
             progress = compound.getFloat("assemblylinemachines:progress");
             cycles = compound.getFloat("assemblylinemachines:cycles");
         }

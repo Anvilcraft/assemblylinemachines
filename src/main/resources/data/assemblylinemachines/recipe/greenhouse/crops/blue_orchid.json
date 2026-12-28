@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:blue_orchid"
 	},
-	"output":{
-		"item": "minecraft:blue_orchid",
+	"output": {
+		"id": "minecraft:blue_orchid",
 		"count": 1
 	},
 	"waterPerUnit": 85,

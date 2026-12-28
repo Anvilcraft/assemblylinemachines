@@ -7,7 +7,7 @@ public class ItemHammer extends SwordItem {
 
 
 	public ItemHammer(Tier tier, int attackDamageIn, float attackSpeedIn, Properties builder) {
-		super(tier, attackDamageIn, attackSpeedIn, builder.durability(tier.getUses()));
+		super(tier, builder.durability(tier.getUses()).attributes(SwordItem.createAttributes(tier, attackDamageIn, attackSpeedIn)));
 	}
 	
 	@Override

@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class ItemSpores extends Item{
@@ -38,7 +39,7 @@ public class ItemSpores extends Item{
 				pd.writeDouble("x", pos.getX() + 0.5d);
 				pd.writeDouble("y", pos.getY() + 1.1d);
 				pd.writeDouble("z", pos.getZ() + 0.5d);
-				PacketHandler.INSTANCE.send(PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(pos)), pd);
+				PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) level, level.getChunkAt(pos).getPos(), pd);
 				pContext.getItemInHand().shrink(1);
 			}
 

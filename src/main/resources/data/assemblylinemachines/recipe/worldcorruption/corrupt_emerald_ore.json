@@ -1,9 +1,9 @@
 {
 	"type": "assemblylinemachines:world_corruption",
-	"input":{
+	"input": {
 		"item": "minecraft:emerald_ore"
 	},
-	"output":{
-		"item": "assemblylinemachines:corrupt_emerald_ore"
+	"output": {
+		"id": "assemblylinemachines:corrupt_emerald_ore"
 	}
 }

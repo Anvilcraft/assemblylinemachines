@@ -15,9 +15,13 @@ import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.common.IPlantable;
 
 public class CorruptFallingBlock extends FallingBlock implements TagMaster.IMiningLevelDataGenProvider {
+
+	@Override
+	public com.mojang.serialization.MapCodec<? extends FallingBlock> codec() {
+		return com.mojang.serialization.MapCodec.unit(this);
+	}
 
 
 	private final int dustColor;
@@ -66,8 +70,4 @@ public class CorruptFallingBlock extends FallingBlock implements TagMaster.IMini
 		return this.dustColor;
 	}
 
-	@Override
-	public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction facing, IPlantable plantable) {
-		return plantable.getPlantType(world, pos) == CorruptTallGrassBlock.BRAIN_CACTUS ? state.getBlock().equals(Registry.getBlock("corrupt_sand")) : false;
-	}
 }

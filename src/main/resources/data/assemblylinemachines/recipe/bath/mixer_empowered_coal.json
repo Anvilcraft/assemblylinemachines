@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"tag": "c:dusts/coal"
 	},
-	"input_b":{
+	"input_b": {
 		"tag": "c:dusts/redstone"
 	},
-	"output":{
-		"item": "assemblylinemachines:empowered_coal",
+	"output": {
+		"id": "assemblylinemachines:empowered_coal",
 		"count": 2
 	},
 	"stirs": 5,

@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"tag": "assemblylinemachines:forest_fungus_plantable"
 	},
-	"input_b":{
+	"input_b": {
 		"item": "assemblylinemachines:forest_fungus"
 	},
-	"output":{
-		"item": "minecraft:podzol"
+	"output": {
+		"id": "minecraft:podzol"
 	},
 	"stirs": 5,
 	"fluid": "minecraft:water",

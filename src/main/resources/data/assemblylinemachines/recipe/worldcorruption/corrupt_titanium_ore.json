@@ -1,9 +1,9 @@
 {
 	"type": "assemblylinemachines:world_corruption",
-	"input":{
+	"input": {
 		"item": "assemblylinemachines:titanium_ore"
 	},
-	"output":{
-		"item": "assemblylinemachines:corrupt_titanium_ore"
+	"output": {
+		"id": "assemblylinemachines:corrupt_titanium_ore"
 	}
 }

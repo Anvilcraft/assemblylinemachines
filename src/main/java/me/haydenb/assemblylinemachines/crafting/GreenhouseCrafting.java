@@ -1,8 +1,10 @@
 package me.haydenb.assemblylinemachines.crafting;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import com.google.gson.JsonObject;
+import com.mojang.serialization.MapCodec;
 
 import me.haydenb.assemblylinemachines.block.machines.BlockGreenhouse;
 import me.haydenb.assemblylinemachines.block.machines.BlockGreenhouse.*;
@@ -10,7 +12,8 @@ import me.haydenb.assemblylinemachines.item.ItemUpgrade.Upgrades;
 import me.haydenb.assemblylinemachines.plugins.jei.RecipeCategoryBuilder.IRecipeCategoryBuilder;
 import me.haydenb.assemblylinemachines.registry.utils.StateProperties;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
@@ -18,7 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.util.Lazy;
-import net.minecraft.core.RegistryAccess;
 
 public class GreenhouseCrafting implements Recipe<TEGreenhouse>, IRecipeCategoryBuilder {
 
@@ -110,11 +112,9 @@ public class GreenhouseCrafting implements Recipe<TEGreenhouse>, IRecipeCategory
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess access) {
+	public ItemStack getResultItem(HolderLookup.Provider access) {
 		return baseOutput;
 	}
-
-	@Override
 	public ResourceLocation getId() {
 		return id;
 	}
@@ -162,58 +162,83 @@ public class GreenhouseCrafting implements Recipe<TEGreenhouse>, IRecipeCategory
 
 	public static class GreenhouseSerializer implements RecipeSerializer<GreenhouseCrafting>{
 
-		@Override
-		public GreenhouseCrafting fromJson(ResourceLocation recipeId, JsonObject json) {
-			try {
-				Lazy<Ingredient> input = Lazy.of(() ->  Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "input")));
-				ItemStack output = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "output"));
-				int baseWater = GsonHelper.isValidNode(json, "waterPerUnit") ? GsonHelper.getAsInt(json, "waterPerUnit") : 250;
-				float base = GsonHelper.isValidNode(json, "baseAdditionalChance") ? GsonHelper.getAsFloat(json, "baseAdditionalChance") : 0f;
-				float additional = GsonHelper.isValidNode(json, "upgradeAdditionalChance") ? GsonHelper.getAsFloat(json, "upgradeAdditionalChance") : 0f;
-				int max = GsonHelper.isValidNode(json, "maxAdditional") ? GsonHelper.getAsInt(json, "maxAdditional") : 1;
-				OutputScaling scaling = GsonHelper.isValidNode(json, "additionalScaling") ? OutputScaling.valueOf(GsonHelper.getAsString(json, "additionalScaling").toUpperCase()) : OutputScaling.UPGRADE;
-				int time = GsonHelper.getAsInt(json, "time");
-				Soil soil = GsonHelper.isValidNode(json, "soil") ? Soil.valueOf(GsonHelper.getAsString(json, "soil").toUpperCase()) : Soil.DIRT;
-				if(soil == Soil.EMPTY) throw new IllegalArgumentException("Soil cannot be EMPTY.");
-
-				Sprout sprout = GsonHelper.isValidNode(json, "sprout") ? Sprout.valueOf(GsonHelper.getAsString(json, "sprout").toUpperCase()) : Sprout.SPROUT;
-				if(sprout == Sprout.EMPTY) throw new IllegalArgumentException("Sprout cannot be EMPTY.");
-
-				return new GreenhouseCrafting(recipeId, input, output, baseWater, base, additional, max, scaling, time, sprout, soil);
-			}catch(Exception e) {
-				e.printStackTrace();
-				return null;
+		private static final MapCodec<GreenhouseCrafting> CODEC = new MapCodec<>() {
+			@Override
+			public <T> Stream<T> keys(com.mojang.serialization.DynamicOps<T> ops) {
+				return Stream.of("input", "output", "waterPerUnit", "baseAdditionalChance", "upgradeAdditionalChance",
+						"maxAdditional", "additionalScaling", "time", "sprout", "soil").map(ops::createString);
 			}
+
+			@Override
+			public <T> com.mojang.serialization.DataResult<GreenhouseCrafting> decode(com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.MapLike<T> input) {
+				try {
+					JsonObject json = new JsonObject();
+					input.entries().forEach(e -> {
+						String key = ops.getStringValue(e.getFirst()).result().orElse("");
+						if (!key.isEmpty()) json.add(key, ops.convertTo(com.mojang.serialization.JsonOps.INSTANCE, e.getSecond()));
+					});
+					Lazy<Ingredient> ing = Lazy.of(() -> Ingredient.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, GsonHelper.getAsJsonObject(json, "input")).getOrThrow());
+					ItemStack output = ItemStack.STRICT_CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, GsonHelper.getAsJsonObject(json, "output")).getOrThrow();
+					int baseWater = GsonHelper.isValidNode(json, "waterPerUnit") ? GsonHelper.getAsInt(json, "waterPerUnit") : 250;
+					float base = GsonHelper.isValidNode(json, "baseAdditionalChance") ? GsonHelper.getAsFloat(json, "baseAdditionalChance") : 0f;
+					float additional = GsonHelper.isValidNode(json, "upgradeAdditionalChance") ? GsonHelper.getAsFloat(json, "upgradeAdditionalChance") : 0f;
+					int max = GsonHelper.isValidNode(json, "maxAdditional") ? GsonHelper.getAsInt(json, "maxAdditional") : 1;
+					OutputScaling scaling = GsonHelper.isValidNode(json, "additionalScaling") ? OutputScaling.valueOf(GsonHelper.getAsString(json, "additionalScaling").toUpperCase()) : OutputScaling.UPGRADE;
+					int time = GsonHelper.getAsInt(json, "time");
+					Soil soil = GsonHelper.isValidNode(json, "soil") ? Soil.valueOf(GsonHelper.getAsString(json, "soil").toUpperCase()) : Soil.DIRT;
+					Sprout sprout = GsonHelper.isValidNode(json, "sprout") ? Sprout.valueOf(GsonHelper.getAsString(json, "sprout").toUpperCase()) : Sprout.SPROUT;
+					return com.mojang.serialization.DataResult.success(new GreenhouseCrafting(null, ing, output, baseWater, base, additional, max, scaling, time, sprout, soil));
+				} catch (Exception e) {
+					return com.mojang.serialization.DataResult.error(e::getMessage);
+				}
+			}
+
+			@Override
+			public <T> com.mojang.serialization.RecordBuilder<T> encode(GreenhouseCrafting recipe, com.mojang.serialization.DynamicOps<T> ops, com.mojang.serialization.RecordBuilder<T> prefix) {
+				prefix.add("time", ops.createInt(recipe.processingPerUnit));
+				return prefix;
+			}
+		};
+
+		private static final StreamCodec<RegistryFriendlyByteBuf, GreenhouseCrafting> STREAM_CODEC = new StreamCodec<>() {
+			@Override
+			public GreenhouseCrafting decode(RegistryFriendlyByteBuf buf) {
+				Ingredient input = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
+				ItemStack output = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
+				int baseWater = buf.readInt();
+				float base = buf.readFloat();
+				float additional = buf.readFloat();
+				int max = buf.readInt();
+				OutputScaling scaling = buf.readEnum(OutputScaling.class);
+				int time = buf.readInt();
+				Sprout sprout = buf.readEnum(Sprout.class);
+				Soil soil = buf.readEnum(Soil.class);
+				return new GreenhouseCrafting(null, Lazy.of(() -> input), output, baseWater, base, additional, max, scaling, time, sprout, soil);
+			}
+
+			@Override
+			public void encode(RegistryFriendlyByteBuf buf, GreenhouseCrafting recipe) {
+				Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.input.get());
+				ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, recipe.baseOutput);
+				buf.writeInt(recipe.waterPerUnit);
+				buf.writeFloat(recipe.base);
+				buf.writeFloat(recipe.additional);
+				buf.writeInt(recipe.max);
+				buf.writeEnum(recipe.scaling);
+				buf.writeInt(recipe.processingPerUnit);
+				buf.writeEnum(recipe.sprout);
+				buf.writeEnum(recipe.soil);
+			}
+		};
+
+		@Override
+		public MapCodec<GreenhouseCrafting> codec() {
+			return CODEC;
 		}
 
 		@Override
-		public GreenhouseCrafting fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-			Ingredient input = Ingredient.fromNetwork(buffer);
-			ItemStack output = buffer.readItem();
-			int baseWater = buffer.readInt();
-			float base = buffer.readFloat();
-			float additional = buffer.readFloat();
-			int max = buffer.readInt();
-			OutputScaling scaling = buffer.readEnum(OutputScaling.class);
-			int time = buffer.readInt();
-			Sprout sprout = buffer.readEnum(Sprout.class);
-			Soil soil = buffer.readEnum(Soil.class);
-
-			return new GreenhouseCrafting(recipeId, Lazy.of(() -> input), output, baseWater, base, additional, max, scaling, time, sprout, soil);
-		}
-
-		@Override
-		public void toNetwork(FriendlyByteBuf buffer, GreenhouseCrafting recipe) {
-			recipe.input.get().toNetwork(buffer);
-			buffer.writeItem(recipe.baseOutput);
-			buffer.writeInt(recipe.waterPerUnit);
-			buffer.writeFloat(recipe.base);
-			buffer.writeFloat(recipe.additional);
-			buffer.writeInt(recipe.max);
-			buffer.writeEnum(recipe.scaling);
-			buffer.writeInt(recipe.processingPerUnit);
-			buffer.writeEnum(recipe.sprout);
-			buffer.writeEnum(recipe.soil);
+		public StreamCodec<RegistryFriendlyByteBuf, GreenhouseCrafting> streamCodec() {
+			return STREAM_CODEC;
 		}
 
 	}

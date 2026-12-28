@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:melon_seeds"
 	},
-	"output":{
-		"item": "minecraft:melon",
+	"output": {
+		"id": "minecraft:melon",
 		"count": 1
 	},
 	"waterPerUnit": 350,

@@ -16,6 +16,7 @@ import me.haydenb.assemblylinemachines.registry.utils.TrueFalseButton.TrueFalseB
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +25,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
@@ -232,7 +236,10 @@ public class BlockQuarry extends BlockScreenBlockEntity<BlockQuarry.TEQuarry> {
                                         serverLevel = this.getLevel().getServer().getLevel(this.getLevel().dimension());
                                     }
                                     ItemStack pick = new ItemStack(Items.DIAMOND_PICKAXE);
-                                    pick.enchant(Enchantments.BLOCK_FORTUNE, fortune);
+                                    if (fortune > 0) {
+                                        Holder<Enchantment> fortuneHolder = serverLevel.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.FORTUNE);
+                                        pick.enchant(fortuneHolder, fortune);
+                                    }
                                     List<ItemStack> stackList = bs.getDrops(new LootParams.Builder(serverLevel).withParameter(LootContextParams.TOOL, pick).withParameter(LootContextParams.ORIGIN, new Vec3(mpos.getX(), mpos.getY(), mpos.getZ())));
                                     for (ItemStack stack : stackList) {
                                         pending = Utils.attemptDepositIntoAllSlots(stack, handler);
@@ -270,8 +277,8 @@ public class BlockQuarry extends BlockScreenBlockEntity<BlockQuarry.TEQuarry> {
         }
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
             if (compound.contains("assemblylinemachines:min")) {
                 min = compound.getIntArray("assemblylinemachines:min");
             }
@@ -279,7 +286,7 @@ public class BlockQuarry extends BlockScreenBlockEntity<BlockQuarry.TEQuarry> {
                 max = compound.getIntArray("assemblylinemachines:max");
             }
             if (compound.contains("assemblylinemachines:pending")) {
-                pending = ItemStack.of(compound.getCompound("assemblylinemachines:pending"));
+                pending = ItemStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:pending"));
             }
             if (compound.contains("assemblylinemachines:current")) {
                 current = compound.getIntArray("assemblylinemachines:current");
@@ -299,7 +306,7 @@ public class BlockQuarry extends BlockScreenBlockEntity<BlockQuarry.TEQuarry> {
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             if (min != null) {
                 compound.putIntArray("assemblylinemachines:min", min);
             }
@@ -309,14 +316,12 @@ public class BlockQuarry extends BlockScreenBlockEntity<BlockQuarry.TEQuarry> {
             if (current != null) {
                 compound.putIntArray("assemblylinemachines:current", current);
             }
-            CompoundTag sub = new CompoundTag();
-            pending.save(sub);
-            compound.put("assemblylinemachines:pending", sub);
+            compound.put("assemblylinemachines:pending", pending.save(pProvider));
             compound.putInt("assemblylinemachines:range", range);
             compound.putBoolean("assemblylinemachines:right", right);
             compound.putString("assemblylinemachines:status", status);
             compound.putInt("assemblylinemachines:ntimer", nTimer);
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         public int getUpgradeBlockCount(Block block) {

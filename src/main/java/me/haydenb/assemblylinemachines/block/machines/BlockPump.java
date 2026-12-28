@@ -9,6 +9,7 @@ import me.haydenb.assemblylinemachines.world.CapabilityChunkFluids.IChunkFluidCa
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -24,6 +25,9 @@ import net.minecraft.world.phys.shapes.*;
 import com.modporter.generated.assemblylinemachines.compat.Capability;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
+import com.modporter.generated.assemblylinemachines.compat.LegacyBlockEntityCapabilityQueries;
+import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilities;
+import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilityProvider;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -116,7 +120,7 @@ public class BlockPump extends BlockTileEntity {
         }
     }
 
-    public static class TEPump extends BasicTileEntity implements ALMTicker<TEPump> {
+    public static class TEPump extends BasicTileEntity implements ALMTicker<TEPump>, LegacyCapabilityProvider {
 
         private int timer = 0;
 
@@ -185,7 +189,7 @@ public class BlockPump extends BlockTileEntity {
                     if (handler == null) {
                         BlockEntity te = this.getLevel().getBlockEntity(this.getBlockPos().above());
                         if (te != null) {
-                            LazyOptional<IFluidHandler> cap = te.getCapability(Capabilities.FluidHandler.BLOCK, Direction.DOWN);
+                            LazyOptional<IFluidHandler> cap = LegacyBlockEntityCapabilityQueries.get(te, LegacyCapabilities.FLUID_HANDLER, Direction.DOWN);
                             handler = cap.orElse(null);
                             if (handler != null) {
                                 cap.addListener((h) -> handler = null);
@@ -242,32 +246,30 @@ public class BlockPump extends BlockTileEntity {
 
         @Override
         public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-            if (side == getBlockState().getValue(HorizontalDirectionalBlock.FACING).getOpposite() && cap == Capabilities.ENERGY) {
+            if (side == getBlockState().getValue(HorizontalDirectionalBlock.FACING).getOpposite() && cap == LegacyCapabilities.ENERGY) {
                 return energyHandler.cast();
             }
-            return super.getCapability(cap, side);
+            return LazyOptional.empty();
         }
 
 
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
             if (compound.contains("assemblylinemachines:fluid")) {
-                extracted = FluidStack.loadFluidStackFromNBT(compound.getCompound("assemblylinemachines:fluid"));
+                extracted = FluidStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:fluid"));
             }
             amount = compound.getInt("assemblylinemachines:amount");
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             if (!extracted.isEmpty()) {
-                CompoundTag sub = new CompoundTag();
-                extracted.writeToNBT(sub);
-                compound.put("assemblylinemachines:fluid", sub);
+                compound.put("assemblylinemachines:fluid", extracted.saveOptional(pProvider));
             }
             compound.putInt("assemblylinemachines:amount", amount);
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         private void forceState(boolean status) {

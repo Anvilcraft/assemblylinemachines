@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import com.modporter.generated.assemblylinemachines.compat.Capability;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilities;
 import net.neoforged.neoforge.common.util.Lazy;
 import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
 import net.neoforged.neoforge.energy.IEnergyStorage;
@@ -36,8 +36,8 @@ public abstract class AbstractSidedMachine<A extends AbstractContainerMenu> exte
 
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-        if (cap == Capabilities.ItemHandler.BLOCK || cap == Capabilities.ENERGY) {
-            if (cap == Capabilities.ItemHandler.BLOCK) {
+        if (cap == LegacyCapabilities.ITEM_HANDLER || cap == LegacyCapabilities.ENERGY) {
+            if (cap == LegacyCapabilities.ITEM_HANDLER) {
                 LazyOptional<SidedItemHandler> sih = itemLazies.getOrDefault(side, LazyOptional.empty());
                 if (sih.orElse(null) != null) {
                     if (sih.orElse(null).side == side) {

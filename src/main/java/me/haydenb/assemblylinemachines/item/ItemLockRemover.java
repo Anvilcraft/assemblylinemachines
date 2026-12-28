@@ -49,12 +49,11 @@ public class ItemLockRemover extends Item {
 
 	}
 
-	@Override
 	public boolean onBlockStartBreak(ItemStack is, BlockPos pos, Player player) {
 
 		Level world = player.getCommandSenderWorld();
 		if(!world.isClientSide) {
-			if(!is.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) || !is.getTag().contains("assemblylinemachines:lockcode")){
+			if(!is.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) || !is.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag().contains("assemblylinemachines:lockcode")){
 
 				if(!world.isClientSide && player.isShiftKeyDown()) {
 					if(world.getBlockEntity(pos) instanceof AbstractMachine) {
@@ -62,7 +61,7 @@ public class ItemLockRemover extends Item {
 
 						if(abs.isRandomLocked()) {
 							if(abs.removeRandomLock(player)) {
-								is.setTag(null);
+								is.remove(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
 								player.displayClientMessage(Component.literal("Removed Lock."), true);
 							}else {
 								player.displayClientMessage(Component.literal("Could not remove Lock."), true);
@@ -77,7 +76,7 @@ public class ItemLockRemover extends Item {
 			}
 		}
 
-		return super.onBlockStartBreak(is, pos, player);
+		return false;
 	}
 
 	@Override

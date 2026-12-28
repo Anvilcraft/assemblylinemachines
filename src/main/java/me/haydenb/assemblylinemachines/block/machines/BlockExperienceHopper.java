@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -39,6 +40,7 @@ import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
+import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.PacketDistributor;
 import com.modporter.generated.assemblylinemachines.compat.LegacyBlockEntityCapabilityQueries;
 import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilities;
@@ -132,15 +134,15 @@ public class BlockExperienceHopper extends BlockTileEntity {
         }
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
             internalStoredXp = compound.getInt("assemblylinemachines:internalxp");
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             compound.putInt("assemblylinemachines:internalxp", internalStoredXp);
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         public void tick() {
@@ -197,7 +199,7 @@ public class BlockExperienceHopper extends BlockTileEntity {
             pd.writeDouble("x", x);
             pd.writeDouble("y", y);
             pd.writeDouble("z", z);
-            PacketHandler.INSTANCE.send(PacketDistributor.TRACKING_CHUNK.with(() -> ch), pd);
+            PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) ch.getLevel(), ch.getPos(), pd);
         }
     }
 

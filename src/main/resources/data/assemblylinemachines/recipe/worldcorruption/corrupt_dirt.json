@@ -1,9 +1,9 @@
 {
 	"type": "assemblylinemachines:world_corruption",
-	"input":{
+	"input": {
 		"item": "minecraft:dirt"
 	},
-	"output":{
-		"item": "assemblylinemachines:corrupt_dirt"
+	"output": {
+		"id": "assemblylinemachines:corrupt_dirt"
 	}
 }

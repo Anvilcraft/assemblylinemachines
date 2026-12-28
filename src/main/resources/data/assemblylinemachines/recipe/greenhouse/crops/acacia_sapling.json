@@ -1,15 +1,15 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:acacia_sapling"
 	},
-	"output":{
-		"item": "minecraft:acacia_log",
+	"output": {
+		"id": "minecraft:acacia_log",
 		"count": 6
 	},
 	"waterPerUnit": 75,
-	"baseAdditionalChance": 0.10,
-	"upgradeAdditionalChance": 0.20,
+	"baseAdditionalChance": 0.1,
+	"upgradeAdditionalChance": 0.2,
 	"maxAdditional": 5,
 	"additionalScaling": "pure_random",
 	"time": 3,

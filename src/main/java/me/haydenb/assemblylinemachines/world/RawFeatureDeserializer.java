@@ -10,6 +10,7 @@ import java.util.Optional;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import me.haydenb.assemblylinemachines.AssemblyLineMachines;
@@ -42,7 +43,7 @@ public record RawFeatureDeserializer(Optional<HolderSet<Biome>> biomes) implemen
 		return features;
 	});
 
-	public static final Codec<? extends BiomeModifier> CODEC = RecordCodecBuilder.<RawFeatureDeserializer>create((instance) -> {
+	public static final MapCodec<RawFeatureDeserializer> CODEC = RecordCodecBuilder.<RawFeatureDeserializer>mapCodec((instance) -> {
 		return instance.group(
 		Biome.LIST_CODEC.optionalFieldOf("biomes").forGetter((value) -> value.biomes))
 		.apply(instance, RawFeatureDeserializer::new);
@@ -56,7 +57,7 @@ public record RawFeatureDeserializer(Optional<HolderSet<Biome>> biomes) implemen
 	}
 
 	@Override
-	public Codec<? extends BiomeModifier> codec() {
+	public MapCodec<? extends BiomeModifier> codec() {
 		return CODEC;
 	}
 }

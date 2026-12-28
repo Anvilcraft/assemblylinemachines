@@ -14,6 +14,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
@@ -61,8 +63,8 @@ public class BlockBottomlessStorageUnit extends BlockScreenBlockEntity<BlockBott
 
     @Override
     public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-        if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)) {
-            CompoundTag nbt = stack.getTag();
+        if (stack.has(DataComponents.CUSTOM_DATA)) {
+            CompoundTag nbt = stack.get(DataComponents.CUSTOM_DATA).copyTag();
             if (world.getBlockEntity(pos) instanceof TEBottomlessStorageUnit && nbt.contains("assemblylinemachines:storeditem") && nbt.contains("assemblylinemachines:stored")) {
                 TEBottomlessStorageUnit te = (TEBottomlessStorageUnit) world.getBlockEntity(pos);
                 te.internalStored = nbt.getLong("assemblylinemachines:stored");
@@ -75,9 +77,9 @@ public class BlockBottomlessStorageUnit extends BlockScreenBlockEntity<BlockBott
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, BlockGetter worldIn, List<Component> tooltip, TooltipFlag flagIn) {
-        if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)) {
-            CompoundTag nbt = stack.getTag();
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+        if (stack.has(DataComponents.CUSTOM_DATA)) {
+            CompoundTag nbt = stack.get(DataComponents.CUSTOM_DATA).copyTag();
             if (nbt.contains("assemblylinemachines:stored") && nbt.contains("assemblylinemachines:storeditem")) {
                 String name = BuiltInRegistries.ITEM.get(ResourceLocation.parse(nbt.getString("assemblylinemachines:storeditem"))).getDescription().getString();
                 tooltip.add(1, Component.literal("This BSU has " + FormattingHelper.formatToSuffix(nbt.getLong("assemblylinemachines:stored")) + " of " + name + " stored.").withStyle(ChatFormatting.GREEN));
@@ -85,7 +87,7 @@ public class BlockBottomlessStorageUnit extends BlockScreenBlockEntity<BlockBott
                     tooltip.add(1, Component.literal("This BSU is modified to be creative.").withStyle(ChatFormatting.DARK_PURPLE));
             }
         }
-        super.appendHoverText(stack, worldIn, tooltip, flagIn);
+        super.appendHoverText(stack, context, tooltip, flagIn);
     }
 
     public static class TEBottomlessStorageUnit extends AbstractMachine<ContainerBottomlessStorageUnit> implements ALMTicker<TEBottomlessStorageUnit>, LegacyCapabilityProvider {
@@ -213,8 +215,8 @@ public class BlockBottomlessStorageUnit extends BlockScreenBlockEntity<BlockBott
         }
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
             if (compound.contains("assemblylinemachines:storeditem") && compound.contains("assemblylinemachines:stored")) {
                 storedItem = BuiltInRegistries.ITEM.get(ResourceLocation.parse(compound.getString("assemblylinemachines:storeditem")));
                 internalStored = compound.getLong("assemblylinemachines:stored");
@@ -226,13 +228,13 @@ public class BlockBottomlessStorageUnit extends BlockScreenBlockEntity<BlockBott
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             if (storedItem != null && internalStored != 0) {
                 compound.putString("assemblylinemachines:storeditem", BuiltInRegistries.ITEM.getKey(storedItem).toString());
                 compound.putLong("assemblylinemachines:stored", internalStored);
             }
             compound.putBoolean("assemblylinemachines:creative", creative);
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
     }
 

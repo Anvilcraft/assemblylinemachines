@@ -5,23 +5,38 @@ import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.item.ItemCorruptedShard;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.world.chaosplane.ChaosPlaneDimension;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.*;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.material.*;
-import net.neoforged.neoforge.registries.ForgeRegistries.Keys;
 
 public class FluidCondensedVoid extends SplitFluid {
 
@@ -54,7 +69,7 @@ public class FluidCondensedVoid extends SplitFluid {
                     Block block = world.getBlockState(cor).getBlock();
                     if (world.getBlockState(cor).getDestroySpeed(world, cor) != -1f) {
                         BlockState bst = world.getBlockState(cor);
-                        if (bst.is(TagKey.create(Keys.BLOCKS, ResourceLocation.fromNamespaceAndPath("minecraft", "leaves"))) || bst.is(TagKey.create(Keys.BLOCKS, ResourceLocation.fromNamespaceAndPath("minecraft", "logs"))) || bst.is(TagKey.create(Keys.BLOCKS, ResourceLocation.fromNamespaceAndPath("minecraft", "flowers"))) || bst.is(TagKey.create(Keys.BLOCKS, ResourceLocation.fromNamespaceAndPath("minecraft", "planks"))) || bst.is(TagKey.create(Keys.BLOCKS, ResourceLocation.fromNamespaceAndPath("minecraft", "wool"))) || block == Blocks.SHORT_GRASS || block == Blocks.TALL_GRASS || block == Blocks.DEAD_BUSH || block == Blocks.FERN || block == Blocks.COARSE_DIRT || block == Blocks.DIRT || block == Blocks.GRASS_BLOCK || block == Blocks.PODZOL || block == Blocks.MYCELIUM || block == Blocks.DIRT_PATH) {
+                        if (bst.is(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("minecraft", "leaves"))) || bst.is(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("minecraft", "logs"))) || bst.is(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("minecraft", "flowers"))) || bst.is(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("minecraft", "planks"))) || bst.is(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("minecraft", "wool"))) || block == Blocks.SHORT_GRASS || block == Blocks.TALL_GRASS || block == Blocks.DEAD_BUSH || block == Blocks.FERN || block == Blocks.COARSE_DIRT || block == Blocks.DIRT || block == Blocks.GRASS_BLOCK || block == Blocks.PODZOL || block == Blocks.MYCELIUM || block == Blocks.DIRT_PATH) {
                             world.destroyBlock(cor, false);
                         } else if (block.defaultBlockState().is(BlockTags.BASE_STONE_OVERWORLD)) {
                             //TODO: Is this the same?
@@ -74,7 +89,7 @@ public class FluidCondensedVoid extends SplitFluid {
     public static class FluidCondensedVoidBlock extends LiquidBlock {
 
         public FluidCondensedVoidBlock() {
-            super(() -> (FlowingFluid) Registry.getFluid("condensed_void"), Material.WATER.createBlockProperties().noLootTable());
+            super((FlowingFluid) Registry.getFluid("condensed_void"), Material.WATER.createBlockProperties().noLootTable());
         }
 
         @Override

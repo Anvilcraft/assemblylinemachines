@@ -1,15 +1,15 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:crimson_fungus"
 	},
-	"output":{
-		"item": "minecraft:crimson_stem",
+	"output": {
+		"id": "minecraft:crimson_stem",
 		"count": 3
 	},
 	"waterPerUnit": 0,
-	"baseAdditionalChance": 0.10,
-	"upgradeAdditionalChance": 0.20,
+	"baseAdditionalChance": 0.1,
+	"upgradeAdditionalChance": 0.2,
 	"maxAdditional": 2,
 	"additionalScaling": "pure_random",
 	"time": 3,

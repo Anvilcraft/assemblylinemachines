@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:grinder",
-	"input":{
+	"input": {
 		"tag": "c:nether_stars"
 	},
-	"output":{
-		"item": "assemblylinemachines:nether_star_shard",
+	"output": {
+		"id": "assemblylinemachines:nether_star_shard",
 		"count": 4
 	},
 	"grinds": 11,

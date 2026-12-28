@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:bamboo"
 	},
-	"output":{
-		"item": "minecraft:bamboo",
+	"output": {
+		"id": "minecraft:bamboo",
 		"count": 4
 	},
 	"waterPerUnit": 300,

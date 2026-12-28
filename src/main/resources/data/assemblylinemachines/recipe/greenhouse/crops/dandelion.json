@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:dandelion"
 	},
-	"output":{
-		"item": "minecraft:dandelion",
+	"output": {
+		"id": "minecraft:dandelion",
 		"count": 1
 	},
 	"waterPerUnit": 85,

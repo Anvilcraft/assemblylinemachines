@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"item": "assemblylinemachines:ultimate_fertilizer"
 	},
-	"input_b":{
+	"input_b": {
 		"item": "assemblylinemachines:chaotic_sawdust"
 	},
-	"output":{
-		"item": "assemblylinemachines:chaotic_fertilizer"
+	"output": {
+		"id": "assemblylinemachines:chaotic_fertilizer"
 	},
 	"stirs": 13,
 	"fluid": "assemblylinemachines:dark_energy",

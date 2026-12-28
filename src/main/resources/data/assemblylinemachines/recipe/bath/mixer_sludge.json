@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"tag": "assemblylinemachines:organics"
 	},
-	"input_b":{
+	"input_b": {
 		"tag": "assemblylinemachines:organics"
 	},
-	"output":{
-		"item": "assemblylinemachines:sludge",
+	"output": {
+		"id": "assemblylinemachines:sludge",
 		"count": 2
 	},
 	"stirs": 5,

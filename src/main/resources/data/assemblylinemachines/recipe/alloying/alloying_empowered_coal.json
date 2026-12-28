@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:alloying",
-	"part_a":{
+	"part_a": {
 		"tag": "c:dusts/redstone"
 	},
-	"part_b":{
+	"part_b": {
 		"tag": "c:dusts/coal"
 	},
-	"output":{
-		"item": "assemblylinemachines:empowered_coal"
+	"output": {
+		"id": "assemblylinemachines:empowered_coal"
 	},
 	"time": 100
 }

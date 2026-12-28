@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"item": "minecraft:glowstone"
 	},
-	"input_b":{
+	"input_b": {
 		"tag": "assemblylinemachines:mushroom_blocks"
 	},
-	"output":{
-		"item": "minecraft:shroomlight"
+	"output": {
+		"id": "minecraft:shroomlight"
 	},
 	"stirs": 6,
 	"fluid": "minecraft:lava",

@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:grinder",
-	"input":{
+	"input": {
 		"item": "assemblylinemachines:silt"
 	},
-	"output":{
-		"item": "minecraft:clay"
+	"output": {
+		"id": "minecraft:clay"
 	},
 	"grinds": 6,
 	"bladetype": "TITANIUM"

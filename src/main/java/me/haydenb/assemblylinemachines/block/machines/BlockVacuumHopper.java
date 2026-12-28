@@ -32,8 +32,10 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.network.PacketDistributor;
 import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilities;
+import com.modporter.generated.assemblylinemachines.compat.LegacyBlockEntityCapabilityQueries;
 
 public class BlockVacuumHopper extends HopperBlock {
 
@@ -130,7 +132,7 @@ public class BlockVacuumHopper extends HopperBlock {
                     if (handler == null) {
                         Direction d = this.getBlockState().getValue(HopperBlock.FACING);
                         if (this.getLevel().getBlockEntity(this.getBlockPos().relative(d)) != null) {
-                            LazyOptional<IItemHandler> lO = this.getLevel().getBlockEntity(this.getBlockPos().relative(d)).getCapability(LegacyCapabilities.ITEM_HANDLER, d.getOpposite());
+                            LazyOptional<IItemHandler> lO = LegacyBlockEntityCapabilityQueries.get(this.getLevel().getBlockEntity(this.getBlockPos().relative(d)), LegacyCapabilities.ITEM_HANDLER, d.getOpposite());
                             if (lO.orElse(null) != null) {
                                 handler = lO.orElse(null);
                                 lO.addListener((lOX) -> handler = null);
@@ -169,7 +171,7 @@ public class BlockVacuumHopper extends HopperBlock {
             pd.writeDouble("x", x);
             pd.writeDouble("y", y);
             pd.writeDouble("z", z);
-            PacketHandler.INSTANCE.send(PacketDistributor.TRACKING_CHUNK.with(() -> ch), pd);
+            PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) ch.getLevel(), ch.getPos(), pd);
         }
     }
 

@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:sugar_cane"
 	},
-	"output":{
-		"item": "minecraft:sugar_cane",
+	"output": {
+		"id": "minecraft:sugar_cane",
 		"count": 1
 	},
 	"waterPerUnit": 300,

@@ -130,7 +130,7 @@ public class PipeProperties {
                         }
                         break;
                     case POWER:
-                        if (blockEntity.getCapability(Capabilities.ENERGY, dir).orElse(null) != null)
+                        if (LegacyBlockEntityCapabilityQueries.get(blockEntity, LegacyCapabilities.ENERGY, dir).orElse(null) != null)
                             return true;
                         break;
                 }
@@ -153,7 +153,7 @@ public class PipeProperties {
                         clazz = IItemHandler.class;
                         break;
                     case POWER:
-                        lx = te.getCapability(Capabilities.ENERGY, dir);
+                        lx = LegacyBlockEntityCapabilityQueries.get(te, LegacyCapabilities.ENERGY, dir);
                         clazz = IEnergyStorage.class;
                         break;
                     case OMNI:

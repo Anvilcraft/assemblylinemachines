@@ -3,7 +3,9 @@ package me.haydenb.assemblylinemachines.crafting;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.stream.*;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.haydenb.assemblylinemachines.block.helpers.MachineBuilder.MachineBlockEntityBuilder.IMachineDataBridge;
 import me.haydenb.assemblylinemachines.block.machines.BlockFluidBath;
 import me.haydenb.assemblylinemachines.block.machines.BlockFluidBath.TEFluidBath;
@@ -14,11 +16,12 @@ import me.haydenb.assemblylinemachines.registry.config.ALMConfig;
 import me.haydenb.assemblylinemachines.registry.utils.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor.ARGB32;
-import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
+import me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
@@ -37,7 +40,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.RegistryAccess;
 
-public class BathCrafting implements Recipe<Container>, IRecipeCategoryBuilder {
+public class BathCrafting implements Recipe<ContainerRecipeInput>, IRecipeCategoryBuilder {
 
     public static final RecipeType<BathCrafting> BATH_RECIPE = new RecipeType<>() {
 
@@ -51,33 +54,30 @@ public class BathCrafting implements Recipe<Container>, IRecipeCategoryBuilder {
 
     private static final Lazy<List<Item>> ILLEGAL_RECIPE_ITEMS = Lazy.of(() -> Stream.concat(List.of(Registry.getItem("wooden_stirring_stick"), Registry.getItem("pure_iron_stirring_stick"), Registry.getItem("steel_stirring_stick")).stream(), BlockFluidBath.VALID_FILL_ITEMS.stream()).collect(Collectors.toList()));
 
-    private final Lazy<Ingredient> inputa;
+    final Ingredient inputa;
 
-    private final Lazy<Ingredient> inputb;
+    final Ingredient inputb;
 
-    private final ItemStack output;
+    final ItemStack output;
 
-    private final Fluid fluid;
+    final Fluid fluid;
 
-    private final int stirs;
+    final int stirs;
 
-    private final ResourceLocation id;
+    final BathOption type;
 
-    private final BathOption type;
-
-    private final BathPercentage percent;
+    final BathPercentage percent;
 
     private final Lazy<Integer> fluidTextureColor;
 
     private final Lazy<Integer> outputTextureColor;
 
-    public BathCrafting(ResourceLocation id, Lazy<Ingredient> inputa, Lazy<Ingredient> inputb, ItemStack output, int stirs, Fluid fluid, BathOption type, BathPercentage percent) {
+    public BathCrafting(Ingredient inputa, Ingredient inputb, ItemStack output, int stirs, Fluid fluid, BathOption type, BathPercentage percent) {
         this.inputa = inputa;
         this.inputb = inputb;
         this.output = output;
         this.stirs = stirs;
         this.fluid = fluid;
-        this.id = id;
         this.type = type;
         this.percent = percent;
         this.fluidTextureColor = Lazy.of(() -> {
@@ -111,19 +111,19 @@ public class BathCrafting implements Recipe<Container>, IRecipeCategoryBuilder {
     }
 
     @Override
-    public boolean matches(Container inv, Level worldIn) {
+    public boolean matches(ContainerRecipeInput inv, Level worldIn) {
         if (inv instanceof TEFluidBath) {
             if (type == BathOption.MIXER_ONLY) {
                 return false;
             }
             TEFluidBath finv = (TEFluidBath) inv;
-            if (inputa.get().test(finv.getItem(1))) {
-                if (inputb.get().test(finv.getItem(2))) {
+            if (inputa.test(finv.getItem(1))) {
+                if (inputb.test(finv.getItem(2))) {
                     return true;
                 }
             }
-            if (inputa.get().test(finv.getItem(2))) {
-                if (inputb.get().test(finv.getItem(1))) {
+            if (inputa.test(finv.getItem(2))) {
+                if (inputb.test(finv.getItem(1))) {
                     return true;
                 }
             }
@@ -139,13 +139,13 @@ public class BathCrafting implements Recipe<Container>, IRecipeCategoryBuilder {
                 sla = 0;
                 slb = 1;
             }
-            if (inputa.get().test(inv.getItem(sla))) {
-                if (inputb.get().test(inv.getItem(slb))) {
+            if (inputa.test(inv.getItem(sla))) {
+                if (inputb.test(inv.getItem(slb))) {
                     return true;
                 }
             }
-            if (inputa.get().test(inv.getItem(slb))) {
-                if (inputb.get().test(inv.getItem(sla))) {
+            if (inputa.test(inv.getItem(slb))) {
+                if (inputb.test(inv.getItem(sla))) {
                     return true;
                 }
             }
@@ -163,7 +163,7 @@ public class BathCrafting implements Recipe<Container>, IRecipeCategoryBuilder {
     }
 
     @Override
-    public ItemStack assemble(Container inv, HolderLookup.Provider access) {
+    public ItemStack assemble(ContainerRecipeInput inv, HolderLookup.Provider access) {
         if (inv instanceof IMachineDataBridge) {
             IMachineDataBridge data = (IMachineDataBridge) inv;
             IFluidHandler handler = data.getCraftingFluidHandler(Optional.empty());
@@ -196,13 +196,8 @@ public class BathCrafting implements Recipe<Container>, IRecipeCategoryBuilder {
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess access) {
+    public ItemStack getResultItem(HolderLookup.Provider access) {
         return this.output.copy();
-    }
-
-    @Override
-    public ResourceLocation getId() {
-        return id;
     }
 
     @Override
@@ -218,7 +213,7 @@ public class BathCrafting implements Recipe<Container>, IRecipeCategoryBuilder {
             case BASIN_ONLY:
                 items.add(Registry.getItem("fluid_bath"));
         }
-        return List.of(inputa.get(), inputb.get(), Ingredient.of(items.toArray(new Item[items.size()])), new FluidStack(fluid, percent.getMB()), output);
+        return List.of(inputa, inputb, Ingredient.of(items.toArray(new Item[items.size()])), new FluidStack(fluid, percent.getMB()), output);
     }
 
     public Fluid getFluid() {
@@ -245,67 +240,49 @@ public class BathCrafting implements Recipe<Container>, IRecipeCategoryBuilder {
 
     public static class BathSerializer implements RecipeSerializer<BathCrafting> {
 
-        @Override
-        public BathCrafting fromJson(ResourceLocation recipeId, JsonObject json) {
-            try {
-                Lazy<Ingredient> ingredienta = Lazy.of(() -> {
-                    Ingredient i = Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "input_a"));
-                    if (!Collections.disjoint(List.of(i.getItems()), ILLEGAL_RECIPE_ITEMS.get()))
-                        throw new IllegalArgumentException(recipeId + " used an illegal item as input_a.");
-                    return i;
-                });
-                Lazy<Ingredient> ingredientb = Lazy.of(() -> {
-                    Ingredient i = Ingredient.fromJson(GsonHelper.getAsJsonObject(json, "input_b"));
-                    if (!Collections.disjoint(List.of(i.getItems()), ILLEGAL_RECIPE_ITEMS.get()))
-                        throw new IllegalArgumentException(recipeId + " used an illegal item as input_b.");
-                    return i;
-                });
-                ItemStack output = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "output"));
-                int stirs = GsonHelper.getAsInt(json, "stirs");
-                Fluid fluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(GsonHelper.getAsString(json, "fluid")));
-                if (fluid == null || fluid.equals(Fluids.EMPTY)) {
-                    throw new IllegalArgumentException("Fluid cannot be empty.");
-                }
-                BathOption machineReqd;
-                if (GsonHelper.isValidNode(json, "mixer_type")) {
-                    machineReqd = BathOption.valueOf(GsonHelper.getAsString(json, "mixer_type").toUpperCase());
-                } else {
-                    machineReqd = BathOption.ALL;
-                }
-                BathPercentage percent;
-                if (GsonHelper.isValidNode(json, "drain_percent")) {
-                    percent = BathPercentage.valueOf(GsonHelper.getAsString(json, "drain_percent").toUpperCase());
-                } else {
-                    percent = BathPercentage.FULL;
-                }
-                return new BathCrafting(recipeId, ingredienta, ingredientb, output, stirs, fluid, machineReqd, percent);
-            } catch (Exception e) {
-                e.printStackTrace();
-                return null;
+        private static final MapCodec<BathCrafting> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Ingredient.CODEC.fieldOf("input_a").forGetter(r -> r.inputa),
+            Ingredient.CODEC.fieldOf("input_b").forGetter(r -> r.inputb),
+            ItemStack.STRICT_CODEC.fieldOf("output").forGetter(r -> r.output),
+            Codec.INT.fieldOf("stirs").forGetter(r -> r.stirs),
+            BuiltInRegistries.FLUID.byNameCodec().fieldOf("fluid").forGetter(r -> r.fluid),
+            Codec.STRING.optionalFieldOf("mixer_type", "ALL").xmap(BathOption::valueOf, BathOption::name).forGetter(r -> r.type),
+            Codec.STRING.optionalFieldOf("drain_percent", "FULL").xmap(BathPercentage::valueOf, BathPercentage::name).forGetter(r -> r.percent)
+        ).apply(instance, BathCrafting::new));
+
+        private static final StreamCodec<RegistryFriendlyByteBuf, BathCrafting> STREAM_CODEC = new StreamCodec<>() {
+            @Override
+            public BathCrafting decode(RegistryFriendlyByteBuf buf) {
+                Ingredient inputa = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
+                Ingredient inputb = Ingredient.CONTENTS_STREAM_CODEC.decode(buf);
+                ItemStack output = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
+                int stirs = buf.readInt();
+                Fluid fluid = BuiltInRegistries.FLUID.get(buf.readResourceLocation());
+                BathOption type = BathOption.valueOf(buf.readUtf());
+                BathPercentage percent = BathPercentage.valueOf(buf.readUtf());
+                return new BathCrafting(inputa, inputb, output, stirs, fluid, type, percent);
             }
+
+            @Override
+            public void encode(RegistryFriendlyByteBuf buf, BathCrafting recipe) {
+                Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.inputa);
+                Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.inputb);
+                ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, recipe.output);
+                buf.writeInt(recipe.stirs);
+                buf.writeResourceLocation(BuiltInRegistries.FLUID.getKey(recipe.fluid));
+                buf.writeUtf(recipe.type.name());
+                buf.writeUtf(recipe.percent.name());
+            }
+        };
+
+        @Override
+        public MapCodec<BathCrafting> codec() {
+            return CODEC;
         }
 
         @Override
-        public BathCrafting fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
-            Ingredient inputa = Ingredient.fromNetwork(buffer);
-            Ingredient inputb = Ingredient.fromNetwork(buffer);
-            ItemStack output = buffer.readItem();
-            int stirs = buffer.readInt();
-            Fluid fluid = BuiltInRegistries.FLUID.get(buffer.readResourceLocation());
-            BathOption machineReqd = buffer.readEnum(BathOption.class);
-            BathPercentage percent = buffer.readEnum(BathPercentage.class);
-            return new BathCrafting(recipeId, Lazy.of(() -> inputa), Lazy.of(() -> inputb), output, stirs, fluid, machineReqd, percent);
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf buffer, BathCrafting recipe) {
-            recipe.inputa.get().toNetwork(buffer);
-            recipe.inputb.get().toNetwork(buffer);
-            buffer.writeItem(recipe.output);
-            buffer.writeInt(recipe.stirs);
-            buffer.writeResourceLocation(BuiltInRegistries.FLUID.getKey(recipe.fluid));
-            buffer.writeEnum(recipe.type);
-            buffer.writeEnum(recipe.percent);
+        public StreamCodec<RegistryFriendlyByteBuf, BathCrafting> streamCodec() {
+            return STREAM_CODEC;
         }
     }
 

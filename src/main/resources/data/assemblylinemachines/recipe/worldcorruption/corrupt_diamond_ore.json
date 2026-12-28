@@ -1,9 +1,9 @@
 {
 	"type": "assemblylinemachines:world_corruption",
-	"input":{
+	"input": {
 		"item": "minecraft:diamond_ore"
 	},
-	"output":{
-		"item": "assemblylinemachines:corrupt_diamond_ore"
+	"output": {
+		"id": "assemblylinemachines:corrupt_diamond_ore"
 	}
 }

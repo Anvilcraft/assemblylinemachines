@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:azure_bluet"
 	},
-	"output":{
-		"item": "minecraft:azure_bluet",
+	"output": {
+		"id": "minecraft:azure_bluet",
 		"count": 1
 	},
 	"waterPerUnit": 85,

@@ -29,6 +29,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -329,7 +330,7 @@ public class BlockRefinery extends BlockScreenBlockEntity<TERefinery> {
                         cost = Math.round(cost * 2.5f);
                     }
                     if (outputRecipe == null) {
-                        RefiningCrafting recipe = this.getLevel().getRecipeManager().getRecipeFor(RefiningCrafting.REFINING_RECIPE, this, this.getLevel()).orElse(null).map(RecipeHolder::value);
+                        RefiningCrafting recipe = this.getLevel().getRecipeManager().getRecipeFor(RefiningCrafting.REFINING_RECIPE, this, this.getLevel()).map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
                         if (recipe != null) {
                             recipe.performOperations(this);
                             cycles = recipe.time;
@@ -378,8 +379,8 @@ public class BlockRefinery extends BlockScreenBlockEntity<TERefinery> {
         }
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
             nTimer = compound.getInt("assemblylinemachines:ntimer");
             progress = compound.getFloat("assemblylinemachines:progress");
             cycles = compound.getFloat("assemblylinemachines:cycles");
@@ -388,42 +389,36 @@ public class BlockRefinery extends BlockScreenBlockEntity<TERefinery> {
                 outputRecipeRL = ResourceLocation.parse(compound.getString("assemblylinemachines:outputrecipe"));
             }
             if (compound.contains("assemblylinemachines:tankin")) {
-                tankin = FluidStack.loadFluidStackFromNBT(compound.getCompound("assemblylinemachines:tankin"));
+                tankin = FluidStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:tankin"));
             }
             if (compound.contains("assemblylinemachines:tankouta")) {
-                tankouta = FluidStack.loadFluidStackFromNBT(compound.getCompound("assemblylinemachines:tankouta"));
+                tankouta = FluidStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:tankouta"));
             }
             if (compound.contains("assemblylinemachines:tankoutb")) {
-                tankoutb = FluidStack.loadFluidStackFromNBT(compound.getCompound("assemblylinemachines:tankoutb"));
+                tankoutb = FluidStack.parseOptional(pProvider, compound.getCompound("assemblylinemachines:tankoutb"));
             }
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             compound.putInt("assemblylinemachines:ntimer", nTimer);
             compound.putFloat("assemblylinemachines:progress", progress);
             compound.putFloat("assemblylinemachines:cycles", cycles);
             compound.putBoolean("assemblylinemachines:gasmsg", showGasMsg);
-            if (outputRecipe != null) {
+            if (outputRecipe != null && outputRecipe.getId() != null) {
                 compound.putString("assemblylinemachines:outputrecipe", outputRecipe.getId().toString());
             }
-            CompoundTag subin = new CompoundTag();
-            tankin.writeToNBT(subin);
-            compound.put("assemblylinemachines:tankin", subin);
-            CompoundTag subouta = new CompoundTag();
-            tankouta.writeToNBT(subouta);
-            compound.put("assemblylinemachines:tankouta", subouta);
-            CompoundTag suboutb = new CompoundTag();
-            tankoutb.writeToNBT(suboutb);
-            compound.put("assemblylinemachines:tankoutb", suboutb);
-            super.saveAdditional(compound);
+            compound.put("assemblylinemachines:tankin", tankin.saveOptional(pProvider));
+            compound.put("assemblylinemachines:tankouta", tankouta.saveOptional(pProvider));
+            compound.put("assemblylinemachines:tankoutb", tankoutb.saveOptional(pProvider));
+            super.saveAdditional(compound, pProvider);
         }
 
         @Override
         public void onLoad() {
             super.onLoad();
             if (outputRecipeRL != null) {
-                Recipe<?> rc = this.getLevel().getRecipeManager().byKey(outputRecipeRL).orElse(null);
+                Recipe<?> rc = this.getLevel().getRecipeManager().byKey(outputRecipeRL).map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
                 if (rc != null && rc instanceof RefiningCrafting) {
                     outputRecipe = (RefiningCrafting) rc;
                 } else {

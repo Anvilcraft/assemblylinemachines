@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:wither_rose"
 	},
-	"output":{
-		"item": "minecraft:wither_rose",
+	"output": {
+		"id": "minecraft:wither_rose",
 		"count": 1
 	},
 	"waterPerUnit": 85,

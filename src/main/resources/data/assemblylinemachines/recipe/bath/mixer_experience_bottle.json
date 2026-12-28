@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"item": "minecraft:glass_bottle"
 	},
-	"input_b":{
+	"input_b": {
 		"item": "minecraft:enchanted_book"
 	},
-	"output":{
-		"item": "minecraft:experience_bottle"
+	"output": {
+		"id": "minecraft:experience_bottle"
 	},
 	"stirs": 3,
 	"fluid": "minecraft:water",

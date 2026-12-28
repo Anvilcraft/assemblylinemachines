@@ -4,25 +4,38 @@ import java.util.Iterator;
 import me.haydenb.assemblylinemachines.AssemblyLineMachines;
 import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.registry.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.*;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.*;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.material.*;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.registries.ForgeRegistries.Keys;
 
 public class FluidNaphtha extends SplitFluid {
 
@@ -45,7 +58,7 @@ public class FluidNaphtha extends SplitFluid {
         Iterator<BlockPos> iter = BlockPos.betweenClosedStream(pos.above().north().east(), pos.below().south().west()).iterator();
         while (iter.hasNext()) {
             BlockPos cor = iter.next();
-            if (world.getBlockState(cor).isAir() && (world.isLoaded(cor.below()) || ((LavaFluid) Fluids.LAVA).hasFlammableNeighbours(world, cor)) && !world.getBlockState(cor.below()).is(TagKey.create(Keys.BLOCKS, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "naphtha_fireproof")))) {
+            if (world.getBlockState(cor).isAir() && (world.isLoaded(cor.below()) || ((LavaFluid) Fluids.LAVA).hasFlammableNeighbours(world, cor)) && !world.getBlockState(cor.below()).is(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "naphtha_fireproof")))) {
                 world.setBlockAndUpdate(cor, EventHooks.fireFluidPlaceBlockEvent(world, cor, pos, Registry.getBlock("naphtha_fire").defaultBlockState()));
             }
         }
@@ -53,6 +66,11 @@ public class FluidNaphtha extends SplitFluid {
 
     @EventBusSubscriber(modid = AssemblyLineMachines.MODID)
     public static class BlockNaphthaFire extends BaseFireBlock {
+
+        @Override
+        public com.mojang.serialization.MapCodec<? extends BaseFireBlock> codec() {
+            return com.mojang.serialization.MapCodec.unit(this);
+        }
 
         public BlockNaphthaFire() {
             super(Material.FIRE.createBlockProperties().noCollission().randomTicks().strength(0f).lightLevel((state) -> 15).sound(SoundType.WOOL).noLootTable(), 1f);
@@ -87,7 +105,7 @@ public class FluidNaphtha extends SplitFluid {
                                     nAge = 15;
                                 if (xAge > 15)
                                     xAge = 15;
-                                if (world.isLoaded(posx.below()) && !world.getBlockState(posx.below()).is(TagKey.create(Keys.BLOCKS, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "naphtha_fireproof")))) {
+                                if (world.isLoaded(posx.below()) && !world.getBlockState(posx.below()).is(TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(AssemblyLineMachines.MODID, "naphtha_fireproof")))) {
                                     world.setBlockAndUpdate(posx, EventHooks.fireFluidPlaceBlockEvent(world, posx, pos, state.setValue(FireBlock.AGE, nAge)));
                                     world.setBlockAndUpdate(pos, state.setValue(FireBlock.AGE, xAge));
                                     if (xAge == 15) {
@@ -105,7 +123,7 @@ public class FluidNaphtha extends SplitFluid {
         public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entity) {
             if (entity instanceof LivingEntity) {
                 LivingEntity living = (LivingEntity) entity;
-                living.addEffect(new MobEffectInstance(Registry.DEEP_BURN.get(), 140, 0));
+                living.addEffect(new MobEffectInstance(Registry.DEEP_BURN, 140, 0));
             }
             super.entityInside(state, worldIn, pos, entity);
         }

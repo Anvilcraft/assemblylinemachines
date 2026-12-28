@@ -1,9 +1,9 @@
 {
 	"type": "assemblylinemachines:world_corruption",
-	"input":{
+	"input": {
 		"tag": "minecraft:saplings"
 	},
-	"output":{
-		"item": "assemblylinemachines:chaosbark_sapling"
+	"output": {
+		"id": "assemblylinemachines:chaosbark_sapling"
 	}
 }

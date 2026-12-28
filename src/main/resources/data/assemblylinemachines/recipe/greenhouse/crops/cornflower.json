@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:greenhouse",
-	"input":{
+	"input": {
 		"item": "minecraft:cornflower"
 	},
-	"output":{
-		"item": "minecraft:cornflower",
+	"output": {
+		"id": "minecraft:cornflower",
 		"count": 1
 	},
 	"waterPerUnit": 85,

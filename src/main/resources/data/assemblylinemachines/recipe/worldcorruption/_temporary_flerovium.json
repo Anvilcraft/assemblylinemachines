@@ -1,9 +1,9 @@
 {
 	"type": "assemblylinemachines:world_corruption",
-	"input":{
+	"input": {
 		"tag": "c:storage_blocks/mystium"
 	},
-	"output":{
-		"item": "assemblylinemachines:flerovium_block"
+	"output": {
+		"id": "assemblylinemachines:flerovium_block"
 	}
 }

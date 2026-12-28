@@ -18,6 +18,7 @@ import me.haydenb.assemblylinemachines.registry.utils.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
@@ -35,6 +36,7 @@ import net.minecraft.world.phys.shapes.*;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import com.modporter.generated.assemblylinemachines.compat.Capability;
+import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilities;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
 import net.neoforged.neoforge.energy.IEnergyStorage;
@@ -84,16 +86,16 @@ public class BlockOmnivoid extends BlockScreenBlockEntity<TEOmnivoid> {
         }
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
             if (compound.contains("assemblylinemachines:settings"))
                 settings = compound.getIntArray("assemblylinemachines:settings");
         }
 
         @Override
-        protected void saveAdditional(CompoundTag compound) {
+        protected void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             compound.putIntArray("assemblylinemachines:settings", settings);
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         public void tick() {
@@ -119,7 +121,7 @@ public class BlockOmnivoid extends BlockScreenBlockEntity<TEOmnivoid> {
 
         @Override
         public <T> LazyOptional<T> getCapability(Capability<T> cap) {
-            if (cap == Capabilities.ItemHandler.BLOCK || cap == Capabilities.FluidHandler.BLOCK || cap == Capabilities.ENERGY) {
+            if (cap == LegacyCapabilities.ITEM_HANDLER || cap == LegacyCapabilities.FLUID_HANDLER || cap == LegacyCapabilities.ENERGY) {
                 return handler.cast();
             }
             return super.getCapability(cap);
@@ -127,7 +129,7 @@ public class BlockOmnivoid extends BlockScreenBlockEntity<TEOmnivoid> {
 
         @Override
         public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-            if (cap == Capabilities.ItemHandler.BLOCK || cap == Capabilities.FluidHandler.BLOCK || cap == Capabilities.ENERGY) {
+            if (cap == LegacyCapabilities.ITEM_HANDLER || cap == LegacyCapabilities.FLUID_HANDLER || cap == LegacyCapabilities.ENERGY) {
                 return handler.cast();
             }
             return super.getCapability(cap, side);

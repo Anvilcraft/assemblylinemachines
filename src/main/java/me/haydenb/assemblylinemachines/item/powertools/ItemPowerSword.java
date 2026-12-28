@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 import me.haydenb.assemblylinemachines.AssemblyLineMachines;
 import me.haydenb.assemblylinemachines.item.ItemTiers;
 import me.haydenb.assemblylinemachines.registry.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,13 +17,12 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 
 @EventBusSubscriber(modid = AssemblyLineMachines.MODID)
 public class ItemPowerSword extends SwordItem implements IToolWithCharge {
@@ -30,12 +30,12 @@ public class ItemPowerSword extends SwordItem implements IToolWithCharge {
 	private final IToolWithCharge.PowerToolType ptt;
 
 	public ItemPowerSword(ItemTiers ptt, Properties properties) {
-		super(ptt.getItemTier(), 2, -1.5f, properties);
+		super(ptt.getItemTier(), properties.attributes(SwordItem.createAttributes(ptt.getItemTier(), 2, -1.5f)));
 		this.ptt = ptt.getPowerToolType();
 	}
 
 	@Override
-	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<T> onBroken) {
+	public <T extends LivingEntity> int damageItem(ItemStack stack, int amount, T entity, Consumer<Item> onBroken) {
 		ItemStack resStack = damageItem(stack, amount);
 		return resStack == null ? super.damageItem(stack, amount, entity, onBroken) : super.damageItem(resStack, 0, entity, onBroken);
 	}
@@ -43,15 +43,10 @@ public class ItemPowerSword extends SwordItem implements IToolWithCharge {
 	@Override
 	public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
 		if (canUseSecondaryAbilities(stack)) {
-			stack.hurtAndBreak(2, attacker, (p_220038_0_) -> {p_220038_0_.onEquippedItemBroken(EquipmentSlot.MAINHAND);});
+			stack.hurtAndBreak(2, attacker, EquipmentSlot.MAINHAND);
 			return false;
 		}
 		return super.hurtEnemy(stack, target, attacker);
-	}
-
-	@Override
-	public ICapabilityProvider initCapabilities(ItemStack stack, CompoundTag nbt) {
-		return this.defaultInitCapabilities(stack, nbt);
 	}
 
 	@Override
@@ -68,13 +63,13 @@ public class ItemPowerSword extends SwordItem implements IToolWithCharge {
 
 	@Override
 	public boolean isBarVisible(ItemStack stack) {
-		if(!stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) || stack.getTag().getInt(ptt.keyName) == 0) return super.isBarVisible(stack);
-		return stack.getTag().getInt(ptt.keyName) != this.getMaxPower(stack);
+		if(!stack.has(DataComponents.CUSTOM_DATA) || stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt(ptt.keyName) == 0) return super.isBarVisible(stack);
+		return stack.get(DataComponents.CUSTOM_DATA).copyTag().getInt(ptt.keyName) != this.getMaxPower(stack);
 	}
 
 	@Override
 	public int getBarColor(ItemStack stack) {
-		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(DataComponents.CUSTOM_DATA) ? stack.get(DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
 		int dmg = compound.getInt(ptt.keyName);
 		if(dmg == 0) {
 			return super.getBarColor(stack);
@@ -87,7 +82,7 @@ public class ItemPowerSword extends SwordItem implements IToolWithCharge {
 
 	@Override
 	public int getBarWidth(ItemStack stack) {
-		CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
+		CompoundTag compound = stack.has(DataComponents.CUSTOM_DATA) ? stack.get(DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
 		int dmg = compound.getInt(ptt.keyName);
 		return dmg == 0 ? super.getBarWidth(stack) : Math.round(((float)dmg/ (float) getMaxPower(stack)) * 13.0f);
 	}
@@ -108,7 +103,7 @@ public class ItemPowerSword extends SwordItem implements IToolWithCharge {
 					ItemStack inert = null;
 					for(int i = 0; i < spe.getInventory().getContainerSize(); i++) {
 						ItemStack sis = spe.getInventory().getItem(i);
-						if(sis.getItem() == Registry.getItem("mob_crystal") && !sis.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)) {
+						if(sis.getItem() == Registry.getItem("mob_crystal") && !sis.has(DataComponents.CUSTOM_DATA)) {
 							inert = sis;
 							break;
 						}
@@ -117,9 +112,9 @@ public class ItemPowerSword extends SwordItem implements IToolWithCharge {
 						ItemStack crystal = new ItemStack(Registry.getItem("mob_crystal"), 1);
 						CompoundTag tag = new CompoundTag();
 						tag.putString("assemblylinemachines:mob", BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType()).toString());
-						crystal.setTag(tag);
+						crystal.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 						event.getEntity().spawnAtLocation(crystal);
-						stack.hurtAndBreak(20, spe, (p_220038_0_) -> {p_220038_0_.onEquippedItemBroken(EquipmentSlot.MAINHAND);});
+						stack.hurtAndBreak(20, spe, EquipmentSlot.MAINHAND);
 						if(!spe.isCreative() && inert != null) {
 							inert.shrink(1);
 						}

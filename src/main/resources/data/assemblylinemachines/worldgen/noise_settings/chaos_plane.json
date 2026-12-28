@@ -10,10 +10,7 @@
 		"Name": "assemblylinemachines:corrupt_stone"
 	},
 	"default_fluid": {
-		"Name": "minecraft:empty",
-		"Properties": {
-			"level": 0
-		}
+		"Name": "minecraft:air"
 	},
 	"spawn_target": [
 		{

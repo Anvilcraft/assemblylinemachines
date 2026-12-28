@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:grinder",
-	"input":{
+	"input": {
 		"tag": "assemblylinemachines:mushrooms"
 	},
-	"output":{
-		"item": "assemblylinemachines:spores"
+	"output": {
+		"id": "assemblylinemachines:spores"
 	},
 	"grinds": 4,
 	"bladetype": "TITANIUM"

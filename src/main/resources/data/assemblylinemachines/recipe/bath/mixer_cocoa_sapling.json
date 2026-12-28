@@ -1,13 +1,13 @@
 {
 	"type": "assemblylinemachines:bath",
-	"input_a":{
+	"input_a": {
 		"item": "minecraft:jungle_sapling"
 	},
-	"input_b":{
+	"input_b": {
 		"item": "minecraft:cocoa_beans"
 	},
-	"output":{
-		"item": "assemblylinemachines:cocoa_sapling"
+	"output": {
+		"id": "assemblylinemachines:cocoa_sapling"
 	},
 	"stirs": 8,
 	"fluid": "minecraft:water",

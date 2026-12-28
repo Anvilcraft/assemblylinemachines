@@ -149,7 +149,7 @@ public class BlockMachines {
 	}
 
 	public static BlockEntityType<?> electricFurnaceEntity(){
-		return MachineBuilder.blockEntity().energy(20000).baseProcessingStats(80, 16).recipeProcessor(Utils.recipeFunction(RecipeType.SMELTING))
+		return MachineBuilder.blockEntity().energy(20000).baseProcessingStats(80, 16).recipeProcessor(Utils.singleItemRecipeFunction(RecipeType.SMELTING))
 				.slotInfo(5, 3).executeOnRecipeCompletion((container, recipe) -> {
 					container.getItem(0).shrink(1);
 					((IMachineDataBridge) container).setCycles(((SmeltingRecipe) recipe).getCookingTime() / 20f);
@@ -193,7 +193,7 @@ public class BlockMachines {
 	}
 
 	public static BlockEntityType<?> mkiiFurnaceEntity() {
-		return MachineBuilder.blockEntity().energy(400000).baseProcessingStats(320, 16).recipeProcessor(Utils.recipeFunction(RecipeType.SMELTING))
+		return MachineBuilder.blockEntity().energy(400000).baseProcessingStats(320, 16).recipeProcessor(Utils.singleItemRecipeFunction(RecipeType.SMELTING))
 		.slotInfo(10, 6).executeOnRecipeCompletion((container, recipe) -> {
 			container.getItem(0).shrink(1);
 			((IMachineDataBridge) container).setCycles(((SmeltingRecipe) recipe).getCookingTime() / 20f);
@@ -526,7 +526,7 @@ public class BlockMachines {
 				}).duplicateCheckingGroup(List.of(1, 2, 3)).mustBeFullBefore((i) -> i == 1 || i == 2 ? List.of(3) : null)
 				.slotContentsValidator((slot, is, be) -> {
 					if(slot != 3) return true;
-					return be.getLevel().getRecipeManager().getAllRecipesFor(PurifierCrafting.PURIFIER_RECIPE).stream().anyMatch((rcp) -> rcp.tobepurified.get().test(is)).stream().map(RecipeHolder::value).toList();
+					return be.getLevel().getRecipeManager().getAllRecipesFor(PurifierCrafting.PURIFIER_RECIPE).stream().anyMatch((rcp) -> rcp.value().tobepurified.get().test(is));
 				}).build("electric_purifier");
 	}
 
@@ -572,7 +572,7 @@ public class BlockMachines {
 		}).slotExtractableFunction((slot) -> slot < 2).duplicateCheckingGroups(List.of(List.of(2, 4, 5), List.of(3, 4, 5)))
 		.mustBeFullBefore((i) -> i == 4 || i == 5 ? List.of(2, 3) : null).slotContentsValidator((slot, is, be) -> {
 			if(slot != 2 && slot != 3) return true;
-			return be.getLevel().getRecipeManager().getAllRecipesFor(PurifierCrafting.PURIFIER_RECIPE).stream().anyMatch((rcp) -> rcp.tobepurified.get().test(is)).stream().map(RecipeHolder::value).toList();
+			return be.getLevel().getRecipeManager().getAllRecipesFor(PurifierCrafting.PURIFIER_RECIPE).stream().anyMatch((rcp) -> rcp.value().tobepurified.get().test(is));
 		}).build("mkii_purifier");
 	}
 

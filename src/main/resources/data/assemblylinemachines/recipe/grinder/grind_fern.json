@@ -1,10 +1,10 @@
 {
 	"type": "assemblylinemachines:grinder",
-	"input":{
+	"input": {
 		"item": "minecraft:fern"
 	},
-	"output":{
-		"item": "assemblylinemachines:forest_fungus"
+	"output": {
+		"id": "assemblylinemachines:forest_fungus"
 	},
 	"grinds": 6,
 	"bladetype": "TITANIUM"

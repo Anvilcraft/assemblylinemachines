@@ -14,6 +14,7 @@ import me.haydenb.assemblylinemachines.registry.utils.StateProperties;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -92,16 +93,16 @@ public class BlockGearbox extends BlockScreenBlockEntity<BlockGearbox.TEGearbox>
 		}
 
 		@Override
-		public void saveAdditional(CompoundTag compound) {
+		public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
 			compound.putFloat("assemblylinemachines:maxburntime", maxBurnTime);
 			compound.putFloat("assemblylinemachines:burntime", burnTime);
 			compound.putInt("assemblylinemachines:prevtimer", nTimer);
-			super.saveAdditional(compound);
+			super.saveAdditional(compound, pProvider);
 		}
 
 		@Override
-		public void load(CompoundTag compound) {
-			super.load(compound);
+		public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+			super.loadAdditional(compound, pProvider);
 			if(compound.contains("assemblylinemachines:maxburntime")) {
 				maxBurnTime = compound.getFloat("assemblylinemachines:maxburntime");
 			}
@@ -171,7 +172,7 @@ public class BlockGearbox extends BlockScreenBlockEntity<BlockGearbox.TEGearbox>
 						if(burnTime <= 0) {
 
 							if(contents.get(1) != ItemStack.EMPTY) {
-								burnTime = CommonHooks.getBurnTime(contents.get(1), RecipeType.SMELTING);
+								burnTime = contents.get(1).getBurnTime(RecipeType.SMELTING);
 								maxBurnTime = burnTime;
 								contents.get(1).shrink(1);
 								sendUpdate = true;
@@ -210,7 +211,7 @@ public class BlockGearbox extends BlockScreenBlockEntity<BlockGearbox.TEGearbox>
 				}
 			}else {
 				if(Upgrades.match(contents.get(0)) == Upgrades.GB_COMPATABILITY) {
-					if(CommonHooks.getBurnTime(stack, RecipeType.SMELTING) != 0) {
+					if(stack.getBurnTime(RecipeType.SMELTING) != 0) {
 						return true;
 					}
 				}else {

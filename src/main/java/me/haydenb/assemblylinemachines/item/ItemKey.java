@@ -28,7 +28,7 @@ public class ItemKey extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         ItemStack is = context.getItemInHand();
-        if (is.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && is.getTag().contains("assemblylinemachines:lockcode")) {
+        if (is.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && is.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag().contains("assemblylinemachines:lockcode")) {
             return super.useOn(context);
         } else {
             Level world = context.getLevel();
@@ -37,10 +37,7 @@ public class ItemKey extends Item {
                 if (context.getLevel().getBlockEntity(context.getClickedPos()) instanceof AbstractMachine) {
                     AbstractMachine<?> abs = (AbstractMachine<?>) context.getLevel().getBlockEntity(context.getClickedPos());
                     Block b = context.getLevel().getBlockState(context.getClickedPos()).getBlock();
-                    CompoundTag nbt = is.getTag();
-                    if (nbt == null) {
-                        nbt = new CompoundTag();
-                    }
+                    CompoundTag nbt = is.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? is.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
                     String key;
                     if (abs.isRandomLocked()) {
                         key = abs.getRandomLock(player);
@@ -50,7 +47,7 @@ public class ItemKey extends Item {
                     if (key != null) {
                         nbt.putString("assemblylinemachines:lockcode", key);
                         nbt.putString("assemblylinemachines:boundtranskey", b.getDescriptionId());
-                        is.setTag(nbt);
+                        is.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(nbt));
                         player.displayClientMessage(Component.literal("Key cut."), true);
                     } else {
                         player.displayClientMessage(Component.literal("Could not cut Key."), true);
@@ -64,8 +61,8 @@ public class ItemKey extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level worldIn, Player playerIn, InteractionHand handIn) {
         ItemStack is = playerIn.getMainHandItem();
-        if (!worldIn.isClientSide && playerIn.isShiftKeyDown() && is.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && is.getTag().contains("assemblylinemachines:lockcode")) {
-            is.setTag(null);
+        if (!worldIn.isClientSide && playerIn.isShiftKeyDown() && is.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && is.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag().contains("assemblylinemachines:lockcode")) {
+            is.remove(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
             playerIn.displayClientMessage(Component.literal("Cleared Key."), true);
             return super.use(worldIn, playerIn, handIn);
         } else {
@@ -75,7 +72,7 @@ public class ItemKey extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && stack.getTag().contains("assemblylinemachines:lockcode")) {
+        if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag().contains("assemblylinemachines:lockcode")) {
             return Component.translatable(translationKey);
         }
         return super.getName(stack);
@@ -83,8 +80,8 @@ public class ItemKey extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext worldIn, List<Component> tooltip, TooltipFlag flagIn) {
-        if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && stack.getTag().contains("assemblylinemachines:lockcode")) {
-            String s = stack.getTag().getString("assemblylinemachines:boundtranskey");
+        if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag().contains("assemblylinemachines:lockcode")) {
+            String s = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag().getString("assemblylinemachines:boundtranskey");
             if (s.trim().equals("")) {
                 tooltip.add(1, Component.literal("This Key is cut to a machine.").withStyle(ChatFormatting.DARK_GRAY));
             } else {

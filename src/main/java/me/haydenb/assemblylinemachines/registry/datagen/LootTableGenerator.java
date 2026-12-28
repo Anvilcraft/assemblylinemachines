@@ -4,6 +4,11 @@ import java.io.PrintWriter;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 
 import me.haydenb.assemblylinemachines.block.misc.BlockBlackGranite;
 import me.haydenb.assemblylinemachines.block.misc.BlockCorruptOres;
@@ -15,7 +20,6 @@ import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -33,17 +37,19 @@ public class LootTableGenerator extends LootTableProvider {
 
 	
 	public LootTableGenerator(GatherDataEvent event, PrintWriter pw) {
-		super(event.getGenerator().getPackOutput(), Collections.emptySet(), List.of(new SubProviderEntry(() -> new GeneratedBlockLoot(pw), LootContextParamSets.BLOCK)));
+		super(event.getGenerator().getPackOutput(), Collections.emptySet(), List.of(new SubProviderEntry((registries) -> new GeneratedBlockLoot(pw, registries), LootContextParamSets.BLOCK)), event.getLookupProvider());
 		event.getGenerator().addProvider(true, this);
 	}
 	
 	private static class GeneratedBlockLoot extends BlockLootSubProvider{
 
 		private final PrintWriter pw;
-		
-		private GeneratedBlockLoot(PrintWriter pw) {
-			super(Collections.emptySet(), FeatureFlags.REGISTRY.allFlags());
+		private final HolderLookup.RegistryLookup<Enchantment> enchantments;
+
+		private GeneratedBlockLoot(PrintWriter pw, HolderLookup.Provider registries) {
+			super(Collections.emptySet(), FeatureFlags.REGISTRY.allFlags(), registries);
 			this.pw = pw;
+			this.enchantments = registries.lookupOrThrow(Registries.ENCHANTMENT);
 		}
 		
 		@Override
@@ -68,14 +74,14 @@ public class LootTableGenerator extends LootTableProvider {
 				List.of("corrupt_" + name + "_ore", "corrupt_basalt_" + name + "_ore").forEach((s) -> dynamicOreDrops(Registry.getBlock(s), co.itemDrop.get(), co.minDrop, co.maxDrop));
 			});
 
-			this.add(Registry.getBlock("black_granite"), (b) -> LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1f)).add(LootItem.lootTableItem(b).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(b).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(BlockBlackGranite.NATURAL_GRANITE, false))).otherwise(LootItem.lootTableItem(b).when(MatchTool.toolMatches(ItemPredicate.Builder.item().hasNbt(CompoundTagBuilder.builder().bool("canbreakblackgranite", true).build())))))));
+			this.add(Registry.getBlock("black_granite"), (b) -> LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1f)).add(LootItem.lootTableItem(b).when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(b).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(BlockBlackGranite.NATURAL_GRANITE, false))).otherwise(LootItem.lootTableItem(b)))));
 
 			this.dropWhenSilkTouch(Registry.getBlock("prism_glass"));
 
-			this.add(Registry.getBlock("chaosweed"), BlockLootSubProvider::createShearsOnlyDrop);
-			this.add(Registry.getBlock("blooming_chaosweed"), BlockLootSubProvider::createShearsOnlyDrop);
-			this.add(Registry.getBlock("tall_chaosweed"), BlockLootSubProvider::createDoublePlantShearsDrop);
-			this.add(Registry.getBlock("tall_blooming_chaosweed"), BlockLootSubProvider::createDoublePlantShearsDrop);
+			this.add(Registry.getBlock("chaosweed"), (b) -> this.createShearsOnlyDrop(b));
+			this.add(Registry.getBlock("blooming_chaosweed"), (b) -> this.createShearsOnlyDrop(b));
+			this.add(Registry.getBlock("tall_chaosweed"), (b) -> this.createDoublePlantShearsDrop(b));
+			this.add(Registry.getBlock("tall_blooming_chaosweed"), (b) -> this.createDoublePlantShearsDrop(b));
 
 			this.add(Registry.getBlock("chaosbark_door"), (bl) -> createDoorTable(bl));
 
@@ -98,7 +104,7 @@ public class LootTableGenerator extends LootTableProvider {
 		}
 		
 		private void dynamicOreDrops(Block block, ItemLike resultItem, float min, float max){
-			this.add(block, createSilkTouchDispatchTable(block, applyExplosionDecay(block, LootItem.lootTableItem(resultItem).apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max))).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE)))));
+			this.add(block, createSilkTouchDispatchTable(block, applyExplosionDecay(block, LootItem.lootTableItem(resultItem).apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max))).apply(ApplyBonusCount.addUniformBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE))))));
 		}
 
 		private void nbtCopyDrop(Block block, String... keys){
@@ -108,7 +114,7 @@ public class LootTableGenerator extends LootTableProvider {
 		}
 
 		private void leavesWithAdditionalDrop(Block leaves, Block sapling, ItemLike additional, float... chances) {
-			this.add(leaves, createLeavesDrops(leaves, sapling, chances).withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1f)).when(HAS_NO_SHEARS_OR_SILK_TOUCH).add(applyExplosionCondition(leaves, LootItem.lootTableItem(additional)).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, chances)))));
+			this.add(leaves, createLeavesDrops(leaves, sapling, chances).withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1f)).when(HAS_SHEARS.or(this.hasSilkTouch()).invert()).add(applyExplosionCondition(leaves, LootItem.lootTableItem(additional)).when(BonusLevelTableCondition.bonusLevelFlatChance(enchantments.getOrThrow(Enchantments.FORTUNE), chances)))));
 		}
 	}
 }

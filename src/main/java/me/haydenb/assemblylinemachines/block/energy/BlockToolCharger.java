@@ -7,6 +7,7 @@ import me.haydenb.assemblylinemachines.registry.utils.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -153,44 +154,24 @@ public class BlockToolCharger extends BlockTileEntity {
 
         protected LazyOptional<IEnergyStorage> energyHandler = LazyOptional.of(() -> energy);
 
-        @Override
-        public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-            if (side == getBlockState().getValue(HorizontalDirectionalBlock.FACING).getOpposite() && cap == Capabilities.ENERGY) {
-                return energyHandler.cast();
-            }
-            return super.getCapability(cap, side);
-        }
-
-
 
         @Override
-        public void load(CompoundTag compound) {
-            super.load(compound);
+        public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+            super.loadAdditional(compound, pProvider);
             amount = compound.getInt("assemblylinemachines:amount");
         }
 
         @Override
-        public void saveAdditional(CompoundTag compound) {
+        public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
             compound.putInt("assemblylinemachines:amount", amount);
-            super.saveAdditional(compound);
+            super.saveAdditional(compound, pProvider);
         }
 
         private boolean getCapability() {
             BlockEntity te = this.getLevel().getBlockEntity(this.getBlockPos().relative(Direction.UP));
             if (te != null) {
-                LazyOptional<IItemHandler> cap = te.getCapability(Capabilities.ItemHandler.BLOCK, Direction.DOWN);
-                IItemHandler output = cap.orElse(null);
+                IItemHandler output = this.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, this.getBlockPos().relative(Direction.UP), Direction.DOWN);
                 if (output != null) {
-                    TEToolCharger ipcte = this;
-                    cap.addListener(new Consumer<LazyOptional<IItemHandler>>() {
-
-                        @Override
-                        public void accept(LazyOptional<IItemHandler> t) {
-                            if (ipcte != null) {
-                                ipcte.handler = null;
-                            }
-                        }
-                    });
                     this.handler = output;
                     return true;
                 }
@@ -206,8 +187,7 @@ public class BlockToolCharger extends BlockTileEntity {
                     if (handler != null || getCapability()) {
                         for (int i = 0; i < handler.getSlots(); i++) {
                             ItemStack stack = handler.getStackInSlot(i);
-                            LazyOptional<IEnergyStorage> opt = stack.getCapability(Capabilities.ENERGY);
-                            IEnergyStorage storage = opt.orElse(null);
+                            IEnergyStorage storage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
                             if (storage != null) {
                                 int max;
                                 if (amount >= 10000) {

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import com.mojang.datafixers.util.Pair;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -26,33 +27,33 @@ public class BasicTileEntity extends BlockEntity{
 	}
 
 	@Override
-	public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-		super.onDataPacket(connection, pkt, lookupProvider);
-		handleUpdateTag(pkt.getTag());
+	public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider lookupProvider) {
+		super.onDataPacket(net, pkt, lookupProvider);
+		handleUpdateTag(pkt.getTag(), lookupProvider);
 	}
 
 	//Synchronizes data on world load between client and server.
 	@Override
-	public CompoundTag getUpdateTag() {
-		CompoundTag tag = this.save(super.getUpdateTag());
-		this.saveAdditional(tag);
+	public CompoundTag getUpdateTag(HolderLookup.Provider lookupProvider) {
+		CompoundTag tag = super.getUpdateTag(lookupProvider);
+		this.saveAdditional(tag, lookupProvider);
 		return tag;
 	}
 
 	@Override
-	public void handleUpdateTag(CompoundTag tag) {
+	public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider lookupProvider) {
 		if(tag == null) tag = new CompoundTag();
-		this.load(tag);
-	}
-
-	public final CompoundTag save(CompoundTag compound) {
-		return compound;
+		this.loadAdditional(tag, lookupProvider);
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag compound) {
-		this.save(compound);
-		super.saveAdditional(compound);
+	protected void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+		super.saveAdditional(compound, pProvider);
+	}
+
+	@Override
+	protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+		super.loadAdditional(compound, pProvider);
 	}
 
 	public void sendUpdates() {

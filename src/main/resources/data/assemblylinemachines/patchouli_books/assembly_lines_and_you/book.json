@@ -7,5 +7,6 @@
 	"show_progress": false,
 	"creative_tab": "assemblylinemachines",
 	"filler_texture": "assemblylinemachines:textures/gui/patchouli/alay_page_filler.png",
-	"nameplate_color": "6E3737"
+	"nameplate_color": "6E3737",
+	"use_resource_pack": true
 }

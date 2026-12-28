@@ -1,15 +1,15 @@
 {
 	"type": "assemblylinemachines:lumber",
-	"input":{
+	"input": {
 		"tag": "minecraft:dark_oak_logs"
 	},
-	"output":{
-		"item": "minecraft:dark_oak_planks",
+	"output": {
+		"id": "minecraft:dark_oak_planks",
 		"count": 6
 	},
-	"secondaryoutput":{
-		"item": "assemblylinemachines:sawdust"
+	"secondaryoutput": {
+		"id": "assemblylinemachines:sawdust"
 	},
-	"opbchance": 0.40,
+	"opbchance": 0.4,
 	"time": 6
 }

@@ -9,35 +9,34 @@ import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.config.ALMConfig;
 import me.haydenb.assemblylinemachines.registry.utils.FormattingHelper;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.capabilities.*;
 import net.neoforged.neoforge.common.util.Lazy;
-import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 
 public interface IToolWithCharge {
 
     default public int getMaxPower(ItemStack stack) {
         if (stack.isEnchanted()) {
-            IToolWithCharge.EnchantmentOverclock enchantment = (IToolWithCharge.EnchantmentOverclock) Registry.OVERCLOCK.get();
-            return Math.round(this.getPowerToolType().configMaxCharge * (1 + (stack.getEnchantmentLevel(enchantment) * enchantment.getMultiplier())));
+            int level = stack.getEnchantmentLevel(Registry.OVERCLOCK);
+            if (level > 0) {
+                float multiplier = ALMConfig.getServerConfig().overclockMultiplier().get().floatValue();
+                return Math.round(this.getPowerToolType().configMaxCharge * (1 + (level * multiplier)));
+            }
         }
         return this.getPowerToolType().configMaxCharge;
     }
 
     default public ItemStack damageItem(ItemStack stack, int amount) {
         if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)) {
-            CompoundTag compound = stack.getTag();
+            CompoundTag compound = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag();
             IToolWithCharge.PowerToolType ptt = this.getPowerToolType();
             if (compound.contains(ptt.keyName)) {
                 int power = compound.getInt(ptt.keyName);
@@ -48,7 +47,7 @@ public interface IToolWithCharge {
                 } else {
                     compound.putInt(ptt.keyName, power - (amount * ptt.costMultiplier));
                 }
-                stack.setTag(compound);
+                stack.set(DataComponents.CUSTOM_DATA, CustomData.of(compound));
                 return stack;
             }
         }
@@ -72,27 +71,29 @@ public interface IToolWithCharge {
         } else {
             nbt.remove("assemblylinemachines:canbreakblackgranite");
         }
-        stack.setTag(nbt);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt));
         return amount;
     }
 
     public IToolWithCharge.PowerToolType getPowerToolType();
 
     default public float getActivePropertyState(ItemStack stack, LivingEntity entity) {
-        return getPowerToolType().hasSecondaryAbilities && stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && stack.getTag().contains("assemblylinemachines:secondarystyle") ? 1f : 0f;
+        return getPowerToolType().hasSecondaryAbilities && stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag().contains("assemblylinemachines:secondarystyle") ? 1f : 0f;
     }
 
     default public int getCurrentCharge(ItemStack stack) {
-        return stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag().getInt(this.getPowerToolType().keyName) : 0;
+        return stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag().getInt(this.getPowerToolType().keyName) : 0;
     }
 
     default public boolean canUseSecondaryAbilities(ItemStack stack) {
-        return this.getPowerToolType().hasSecondaryAbilities && stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) && stack.getTag().contains(getPowerToolType().keyName) && stack.getTag().contains("assemblylinemachines:secondarystyle");
+        if (!this.getPowerToolType().hasSecondaryAbilities || !stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)) return false;
+        CompoundTag _nbt = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag();
+        return _nbt.contains(getPowerToolType().keyName) && _nbt.contains("assemblylinemachines:secondarystyle");
     }
 
     default public void addEnergyInfoToHoverText(ItemStack stack, List<Component> tooltip) {
         DecimalFormat df = FormattingHelper.GENERAL_FORMAT;
-        CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
+        CompoundTag compound = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
         IToolWithCharge.PowerToolType ptt = this.getPowerToolType();
         ChatFormatting colorChar = compound.getInt(ptt.keyName) == 0 ? ChatFormatting.RED : ChatFormatting.GREEN;
         tooltip.add(Component.literal(df.format(compound.getInt(ptt.keyName)) + "/" + df.format(this.getMaxPower(stack)) + " ").withStyle(colorChar).append(ptt.friendlyNameOfUnit));
@@ -101,66 +102,10 @@ public interface IToolWithCharge {
         }
     }
 
-    default public ICapabilityProvider defaultInitCapabilities(ItemStack stack, CompoundTag nbt) {
-        if (this.getPowerToolType().hasEnergyCapability) {
-            return new ICapabilityProvider() {
-
-                protected IEnergyStorage energy = new IEnergyStorage() {
-
-                    @Override
-                    public int receiveEnergy(int maxReceive, boolean simulate) {
-                        return addCharge(stack, maxReceive, simulate);
-                    }
-
-                    @Override
-                    public int getMaxEnergyStored() {
-                        return getMaxPower(stack);
-                    }
-
-                    @Override
-                    public int getEnergyStored() {
-                        return getCurrentCharge(stack);
-                    }
-
-                    @Override
-                    public int extractEnergy(int maxExtract, boolean simulate) {
-                        return 0;
-                    }
-
-                    @Override
-                    public boolean canReceive() {
-                        return getEnergyStored() < getMaxEnergyStored();
-                    }
-
-                    @Override
-                    public boolean canExtract() {
-                        return false;
-                    }
-                };
-
-                protected LazyOptional<IEnergyStorage> energyHandler = LazyOptional.of(() -> energy);
-
-                @Override
-                public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-                    return this.getCapability(cap);
-                }
-
-                @Override
-                public <T> LazyOptional<T> getCapability(Capability<T> cap) {
-                    if (cap == Capabilities.ENERGY) {
-                        return energyHandler.cast();
-                    }
-                    return LazyOptional.empty();
-                }
-            };
-        }
-        return null;
-    }
-
     default public void defaultUse(Level world, Player player, InteractionHand hand) {
         if (!world.isClientSide && player.isShiftKeyDown() && this.getPowerToolType().hasSecondaryAbilities) {
             ItemStack stack = player.getMainHandItem();
-            CompoundTag nbt = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.getTag() : new CompoundTag();
+            CompoundTag nbt = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA) ? stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
             if (nbt.getInt(this.getPowerToolType().keyName) > 0) {
                 if (nbt.contains("assemblylinemachines:secondarystyle")) {
                     nbt.remove("assemblylinemachines:secondarystyle");
@@ -169,7 +114,7 @@ public interface IToolWithCharge {
                     nbt.putBoolean("assemblylinemachines:secondarystyle", true);
                     player.displayClientMessage(Component.literal("Enabled Secondary Ability.").withStyle(ChatFormatting.AQUA), true);
                 }
-                stack.setTag(nbt);
+                stack.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt));
             }
         }
     }
@@ -213,32 +158,4 @@ public interface IToolWithCharge {
         }
     }
 
-    public static class EnchantmentOverclock extends Enchantment {
-
-        private final Lazy<Float> multiplier;
-
-        public EnchantmentOverclock() {
-            super(Rarity.RARE, POWER_TOOLS, new EquipmentSlot[] { EquipmentSlot.MAINHAND });
-            this.multiplier = Lazy.of(() -> ALMConfig.getServerConfig().overclockMultiplier().get().floatValue());
-        }
-
-        @Override
-        public int getMaxLevel() {
-            return 10;
-        }
-
-        @Override
-        public int getMinCost(int level) {
-            return 5 + (level - 1) * 5;
-        }
-
-        @Override
-        public int getMaxCost(int level) {
-            return getMinCost(level) + 100;
-        }
-
-        public float getMultiplier() {
-            return this.multiplier.get();
-        }
-    }
 }

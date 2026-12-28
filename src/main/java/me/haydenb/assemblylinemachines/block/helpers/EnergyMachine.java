@@ -6,6 +6,7 @@ import me.haydenb.assemblylinemachines.registry.utils.FormattingHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -14,7 +15,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import com.modporter.generated.assemblylinemachines.compat.Capability;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import com.modporter.generated.assemblylinemachines.compat.LegacyCapabilities;
 import com.modporter.generated.assemblylinemachines.compat.LazyOptional;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
@@ -89,8 +90,8 @@ public abstract class EnergyMachine<A extends AbstractContainerMenu> extends Sim
     }
 
     @Override
-    public void load(CompoundTag compound) {
-        super.load(compound);
+    public void loadAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
+        super.loadAdditional(compound, pProvider);
         if (compound.contains("assemblylinemachines:stored")) {
             amount = compound.getInt("assemblylinemachines:stored");
         }
@@ -100,15 +101,15 @@ public abstract class EnergyMachine<A extends AbstractContainerMenu> extends Sim
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound) {
+    public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
         compound.putInt("assemblylinemachines:stored", amount);
         compound.putFloat("assemblylinemachines:fept", fept);
-        super.saveAdditional(compound);
+        super.saveAdditional(compound, pProvider);
     }
 
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap) {
-        if (cap == Capabilities.ENERGY) {
+        if (cap == LegacyCapabilities.ENERGY) {
             return energyHandler.cast();
         }
         return LazyOptional.empty();
