@@ -46,21 +46,21 @@ public class TankTER implements BlockEntityRendererProvider<TEFluidTank> {
 
 					add(builder, matrixStack, vec, 0 + 0.0625f, 0 + 0.0625f, 1 - 0.0625f, sprite.getU0(), sprite.getV0());
 					add(builder, matrixStack, vec, 1 - 0.0625f, 0 + 0.0625f, 1 - 0.0625f, sprite.getU1(), sprite.getV0());
-					add(builder, matrixStack, vec, 1 - 0.0625f, endPoint, 1 - 0.0625f, sprite.getU1(), sprite.getV(endPoint * 16));
-					add(builder, matrixStack, vec, 0 + 0.0625f, endPoint, 1 - 0.0625f, sprite.getU0(), sprite.getV(endPoint * 16));
+					add(builder, matrixStack, vec, 1 - 0.0625f, endPoint, 1 - 0.0625f, sprite.getU1(), sprite.getV(endPoint));
+					add(builder, matrixStack, vec, 0 + 0.0625f, endPoint, 1 - 0.0625f, sprite.getU0(), sprite.getV(endPoint));
 
-					add(builder, matrixStack, vec, 0 + 0.0625f, endPoint, 0.0625f, sprite.getU0(), sprite.getV(endPoint * 16));
-					add(builder, matrixStack, vec, 1 - 0.0625f, endPoint, 0.0625f, sprite.getU1(), sprite.getV(endPoint * 16));
+					add(builder, matrixStack, vec, 0 + 0.0625f, endPoint, 0.0625f, sprite.getU0(), sprite.getV(endPoint));
+					add(builder, matrixStack, vec, 1 - 0.0625f, endPoint, 0.0625f, sprite.getU1(), sprite.getV(endPoint));
 					add(builder, matrixStack, vec, 1 - 0.0625f, 0 + 0.0625f, 0.0625f, sprite.getU1(), sprite.getV0());
 					add(builder, matrixStack, vec, 0 + 0.0625f, 0 + 0.0625f, 0.0625f, sprite.getU0(), sprite.getV0());
 
 					add(builder, matrixStack, vec, 0.0625f, 0 + 0.0625f, 0 + 0.0625f, sprite.getU1(), sprite.getV1());
 					add(builder, matrixStack, vec, 0.0625f, 0 + 0.0625f, 1 - 0.0625f, sprite.getU0(), sprite.getV1());
-					add(builder, matrixStack, vec, 0.0625f, endPoint, 1 - 0.0625f, sprite.getU0(), sprite.getV(16 - endPoint * 16));
-					add(builder, matrixStack, vec, 0.0625f, endPoint, 0 + 0.0625f, sprite.getU1(), sprite.getV(16 - endPoint * 16));
+					add(builder, matrixStack, vec, 0.0625f, endPoint, 1 - 0.0625f, sprite.getU0(), sprite.getV(1 - endPoint));
+					add(builder, matrixStack, vec, 0.0625f, endPoint, 0 + 0.0625f, sprite.getU1(), sprite.getV(1 - endPoint));
 
-					add(builder, matrixStack, vec, 1 - 0.0625f, endPoint, 0 + 0.0625f, sprite.getU0(), sprite.getV(endPoint * 16));
-					add(builder, matrixStack, vec, 1 - 0.0625f, endPoint, 1 - 0.0625f, sprite.getU1(), sprite.getV(endPoint * 16));
+					add(builder, matrixStack, vec, 1 - 0.0625f, endPoint, 0 + 0.0625f, sprite.getU0(), sprite.getV(endPoint));
+					add(builder, matrixStack, vec, 1 - 0.0625f, endPoint, 1 - 0.0625f, sprite.getU1(), sprite.getV(endPoint));
 					add(builder, matrixStack, vec, 1 - 0.0625f, 0 + 0.0625f, 1 - 0.0625f, sprite.getU1(), sprite.getV0());
 					add(builder, matrixStack, vec, 1 - 0.0625f, 0 + 0.0625f, 0 + 0.0625f, sprite.getU0(), sprite.getV0());
 
