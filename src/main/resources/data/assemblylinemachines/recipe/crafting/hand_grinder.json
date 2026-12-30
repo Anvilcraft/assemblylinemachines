@@ -9,7 +9,7 @@
             "tag": "c:ingots/titanium"
         },
         "b": {
-            "tag": "c:ingots/brick"
+            "tag": "c:bricks"
         },
         "s": {
             "item": "assemblylinemachines:silt_brick"

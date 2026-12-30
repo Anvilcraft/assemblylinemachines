@@ -1,7 +1,7 @@
 {
 	"type": "assemblylinemachines:bath",
 	"input_a": {
-		"tag": "c:netherrack"
+		"tag": "c:netherracks"
 	},
 	"input_b": {
 		"item": "minecraft:magma_cream"
