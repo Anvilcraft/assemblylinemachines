@@ -9,6 +9,7 @@ import me.haydenb.assemblylinemachines.block.helpers.Material;
 import me.haydenb.assemblylinemachines.crafting.GrinderCrafting;
 import me.haydenb.assemblylinemachines.registry.Registry;
 import me.haydenb.assemblylinemachines.registry.utils.Utils;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -139,7 +140,7 @@ public class BlockHandGrinder extends Block implements EntityBlock {
 
 								}
 							}else {
-								GrinderCrafting recipe = world.getRecipeManager().getRecipeFor(GrinderCrafting.GRINDER_RECIPE, (me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput)(Object)player.getInventory(), world).map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
+								GrinderCrafting recipe = world.getRecipeManager().getRecipeFor(GrinderCrafting.GRINDER_RECIPE, new HandInput(held), world).map(net.minecraft.world.item.crafting.RecipeHolder::value).orElse(null);
 								if(recipe != null) {
 									Blade blade = Blade.getBladeFromItem(entity.blade.getItem());
 									if(blade != null) {
@@ -182,6 +183,13 @@ public class BlockHandGrinder extends Block implements EntityBlock {
 
 	}
 
+	public static class HandInput extends SimpleContainer implements me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput {
+
+		public HandInput(ItemStack held) {
+			super(held.copy());
+		}
+	}
+
 	public static class TEHandGrinder extends BasicTileEntity {
 
 		private ItemStack blade = null;
@@ -209,7 +217,7 @@ public class BlockHandGrinder extends Block implements EntityBlock {
 		@Override
 		public void saveAdditional(CompoundTag compound, HolderLookup.Provider pProvider) {
 
-			if(blade != null) {
+			if(blade != null && !blade.isEmpty()) {
 				compound.put("assemblylinemachines:blade", blade.save(pProvider));
 			}
 

@@ -23,7 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import me.haydenb.assemblylinemachines.registry.utils.Utils.ContainerRecipeInput;
-import net.minecraft.world.entity.player.Inventory;
+import me.haydenb.assemblylinemachines.block.machines.BlockHandGrinder.HandInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
@@ -68,12 +68,11 @@ public class GrinderCrafting implements Recipe<ContainerRecipeInput>, IRecipeCat
 	@Override
 	public boolean matches(ContainerRecipeInput inv, Level worldIn) {
 
-		if(inv instanceof Inventory) {
+		if(inv instanceof HandInput) {
 			if(machineReqd) {
 				return false;
 			}
-			Inventory pinv = (Inventory) inv;
-			if(input.get().test(pinv.getItem(pinv.selected))) {
+			if(input.get().test(inv.getItem(0))) {
 				return true;
 			}
 		}else if(inv instanceof IMachineDataBridge data){
