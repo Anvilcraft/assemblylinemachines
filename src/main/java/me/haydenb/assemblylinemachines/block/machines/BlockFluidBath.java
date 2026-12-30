@@ -184,8 +184,13 @@ public class BlockFluidBath extends Block implements EntityBlock {
                                 } else {
                                     if (entity.output != null) {
                                         if (entity.stirsRemaining <= 0) {
+                                            BathCrafting finished = entity.recipe.get();
+                                            if (finished == null) {
+                                                player.displayClientMessage(Component.literal("This recipe is invalid. Shift + Right Click to drain basin."), true);
+                                                return InteractionResult.CONSUME;
+                                            }
                                             ItemHandlerHelper.giveItemToPlayer(player, entity.output);
-                                            int setDrain = state.getValue(STATUS) - entity.recipe.get().getPercentage().getDrop();
+                                            int setDrain = state.getValue(STATUS) - finished.getPercentage().getDrop();
                                             BathFluid newFluid = entity.fluid;
                                             if (setDrain <= 0) {
                                                 newFluid = BathFluid.NONE;

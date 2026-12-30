@@ -13,6 +13,7 @@ public class PredicateLazy<T> implements Supplier<T>{
 	private Supplier<T> supplier;
 	private Predicate<T> predicate;
 	private T instance;
+	private boolean cached;
 
 	public static <VT> PredicateLazy<VT> of(Supplier<VT> supplier, Predicate<VT> predicate){
 		return new PredicateLazy<>(supplier, predicate);
@@ -29,12 +30,11 @@ public class PredicateLazy<T> implements Supplier<T>{
 
 	@Override
 	public T get() {
-		if(supplier != null && predicate != null) {
+		if(!cached) {
 			T result = supplier.get();
 			if(!predicate.test(result)) return result;
 			instance = result;
-			supplier = null;
-			predicate = null;
+			cached = true;
 		}
 		return instance;
 	}
@@ -55,6 +55,7 @@ public class PredicateLazy<T> implements Supplier<T>{
 		
 		public void clear() {
 			super.instance = null;
+			super.cached = false;
 		}
 	}
 }
